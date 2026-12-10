@@ -9,6 +9,7 @@ const inout = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
 // 姿勢：陣列 [左, 右]。sz 手臂往外抬、sx 手臂前後（負＝往前）、ez 手肘彎（正＝往上）、ex 手肘往前彎、hx 大腿前後、kx 膝蓋彎
 const REST = { sz: [.14, .14], sx: [0, 0], ez: [0, 0], ex: [0, 0], hz: [.04, .04], hx: [0, 0], kx: [0, 0], ry: 0, chest: 0, traps: 0, head: 0, bi: 0, abs: 0 };
+const SIT = { sz: [.5, .15], sx: [0, -.75], ez: [0, 0], ex: [0, -1.15], hz: [.14, .14], hx: [-1.5, -1.5], kx: [1.5, 1.5], head: -.15 };
 export const POSES = {
   '前展雙二頭肌': { sz: [1.42, 1.42], sx: [-.25, -.25], ez: [1.75, 1.75], hz: [.11, .11], bi: 1 },
   '前展背闊肌': { sz: [.6, .6], sx: [-.1, -.1], ez: [-1.55, -1.55], hz: [.1, .1], chest: 1, traps: .5 },
@@ -45,7 +46,8 @@ class Body {
     const m = (mat, parent = this.root) => { const x = new THREE.Mesh(SPH, mat); x.castShadow = true; parent.add(x); return x; };
     const g = (parent = this.root) => { const x = new THREE.Group(); parent.add(x); return x; };
     const M = this.mat;
-    this.torso = g();
+    this.bodyG = g();
+    this.torso = g(this.bodyG);
     this.pelvis = m(M.short, this.torso);
     this.abd = m(M.skin, this.torso);
     this.chest = m(M.skin, this.torso);
@@ -62,10 +64,68 @@ class Body {
       return { s, sh, delt, up, bi, el, fo, ha };
     });
     this.legs = [-1, 1].map(s => {
-      const hp = g(this.root), th = m(M.skin, hp), quad = m(M.mus, hp), kn = g(hp), ca = m(M.skin, kn), cb = m(M.mus, kn), ft = m(M.skin, kn);
+      const hp = g(this.bodyG), th = m(M.skin, hp), quad = m(M.mus, hp), kn = g(hp), ca = m(M.skin, kn), cb = m(M.mus, kn), ft = m(M.skin, kn);
       return { s, hp, th, quad, kn, ca, cb, ft };
     });
+    this.buildGear(style);
     this.setStyle(style, false);
+    this.mood = 'normal'; this.eq = {};
+  }
+  buildGear(style) {
+    const neon = style === 'neon';
+    const MS = (o) => new THREE.MeshStandardMaterial(o);
+    const GOLD = MS({ color: 0xe2a11b, metalness: .85, roughness: .28, emissive: neon ? 0x664400 : 0, emissiveIntensity: neon ? .4 : 0 });
+    const BLACK = MS({ color: 0x111111, metalness: .4, roughness: .15 }), RED = MS({ color: neon ? 0xff2bd6 : 0xd81e2a, roughness: .5, emissive: neon ? 0xff2bd6 : 0, emissiveIntensity: neon ? .35 : 0, side: THREE.DoubleSide });
+    const WHITE = MS({ color: 0xf4f4f4, roughness: .4 }), DROP = MS({ color: 0x8fdcff, roughness: .05, transparent: true, opacity: .85 });
+    const SOFA = MS({ color: neon ? 0x231a4a : 0x4f5d7a, roughness: .8, emissive: neon ? 0x2b1060 : 0, emissiveIntensity: neon ? .5 : 0 });
+    const mesh = (geo, mat, parent) => { const x = new THREE.Mesh(geo, mat); parent.add(x); return x; };
+    const grp = parent => { const x = new THREE.Group(); parent.add(x); return x; };
+    const G = this.gear = {};
+    // 頭帶
+    G.headband = mesh(new THREE.TorusGeometry(.5, .07, 12, 40), RED, this.headG); G.headband.position.set(0, .16, 0); G.headband.rotation.x = Math.PI / 2; G.headband.scale.set(.95, 1.06, 1);
+    // 皇冠
+    G.crown = grp(this.headG); G.crown.position.set(0, .5, 0);
+    { const r = mesh(new THREE.TorusGeometry(.3, .05, 10, 32), GOLD, G.crown); r.rotation.x = Math.PI / 2;
+      for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2, c = mesh(new THREE.ConeGeometry(.07, .22, 8), GOLD, G.crown); c.position.set(Math.sin(a) * .3, .12, Math.cos(a) * .3); } }
+    // 墨鏡
+    G.glasses = grp(this.headG);
+    for (const sx of [-1, 1]) { const l = mesh(SPH, BLACK, G.glasses); l.position.set(sx * .17, .06, .46); l.scale.set(.16, .1, .05); }
+    { const b = mesh(new THREE.BoxGeometry(.16, .03, .03), BLACK, G.glasses); b.position.set(0, .09, .49); }
+    // 拳擊手套
+    G.gloves = this.arms.map(A => { const x = mesh(SPH, RED, A.el); x.position.set(0, -1.45, .02); x.scale.set(.27, .3, .27); return x; });
+    // 金腰帶
+    G.belt = grp(this.torso);
+    G.beltRing = mesh(new THREE.TorusGeometry(1, .11, 12, 48), GOLD, G.belt); G.beltRing.rotation.x = Math.PI / 2;
+    G.buckle = mesh(new THREE.BoxGeometry(.42, .3, .08), GOLD, G.belt);
+    // 披風
+    G.cape = mesh(new THREE.CylinderGeometry(1, 1.45, 3.4, 28, 1, true, Math.PI * .6, Math.PI * .8), RED, this.torso);
+    // 拿在手上的東西（獎盃、搖搖杯、洋芋片），保持直立
+    const held = (A) => { const x = grp(A.el); x.position.set(0, -1.55, .12); return x; };
+    G.trophy = held(this.arms[1]);
+    { const cup = mesh(new THREE.CylinderGeometry(.3, .12, .42, 24), GOLD, G.trophy); cup.position.y = .55;
+      const st = mesh(new THREE.CylinderGeometry(.05, .05, .25, 10), GOLD, G.trophy); st.position.y = .22;
+      const bs = mesh(new THREE.BoxGeometry(.32, .1, .32), GOLD, G.trophy); bs.position.y = .06;
+      for (const sx of [-1, 1]) { const hd = mesh(new THREE.TorusGeometry(.12, .03, 8, 16, Math.PI), GOLD, G.trophy); hd.position.set(sx * .3, .58, 0); hd.rotation.z = sx * -Math.PI / 2; } }
+    G.shaker = held(this.arms[0]);
+    { const b = mesh(new THREE.CylinderGeometry(.16, .14, .55, 18), WHITE, G.shaker); b.position.y = .3; const c = mesh(new THREE.CylinderGeometry(.165, .165, .12, 18), BLACK, G.shaker); c.position.y = .62; }
+    G.chips = held(this.arms[1]);
+    { const b = mesh(new THREE.BoxGeometry(.45, .62, .14), RED, G.chips); b.position.y = .32; }
+    // 汗珠
+    G.sweat = [0, 1, 2].map(i => { const d = mesh(SPH, DROP, this.headG); d.scale.set(.05, .08, .05); d.userData.o = i; return d; });
+    // 沙發
+    G.sofa = grp(this.root);
+    [[3.6, .9, 1.7, 0, .55, -.35], [3.6, 2.0, .5, 0, 1.6, -1.05], [.5, 1.2, 1.7, -1.8, 1.0, -.35], [.5, 1.2, 1.7, 1.8, 1.0, -.35]].forEach(([w, h, d, x, y, z]) => { const b = mesh(new THREE.BoxGeometry(w, h, d), SOFA, G.sofa); b.position.set(x, y - .2, z); });
+    this.held = [G.trophy, G.shaker, G.chips];
+  }
+  setGear(eq = {}, mood = this.mood) {
+    this.eq = eq; this.mood = mood; const G = this.gear;
+    G.headband.visible = eq.head === 'headband'; G.crown.visible = eq.head === 'crown';
+    G.glasses.visible = eq.face === 'glasses';
+    G.gloves.forEach((x, i) => { x.visible = eq.hands === 'gloves'; this.arms[i].ha.visible = eq.hands !== 'gloves'; });
+    G.belt.visible = eq.waist === 'belt'; G.cape.visible = eq.back === 'cape';
+    G.trophy.visible = eq.hold === 'trophy' && mood !== 'lazy';
+    G.shaker.visible = mood === 'fresh'; G.chips.visible = mood === 'lazy';
+    G.sweat.forEach(d => d.visible = mood === 'fresh'); G.sofa.visible = mood === 'lazy';
   }
   setStyle(style, weak) {
     const p = paletteFor(style), M = this.mat, gray = new THREE.Color(0x8a8a8a);
@@ -112,6 +172,12 @@ class Body {
       S(A.fo, 0, -0.68, 0, tF, 0.72, tF);
       S(A.ha, 0, -1.45, 0, 0.17, 0.2, 0.15);
     });
+    if (this.gear) {
+      const G = this.gear;
+      G.belt.position.set(0, 4.22, .02); G.beltRing.scale.set(Ww * 1.04, (0.5 + 0.08 * co) * 1.1, 1); G.buckle.position.set(0, 0, (0.5 + 0.08 * co) * 1.1 + .03);
+      G.cape.position.set(0, 4.55 + dY, -.05); G.cape.scale.set(Wc * 1.02, 1, .72 + .1 * bk);
+      G.sweat.forEach(d => { const ph = ((t * .7 + d.userData.o / 3) % 1); d.position.set((d.userData.o - 1) * .32, .3 - ph * .9, .38 - Math.abs(d.userData.o - 1) * .12); });
+    }
     const tT = 0.28 + 0.26 * lg, tC = 0.19 + 0.15 * lg;
     this.legs.forEach(L => {
       const s = L.s;
@@ -128,6 +194,10 @@ class Body {
       S(L.cb, 0, -0.55, -0.08 - 0.05 * lg, tC * 1.08, 0.42, tC * (1.1 + 0.3 * lg));
       S(L.ft, 0, -1.68, 0.18, 0.2, 0.12, 0.38);
     });
+    // 手上拿的東西保持直立
+    if (this.held) { this.root.updateMatrixWorld(true); const rq = new THREE.Quaternion(), pq = new THREE.Quaternion();
+      this.root.getWorldQuaternion(rq);
+      this.held.forEach(h => { if (!h.visible) return; h.parent.getWorldQuaternion(pq); h.quaternion.copy(pq.invert().multiply(rq)); }); }
   }
 }
 
@@ -152,10 +222,11 @@ export function mount(el, { onTap } = {}) {
   el.prepend(renderer.domElement);
   const camera = new THREE.PerspectiveCamera(28, 2 / 3, 0.1, 100);
   camera.position.set(0, 4.1, 19.5); camera.lookAt(0, 3.75, 0);
-  let scene, body, style, weak = false;
+  let scene, body, style, weak = false, mood = 'normal', eq = {}, flash = null, flashT = -1;
   const build = () => {
     style = curStyle(); scene = new THREE.Scene(); lights(scene, style); ground(scene, style);
-    const old = body; body = new Body(style); body.setStyle(style, weak); scene.add(body.root);
+    const old = body; body = new Body(style); body.setStyle(style, weak); body.setGear(eq, mood); scene.add(body.root);
+    flash = new THREE.SpotLight(0xfff2cc, 0, 40, .5, .5); flash.position.set(0, 14, 9); flash.target.position.set(0, 4, 0); scene.add(flash, flash.target);
     if (old) body.root.rotation.y = old.root.rotation.y;
   };
   build();
@@ -171,7 +242,10 @@ export function mount(el, { onTap } = {}) {
     const t = now / 1000;
     let k = 0;
     if (flexT >= 0) { const f = now - flexT; k = f < 380 ? f / 380 : f < 2000 ? 1 : Math.max(0, 1 - (f - 2000) / 380); k = inout(k); if (f > 2380) flexT = -1; }
-    pz = target ? mix(REST, target, k) : mix(REST, REST, 0);
+    const base = mood === 'lazy' ? SIT : REST;
+    pz = target ? mix(base, target, k) : mix(base, base, 0);
+    body.bodyG.position.y = mood === 'lazy' ? -2.15 * (1 - k) : 0; body.bodyG.position.z = mood === 'lazy' ? -.15 * (1 - k) : 0;
+    if (flash) flash.intensity = flashT >= 0 ? Math.max(0, 900 * (1 - (now - flashT) / 900)) : 0;
     if (flexT >= 0 && !dragging) {
       // 擺姿勢時轉向正面，像在台上對評審
       const r = body.root.rotation.y, T = Math.PI * 2, face = Math.round(r / T) * T + (target && target.ry ? target.ry * .5 : 0);
@@ -189,7 +263,7 @@ export function mount(el, { onTap } = {}) {
   el.addEventListener('pointermove', e => { if (!dragging) return; const dx = e.clientX - lastX; lastX = e.clientX; moved += Math.abs(dx); body.root.rotation.y += dx * 0.012; });
   const up = () => { if (!dragging) return; dragging = false; idle = performance.now() + 2500; if (moved < 6) {
       const names = Object.keys(POSES).filter(n => n !== lastPose), name = names[Math.floor(Math.random() * names.length)];
-      lastPose = name; target = POSES[name]; flexT = performance.now();
+      lastPose = name; target = POSES[name]; flexT = flashT = performance.now();
       if (reduce) { body.pose(cur(), mix(REST, target, 1), 0, 0); renderer.render(scene, camera); }
       onTap && onTap(name);
     } };
@@ -197,12 +271,14 @@ export function mount(el, { onTap } = {}) {
   el.style.touchAction = 'pan-y';
 
   return {
-    show(fromV, toV, droopV, weakV) {
-      from = fromV; to = toV; t0 = performance.now(); droop = droopV;
+    show(fromV, toV, droopV, weakV, moodV = 'normal', eqV = eq) {
+      from = fromV; to = toV; t0 = performance.now(); droop = moodV === 'lazy' ? 0 : droopV; mood = moodV; eq = eqV || {};
+      body.setGear(eq, mood);
       if (weakV !== weak) { weak = weakV; body.setStyle(style, weak); }
       if (curStyle() !== style) build();
       body.pose(fromV || toV, 0, droop, 0); loop();
     },
+    setGear(e) { eq = e || {}; body.setGear(eq, mood); },
     restyle() { build(); if (to) body.pose(to, 0, droop, 0); renderer.render(scene, camera); },
     wake: loop
   };
@@ -210,11 +286,11 @@ export function mount(el, { onTap } = {}) {
 
 let snapR = null;
 // 產生一張靜態圖（月報、IG 限動圖用）
-export function snapshot(v, { pose = 0, droop = 0, weak = false, style = curStyle(), w = 400, h = 600, angle = -0.45 } = {}) {
+export function snapshot(v, { pose = 0, droop = 0, weak = false, style = curStyle(), w = 400, h = 600, angle = -0.45, gear = {} } = {}) {
   if (!snapR) { snapR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); snapR.outputColorSpace = THREE.SRGBColorSpace; }
   snapR.setPixelRatio(1); snapR.setSize(w, h, false);
   const scene = new THREE.Scene(); lights(scene, style); ground(scene, style);
-  const body = new Body(style); body.setStyle(style, weak); body.pose(v, pose, droop * (1 - pose), 0); body.root.rotation.y = angle; scene.add(body.root);
+  const body = new Body(style); body.setStyle(style, weak); body.setGear(gear, 'normal'); body.pose(v, pose, droop * (1 - pose), 0); body.root.rotation.y = angle; scene.add(body.root);
   const cam = new THREE.PerspectiveCamera(28, w / h, 0.1, 100); cam.position.set(0, 4.1, 19.5); cam.lookAt(0, 3.75, 0);
   snapR.render(scene, cam);
   return snapR.domElement.toDataURL('image/png');

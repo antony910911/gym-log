@@ -262,15 +262,17 @@ textarea{width:100%;min-height:64px;resize:vertical}
 </style>
 <section class="v" id="v-av">
  <div class="avc">
-  <div class="avfig" id="avfig" role="button" aria-label="點一下讓肌肉人秀肌肉"><svg id="avsvg" viewBox="0 0 200 300" aria-hidden="true"></svg><span class="avtap">點我秀肌肉</span></div>
+  <div class="avfig" id="avfig" role="button" aria-label="點一下讓肌肉人秀肌肉"><svg id="avsvg" viewBox="0 0 200 300" aria-hidden="true"></svg><span class="avtap">點我秀肌肉</span><span class="zz" id="zz" hidden><i>z</i><i>z</i><i>Z</i></span></div>
   <div>
    <div class="avlv" id="avlv"></div>
+   <div class="avtitle" id="avtitle" hidden></div>
    <div class="avpct num"><span id="avpct">0</span><small>%</small><span class="avd" id="avd" hidden></span></div>
    <div class="mute" style="font-size:13px">肌肉量</div>
    <div class="lvrow"><b id="lvn">Lv.1</b><span class="lvbar"><i id="lvb" style="width:0"></i></span><span id="lvx"></span></div>
    <p class="avst" id="avst"></p>
    <p class="roast" id="roast" hidden></p>
    <div class="avparts" id="avparts"></div>
+   <div class="avbtns"><button class="btn" id="gachab">轉蛋 <span id="gachan" class="num"></span></button><button class="btn ghost" id="wardb">衣櫃</button></div>
    <button class="avcal" id="avcal" hidden>填身體資料，讓起始肌肉量更準 →</button>
   </div>
  </div>
@@ -343,6 +345,39 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .step .num{font-size:40px;font-weight:700;min-width:1.2em;text-align:center}
 .bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .bres{margin-top:10px;font-size:14px;line-height:1.6}.bres b{font-size:16px}
+.avbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.avbtns .btn{min-height:40px;padding:0 8px;font-size:14px}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+#gachab.has{background:var(--acc);color:#fff;animation:bump 1.8s ease-in-out infinite}
+[data-style=neon] #gachab.has{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#05060f}
+@keyframes bump{0%,80%,100%{transform:none}86%{transform:scale(1.06) rotate(-2deg)}93%{transform:scale(1.06) rotate(2deg)}}
+.avtitle[hidden]{display:none}
+.avtitle{display:inline-block;margin-top:4px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,#e2a11b 20%,transparent);color:light-dark(#8a5a00,#ffd45c)}
+.zz{position:absolute;right:8%;top:6%;font-weight:800;color:var(--mute);pointer-events:none}
+.zz i{position:absolute;font-style:normal;animation:zz 2.4s ease-in infinite;opacity:0}
+.zz i:nth-child(1){font-size:14px}.zz i:nth-child(2){font-size:18px;animation-delay:.8s}.zz i:nth-child(3){font-size:24px;animation-delay:1.6s}
+@keyframes zz{0%{opacity:0;transform:translate(0,10px)}20%{opacity:1}100%{opacity:0;transform:translate(18px,-30px)}}
+.avfig.spot::after{content:"";position:absolute;inset:-6%;border-radius:20px;pointer-events:none;background:radial-gradient(ellipse at 50% 30%,rgba(255,240,200,.55),transparent 62%);animation:spot 1.1s ease-out forwards}
+[data-style=neon] .avfig.spot::after{background:radial-gradient(ellipse at 50% 30%,rgba(0,229,255,.45),rgba(255,43,214,.18) 45%,transparent 65%)}
+@keyframes spot{0%{opacity:0}15%{opacity:1}100%{opacity:0}}
+.gbox{text-align:center}
+.gm{width:200px;height:220px;margin:4px auto 0;display:block}
+.gm.shake{animation:gshake .8s ease-in-out}
+@keyframes gshake{10%,30%,50%,70%{transform:rotate(-4deg)}20%,40%,60%,80%{transform:rotate(4deg)}}
+.gcap{opacity:0;transform:translateY(-20px) scale(.6);transition:all .5s cubic-bezier(.34,1.56,.64,1)}
+.gcap.on{opacity:1;transform:none}
+.gres{min-height:96px;margin-top:8px}
+.gres .rr{display:inline-block;font-weight:800;font-size:13px;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:6px}
+.rr.N{background:#7a7f8c}.rr.R{background:#2f8fd8}.rr.SR{background:#9b4bd8}.rr.SSR{background:linear-gradient(90deg,#e2a11b,#ff5c8a,#7c5cff);box-shadow:0 0 16px rgba(255,180,40,.6)}
+.gres b{display:block;font-size:24px;line-height:1.3}
+.gres p{margin:4px 0 0;font-size:14px;color:var(--mute)}
+.conf{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:18px}
+.conf i{position:absolute;top:-10px;width:8px;height:12px;border-radius:2px;animation:conf 1.6s ease-in forwards}
+@keyframes conf{to{transform:translateY(420px) rotate(540deg);opacity:0}}
+.wslot{margin:12px 0}.wslot h4{margin:0 0 6px;font-size:14px;color:var(--mute);font-weight:500}
+.wopts{display:flex;flex-wrap:wrap;gap:8px}
+.wopts button{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:14px}
+.wopts button.on{border-color:var(--acc);color:var(--acc);font-weight:700;background:color-mix(in srgb,var(--acc) 12%,transparent)}
+.wopts .lock{opacity:.45}
 .avcal[hidden]{display:none}
 .avcal{display:block;width:100%;margin-top:10px;border:1px dashed var(--line);background:none;border-radius:10px;min-height:40px;color:var(--acc);font-size:14px}
 .gf{display:grid;gap:4px;margin:8px 0}.gf label{font-size:14px;color:var(--mute)}.gf input,.gf select{width:100%}
@@ -365,7 +400,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
   <div class="stylepick" id="stylepick">
    <button data-s="classic"><div class="sw" style="background:#161616"><i style="height:40%;background:#6b2a20"></i><i style="height:70%;background:#b0361f"></i><i style="height:100%;background:#e8402a"></i></div><b>經典槓片紅</b></button>
    <button data-s="neon"><div class="sw" style="background:#05060f"><i style="height:40%;background:#0a4a63"></i><i style="height:70%;background:#00e5ff;box-shadow:0 0 8px #00e5ff"></i><i style="height:100%;background:#ff2bd6;box-shadow:0 0 8px #ff2bd6"></i></div><b>科幻霓虹</b></button>
-  </div></div>
+  </div><label class="tg" style="margin-top:12px"><input type="checkbox" id="sndon"> 秀肌肉時播放音效</label></div>
  <div class="card" id="gbc"><h3>自動備份到 GrabIt</h3>
   <p class="mute" style="margin:0 0 10px;font-size:14px">每次存訓練、改設定後，會自動把全部紀錄存一份到 GrabIt 指定的雲端空間。金鑰在 GrabIt「個人設定 → 外部連線金鑰」產生，需要編輯者以上的權限。</p>
   <div class="gf"><label for="gburl">GrabIt 網址</label><input id="gburl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://grabit.你的帳號.workers.dev"></div>
@@ -416,6 +451,13 @@ section.v.enter{animation:slidein .34s cubic-bezier(.2,.8,.2,1)}
  <button data-tab="month"><svg viewBox="0 0 24 24"><path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/></svg>月報</button>
  <button data-tab="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>設定</button>
 </nav>
+<div class="modal" id="gacha" hidden><div class="mbox" style="position:relative"><div class="conf" id="conf"></div><div class="gbox">
+ <h3 style="margin:0">肌肉轉蛋機</h3><p class="mute" style="margin:2px 0 0;font-size:13px">每練一次、每完成一次每週挑戰，都可以抽一次</p>
+ <svg class="gm" id="gm" viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="78" r="66" fill="color-mix(in srgb,var(--acc) 12%,transparent)" stroke="var(--line)" stroke-width="3"/><circle cx="72" cy="70" r="14" fill="#e2a11b"/><circle cx="104" cy="54" r="14" fill="#2f8fd8"/><circle cx="128" cy="84" r="14" fill="#9b4bd8"/><circle cx="90" cy="100" r="14" fill="var(--acc)"/><circle cx="124" cy="116" r="12" fill="#7a7f8c"/><circle cx="66" cy="108" r="12" fill="#2fbf71"/><rect x="44" y="140" width="112" height="66" rx="12" fill="var(--acc)"/><circle cx="100" cy="166" r="14" fill="var(--bg)"/><rect x="94" y="160" width="12" height="12" rx="2" fill="var(--ink)" opacity=".6"/><rect x="86" y="188" width="28" height="12" rx="4" fill="var(--bg)"/><g class="gcap" id="gcap"><circle cx="100" cy="196" r="16" id="gcapc" fill="#e2a11b"/><path d="M84 196h32" stroke="#fff" stroke-width="3"/></g></svg>
+ <div class="gres" id="gres"></div>
+ <button class="btn go" id="gspin" style="margin-top:6px">轉一次</button>
+ <button class="lnk" id="gclose">關閉</button></div></div></div>
+<div class="modal" id="ward" hidden><div class="mbox" style="text-align:left"><h3 style="margin:0">衣櫃</h3><p class="mute" style="margin:2px 0 0;font-size:13px">轉蛋抽到的配件和稱號都在這裡</p><div id="wlist"></div><button class="btn go" id="wclose">好了</button></div></div>
 <div id="toast" role="status"></div>
 </div>
 
@@ -606,7 +648,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v15）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v16）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -692,7 +734,7 @@ async function drawStory(){
   const svgOf=(M,pose)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="400" height="600"><style>${css}</style>${avatarSVG(M.v,pose,dr(M)).replace('fill="currentColor"',`fill="${T.ink}"`).replace(/var\(--avs\)/g,C.s)}</svg>`);
   const{A,B}=MS.av,up=B.avg>A.avg+.04;
   const mod=await load3D();let sa=null,sb=null;
-  if(mod){try{const st=sth==='neon'?'neon':sth==='red'?'red':'classic';sa=mod.snapshot(A.v,{pose:0,droop:dr(A),weak:dr(A)>.3,style:st,w:360,h:540});sb=mod.snapshot(B.v,{pose:up?1:0,droop:dr(B),weak:dr(B)>.3,style:st,w:600,h:900})}catch(e){}}
+  if(mod){try{const st=sth==='neon'?'neon':sth==='red'?'red':'classic';sa=mod.snapshot(A.v,{pose:0,droop:dr(A),weak:dr(A)>.3,style:st,w:360,h:540});sb=mod.snapshot(B.v,{pose:up?1:0,droop:dr(B),weak:dr(B)>.3,style:st,w:600,h:900,gear:gearEq()})}catch(e){}}
   const [ia,ib]=await Promise.all([img(sa||svgOf(A,0)),img(sb||svgOf(B,up?1:0))]);
   if(sth==='neon'){x.shadowColor='#00e5ff';x.shadowBlur=24}
   if(ia){x.globalAlpha=.55;x.drawImage(ia,560,300,180,270);x.globalAlpha=1}
@@ -800,7 +842,7 @@ $('#save').onclick=()=>{
  putWorkout(w);draft=newDraft();keepDraft();renderLog();
  const wc=weekCount(monday(new Date()));
  go('home');
- toast(wc>=S.goal?`本週目標達成！${wc} / ${S.goal}`:`練完了！本週第 ${wc} 次，還差 ${S.goal-wc} 次`);
+ toast((wc>=S.goal?`本週目標達成！${wc} / ${S.goal}`:`練完了！本週第 ${wc} 次，還差 ${S.goal-wc} 次`)+'　獲得 1 次轉蛋');
 };
 $('#tplf').onsubmit=e=>{e.preventDefault();const n=$('#tplname').value.trim();
  if(!draft.items.length){toast('先加入動作，才能存成模板');return}if(!n){toast('幫模板取個名字');return}
@@ -926,7 +968,7 @@ function avatarSVG(v,pose,droop){
 }
 let avShown=null,avPose=0,avAnim=0,AV3=null;
 function load3D(){if(!load3D.p)load3D.p=import("./avatar3d.js").catch(e=>{console.error("3D load",e);return null});return load3D.p}
-function avTap(name){const M=muscleModel(),c=M.avg>=.55?'帥！':M.avg>=.3?'有在練喔':'……還需要再練練';toast(name?`${name}　${c}`:(M.avg>=.55?'看這二頭肌！':c))}
+function avTap(name){sfx('pose');{const f=$('#avfig');f.classList.remove('spot');void f.offsetWidth;f.classList.add('spot')}const M=muscleModel(),c=M.avg>=.55?'帥！':M.avg>=.3?'有在練喔':'……還需要再練練';toast(name?`${name}　${c}`:(M.avg>=.55?'看這二頭肌！':c))}
 function avDraw(svg,v,pose,droop,weak){svg.innerHTML=`<g class="av${weak?' weak':''}">${avatarSVG(v,pose,droop)}</g>`}
 function renderAvatar(){
  const M=muscleModel(),svg=$('#avsvg');if(!svg)return;
@@ -937,17 +979,18 @@ function renderAvatar(){
  const d=$('#avd');d.hidden=!dA;d.className='avd '+(dA>0?'up':'dn');d.textContent=(dA>0?'+':'')+dA+'%';
  const st=$('#avst');
  if(M.ds===null){st.textContent='還沒有訓練紀錄。練一次，肌肉人就會開始長肌肉。';st.className='avst'}
- else if(M.ds===0){st.textContent='今天練過了，肌肉正在長大。';st.className='avst'}
+ else if(M.ds===0){st.textContent='今天練過了！肌肉人正在喝高蛋白，肌肉正在長大。';st.className='avst'}
  else if(M.ds<=2){st.textContent=`休息第 ${M.ds} 天，肌肉正在修復，剛剛好。`;st.className='avst'}
  else if(M.ds===3){st.textContent='已經休息 3 天，明天再不練就要開始掉肌肉了。';st.className='avst bad'}
- else{st.textContent=`已經 ${M.ds} 天沒練，肌肉正在流失中……`;st.className='avst bad'}
+ else{st.textContent=`已經 ${M.ds} 天沒練，肌肉人躺在沙發上吃洋芋片，肌肉正在流失中……`;st.className='avst bad'}
  $('#avparts').innerHTML=AVP.map(p=>`<div><span>${p}</span><i><b style="width:${Math.round(M.v[p]*100)}%"></b></i></div>`).join('');
  $('#avcal').hidden=!!M.cal;
  {const r=roastText(M.v),el=$('#roast');el.hidden=!r;el.textContent=r}
  try{renderLevel()}catch(e){}
  LS.set('gym-av',{v:M.v,avg:M.avg});
- if(AV3){AV3.show(from,M.v,droop,weak);countUp(fromA,M.avg);return}
- load3D().then(m=>{if(!m||AV3)return;try{AV3=m.mount($('#avfig'),{onTap:avTap});$('#avfig').classList.add('is3d');AV3.show(avShown||from,M.v,droop,weak)}catch(e){AV3=null;console.error("3D",e)}});
+ const mood=M.ds===0?'fresh':(M.ds!==null&&M.ds>=4)?'lazy':'normal';$('#zz').hidden=mood!=='lazy';try{renderGacha()}catch(e){}
+ if(AV3){AV3.show(from,M.v,droop,weak,mood,gearEq());countUp(fromA,M.avg);return}
+ load3D().then(m=>{if(!m||AV3)return;try{AV3=m.mount($('#avfig'),{onTap:avTap});$('#avfig').classList.add('is3d');AV3.show(avShown||from,M.v,droop,weak,mood,gearEq())}catch(e){AV3=null;console.error("3D",e)}});
  const t0=performance.now(),dur=1400,id=++avAnim,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const step=now=>{if(id!==avAnim)return;const k=reduce?1:Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3),cur={};AVP.forEach(p=>cur[p]=from[p]+(M.v[p]-from[p])*e);
   avShown=cur;avDraw(svg,cur,avPose,droop*e,weak);$('#avpct').textContent=Math.round((fromA+(M.avg-fromA)*e)*100);if(k<1)requestAnimationFrame(step)};
@@ -966,7 +1009,7 @@ function renderMonthAvatar(y,m){
  const A=muscleModel(s),B=muscleModel(e);
  const dr=M=>M.ds!==null&&M.ds>3?Math.min(1,(M.ds-3)/4):0;
  avDraw($('#mav0'),A.v,0,dr(A),dr(A)>.3);avDraw($('#mav1'),B.v,B.avg>A.avg+.04?1:0,dr(B),dr(B)>.3);
- load3D().then(mod=>{if(!mod)return;try{[[ '#mav0',A,0],['#mav1',B,B.avg>A.avg+.04?1:0]].forEach(([sel,M,pose])=>{const sv=$(sel),fig=sv.parentNode;let im=fig.querySelector('img');if(!im){im=document.createElement('img');im.alt='';fig.appendChild(im)}im.src=mod.snapshot(M.v,{pose,droop:dr(M),weak:dr(M)>.3});sv.style.display='none'})}catch(e){}});
+ load3D().then(mod=>{if(!mod)return;try{[[ '#mav0',A,0],['#mav1',B,B.avg>A.avg+.04?1:0]].forEach(([sel,M,pose])=>{const sv=$(sel),fig=sv.parentNode;let im=fig.querySelector('img');if(!im){im=document.createElement('img');im.alt='';fig.appendChild(im)}im.src=mod.snapshot(M.v,{pose,droop:dr(M),weak:dr(M)>.3,gear:gearEq()});sv.style.display='none'})}catch(e){}});
  $('#mp0').textContent=Math.round(A.avg*100)+'%';$('#mp1').textContent=Math.round(B.avg*100)+'%';
  $('#mp1l').textContent=e0>t?'今天':'月底';
  const d=Math.round(B.avg*100)-Math.round(A.avg*100);
@@ -1108,6 +1151,64 @@ function roastText(v){
  if(Math.min(up,lg)-co>.15)return'核心有點落後，腹肌還藏在裡面。';
  return'';
 }
+/* ---------- 轉蛋、衣櫃、音效 ---------- */
+const ITEMS=[
+ {id:'headband',s:'head',n:'熱血頭帶',r:'R'},{id:'glasses',s:'face',n:'健身房墨鏡',r:'R'},{id:'gloves',s:'hands',n:'拳擊手套',r:'R'},
+ {id:'belt',s:'waist',n:'冠軍金腰帶',r:'SR'},{id:'cape',s:'back',n:'英雄披風',r:'SR'},
+ {id:'trophy',s:'hold',n:'健美獎盃',r:'SSR'},{id:'crown',s:'head',n:'肌肉之王皇冠',r:'SSR'},
+ ...['深蹲信徒','臥推教主','有氧逃兵','蛋白質中毒','健身房地縛靈','練腿日逃兵','鋼鐵小廢物','早起怪物','重量收藏家','組間滑手機大師'].map((n,i)=>({id:'t'+i,s:'title',n,r:'N'}))];
+const SLOTS=[['head','頭'],['face','臉'],['hands','手'],['waist','腰'],['back','背'],['hold','手上拿'],['title','稱號']];
+const RW={N:55,R:28,SR:13,SSR:4},RCOL={N:'#7a7f8c',R:'#2f8fd8',SR:'#9b4bd8',SSR:'#e2a11b'};
+const game=()=>{S.game=S.game||{used:0,items:[],eq:{}};S.game.items=S.game.items||[];S.game.eq=S.game.eq||{};S.game.used=S.game.used||0;return S.game};
+function tokens(){let earned=W.length;if(W.length){const now=monday(new Date());for(let m=monday(pd(sorted()[0].date));m<=now;m.setDate(m.getDate()+7))if(challengeFor(new Date(m)).done)earned++}return Math.max(0,earned-game().used)}
+function gearEq(){const e={...game().eq};delete e.title;return e}
+function renderGacha(){const n=tokens();$('#gachan').textContent=n?'×'+n:'';$('#gachab').classList.toggle('has',n>0);
+ const t=game().eq.title,it=ITEMS.find(x=>x.id===t);const el=$('#avtitle');el.hidden=!it;if(it)el.textContent='「'+it.n+'」'}
+function spinOnce(){
+ const G=game(),own=new Set(G.items),left=ITEMS.filter(x=>!own.has(x.id));
+ if(!left.length)return null;
+ let roll=Math.random()*100,rar='N';for(const r of['SSR','SR','R','N']){if(roll<RW[r]){rar=r;break}roll-=RW[r]}
+ let pool=left.filter(x=>x.r===rar);if(!pool.length)pool=left;
+ const it=pool[Math.floor(Math.random()*pool.length)];G.used++;G.items.push(it.id);return it;
+}
+function confetti(){const c=$('#conf');c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#e2a11b','#ff5c8a','#2f8fd8','#2fbf71','#9b4bd8'][i%5]};animation-delay:${Math.random()*.4}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2200)}
+function gachaUI(){const n=tokens(),all=game().items.length>=ITEMS.length;$('#gspin').textContent=all?'全部收集完成！':n?`轉一次（剩 ${n} 次）`:'沒有轉蛋次數了';$('#gspin').disabled=all||!n;$('#gspin').style.opacity=all||!n?.5:1}
+$('#gachab').onclick=()=>{$('#gres').innerHTML='<p>按下按鈕轉轉看</p>';$('#gcap').classList.remove('on');gachaUI();$('#gacha').hidden=false};
+$('#gclose').onclick=()=>{$('#gacha').hidden=true};$('#gacha').onclick=e=>{if(e.target.id==='gacha')$('#gacha').hidden=true};
+$('#gspin').onclick=()=>{
+ if(!tokens())return;const gm=$('#gm');$('#gcap').classList.remove('on');$('#gres').innerHTML='';gm.classList.remove('shake');void gm.offsetWidth;gm.classList.add('shake');$('#gspin').disabled=true;
+ sfx('spin');
+ setTimeout(()=>{const it=spinOnce();if(!it){gachaUI();return}
+  $('#gcapc').setAttribute('fill',RCOL[it.r]);$('#gcap').classList.add('on');
+  const slot=SLOTS.find(s=>s[0]===it.s)[1];
+  $('#gres').innerHTML=`<span class="rr ${it.r}">${it.r}</span><b>${esc(it.n)}</b><p>${it.s==='title'?'稱號，會顯示在肌肉人旁邊':'配件・'+slot}</p><button class="btn" id="gequip" style="margin-top:8px">馬上裝備</button>`;
+  $('#gequip').onclick=()=>{game().eq[it.s]=it.id;putSettings();applyGear();toast('已裝備：'+it.n)};
+  if(it.r==='SSR'||it.r==='SR')confetti();sfx(it.r==='SSR'?'win':'ding');
+  putSettings();renderGacha();gachaUI();
+ },850);
+};
+function applyGear(){if(AV3)AV3.setGear(gearEq());renderGacha();if(!$('#ward').hidden)renderWard()}
+function renderWard(){
+ const G=game(),own=new Set(G.items);
+ $('#wlist').innerHTML=SLOTS.map(([s,n])=>{const its=ITEMS.filter(x=>x.s===s);return`<div class="wslot"><h4>${n}</h4><div class="wopts"><button data-s="${s}" data-i="" class="${G.eq[s]?'':'on'}">不戴</button>${its.map(x=>own.has(x.id)?`<button data-s="${s}" data-i="${x.id}" class="${G.eq[s]===x.id?'on':''}">${esc(x.n)}</button>`:`<button class="lock" disabled>？？？</button>`).join('')}</div></div>`}).join('');
+}
+$('#wardb').onclick=()=>{renderWard();$('#ward').hidden=false};
+$('#wclose').onclick=()=>{$('#ward').hidden=true};$('#ward').onclick=e=>{if(e.target.id==='ward')$('#ward').hidden=true};
+$('#wlist').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const G=game();if(b.dataset.i)G.eq[b.dataset.s]=b.dataset.i;else delete G.eq[b.dataset.s];putSettings();applyGear()});
+// 音效：用 Web Audio 現場合成，不用下載檔案
+let actx=null;
+const sndOn=()=>{try{return localStorage.getItem('gym-sound')!=='off'}catch(e){return true}};
+function sfx(kind){
+ if(!sndOn())return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){return}
+ const t=actx.currentTime,out=actx.createGain();out.gain.value=.22;out.connect(actx.destination);
+ const tone=(f,at,d,type='triangle',g=.9)=>{const o=actx.createOscillator(),v=actx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t+at);v.gain.linearRampToValueAtTime(g,t+at+.02);v.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(v);v.connect(out);o.start(t+at);o.stop(t+at+d+.05)};
+ const crowd=(at,d)=>{const n=actx.sampleRate*d,b=actx.createBuffer(1,n,actx.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=actx.createBufferSource(),f=actx.createBiquadFilter(),v=actx.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=900;f.Q.value=.7;v.gain.setValueAtTime(0,t+at);v.gain.linearRampToValueAtTime(.8,t+at+.25);v.gain.exponentialRampToValueAtTime(.001,t+at+d);s.connect(f);f.connect(v);v.connect(out);s.start(t+at)};
+ if(kind==='pose'){[392,523,659,784].forEach((f,i)=>tone(f,i*.09,.35,'sawtooth',.35));tone(1047,.36,.6,'square',.25);crowd(.3,1.4)}
+ else if(kind==='spin'){for(let i=0;i<8;i++)tone(300+i*40,i*.09,.08,'square',.3)}
+ else if(kind==='ding'){tone(880,0,.4);tone(1320,.12,.5)}
+ else if(kind==='win'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.5,'triangle',.7));crowd(.4,1.6)}
+}
+$('#sndon').checked=sndOn();$('#sndon').onchange=e=>{try{localStorage.setItem('gym-sound',e.target.checked?'on':'off')}catch(x){}if(e.target.checked)sfx('ding')};
 /* ---------- 外觀風格 ---------- */
 function setStyle(s){
  const r=document.documentElement;if(s==='neon')r.dataset.style='neon';else delete r.dataset.style;
