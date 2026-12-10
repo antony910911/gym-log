@@ -290,7 +290,7 @@ export function snapshot(v, { pose = 0, droop = 0, weak = false, style = curStyl
   if (!snapR) { snapR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); snapR.outputColorSpace = THREE.SRGBColorSpace; }
   snapR.setPixelRatio(1); snapR.setSize(w, h, false);
   const scene = new THREE.Scene(); lights(scene, style); ground(scene, style);
-  const body = new Body(style); body.setStyle(style, weak); body.setGear(gear, 'normal'); body.pose(v, pose, droop * (1 - pose), 0); body.root.rotation.y = angle; scene.add(body.root);
+  const body = new Body(style); body.setStyle(style, weak); body.setGear(gear, 'normal'); body.pose(v, pose, droop * (1 - (typeof pose === 'number' ? pose : 1)), 0); body.root.rotation.y = angle; scene.add(body.root);
   const cam = new THREE.PerspectiveCamera(28, w / h, 0.1, 100); cam.position.set(0, 4.1, 19.5); cam.lookAt(0, 3.75, 0);
   snapR.render(scene, cam);
   return snapR.domElement.toDataURL('image/png');

@@ -215,6 +215,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .tops{margin:0;padding-left:1.2em}.tops li{margin:3px 0}
 </style>
 <section class="v" id="v-month">
+ <button class="banner" id="wrapb" style="margin-bottom:14px"></button>
  <div class="mh"><button id="mprev" aria-label="上個月">‹</button><h2 id="mtitle"></h2><button id="mnext" aria-label="下個月">›</button></div>
  <p class="mnote" id="mnote"></p>
  <div class="kpis" id="mkpi"></div>
@@ -458,6 +459,38 @@ section.v.enter{animation:slidein .34s cubic-bezier(.2,.8,.2,1)}
  <button class="btn go" id="gspin" style="margin-top:6px">轉一次</button>
  <button class="lnk" id="gclose">關閉</button></div></div></div>
 <div class="modal" id="ward" hidden><div class="mbox" style="text-align:left"><h3 style="margin:0">衣櫃</h3><p class="mute" style="margin:2px 0 0;font-size:13px">轉蛋抽到的配件和稱號都在這裡</p><div id="wlist"></div><button class="btn go" id="wclose">好了</button></div></div>
+<style>
+.wrap{position:fixed;inset:0;z-index:40;background:#0b0b0f;color:#fff}
+.wrap[hidden]{display:none}
+.wsl{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.wsl::-webkit-scrollbar{display:none}
+.ws{flex:0 0 100%;min-width:0;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:center;padding:calc(70px + env(safe-area-inset-top)) 28px calc(90px + env(safe-area-inset-bottom));position:relative;overflow:hidden}
+.ws h2{font-size:clamp(28px,8vw,40px);line-height:1.15;margin:0 0 14px;text-shadow:none}
+.ws .k{font-size:15px;opacity:.8;margin:0 0 6px}
+.ws .huge{font-size:clamp(72px,24vw,120px);font-weight:800;line-height:.95;font-family:Oswald,"Noto Sans TC",sans-serif}
+[data-style=neon] .ws .huge{font-family:Orbitron,"Noto Sans TC",sans-serif}
+.ws .u{font-size:22px;font-weight:700;margin-left:6px}
+.ws p{font-size:17px;line-height:1.6;margin:10px 0 0;opacity:.92}
+.ws ol{padding-left:1.4em;margin:6px 0;font-size:20px;line-height:1.7}
+.ws ol b{font-weight:800}
+.ws .bars2 div{display:grid;grid-template-columns:3.2em minmax(0,1fr) 3em;gap:8px;align-items:center;margin:8px 0;font-size:15px}
+.ws .bars2 i{display:block;height:16px;border-radius:8px;background:rgba(255,255,255,.9);transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes grow{from{transform:scaleX(0)}}
+.ws .avs{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:8px 0}
+.ws .avs figure{margin:0;text-align:center}.ws .avs img{display:block;height:min(34vh,260px)}.ws .avs figcaption{font-size:14px;opacity:.85}
+.ws .sm img{height:min(24vh,180px);opacity:.75}
+.w0{background:radial-gradient(120% 80% at 80% 10%,#ff5c8a,transparent 60%),radial-gradient(100% 80% at 0 100%,#7c5cff,transparent 60%),#16101f}
+.w1{background:#e8402a}.w2{background:linear-gradient(160deg,#1d2b64,#0b0b0f)}.w3{background:#2fbf71;color:#05220f}.w4{background:linear-gradient(200deg,#ffb020,#e8402a)}
+.w5{background:#7c5cff}.w6{background:radial-gradient(100% 70% at 50% 20%,#2a2a2a,#0b0b0f)}.w7{background:linear-gradient(160deg,#e2a11b,#ff5c8a 60%,#7c5cff)}
+.w3 .bars2 i{background:#05220f}
+.wtop{position:absolute;left:0;right:0;top:0;padding:calc(14px + env(safe-area-inset-top)) 16px 0;display:flex;gap:4px;z-index:2}
+.wtop span{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}.wtop span.on{background:#fff}
+.wx{position:absolute;right:12px;top:calc(26px + env(safe-area-inset-top));z-index:3;width:44px;height:44px;border-radius:50%;border:0;background:rgba(0,0,0,.25);color:#fff;font-size:22px}
+.wnav{position:absolute;left:0;right:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:0 16px;z-index:3}
+.wnav button{min-height:48px;padding:0 20px;border-radius:999px;border:0;background:rgba(255,255,255,.92);color:#111;font-weight:700;font-size:16px}
+.wnav button.dim{background:rgba(255,255,255,.2);color:#fff}
+</style>
+<div class="wrap" id="wrap" hidden role="dialog" aria-label="年度回顧"><div class="wtop" id="wtop"></div><button class="wx" id="wx" aria-label="關閉">×</button><div class="wsl" id="wsl"></div><div class="wnav"><button class="dim" id="wprev">上一張</button><button id="wnext">下一張</button></div></div>
 <div id="toast" role="status"></div>
 </div>
 
@@ -648,7 +681,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v16）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v17）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -698,6 +731,7 @@ function renderMonth(){
  const pe=Object.entries(prs);
  $('#mpr').innerHTML=pe.length?pe.map(([n,o])=>`<div class="tl"><span>${esc(n)}</span><span class="num">${fmt(o.from)} → <b style="color:var(--acc)">${fmt(o.to)}</b> kg</span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">這個月沒有新紀錄，下個月加油。</p>';
  // 總結文字
+ $('#wrapb').textContent=`看 ${wrapYear()} 年度回顧 →`;
  MS={D,P,hit,wk,top,pe,y,m};MS.av=renderMonthAvatar(y,m);
  {const sm=summary(D,P,hit,wk,top,pe,cur),mv=volOf(D.ws);if(mv>0)sm.push(`總共舉起 <b>${esc(fmt(Math.round(mv)))} kg</b>，${esc(volFun(mv))}。`);$('#msum').innerHTML=sm.map(s=>`<p>${s}</p>`).join('')}
 }
@@ -1209,6 +1243,64 @@ function sfx(kind){
  else if(kind==='win'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.5,'triangle',.7));crowd(.4,1.6)}
 }
 $('#sndon').checked=sndOn();$('#sndon').onchange=e=>{try{localStorage.setItem('gym-sound',e.target.checked?'on':'off')}catch(x){}if(e.target.checked)sfx('ding')};
+/* ---------- 年度回顧 ---------- */
+function wrapYear(){const y=new Date().getFullYear();if(!W.some(w=>pd(w.date).getFullYear()===y)&&W.some(w=>pd(w.date).getFullYear()===y-1))return y-1;return y}
+function wrapData(Y){
+ const ws=sorted().filter(w=>pd(w.date).getFullYear()===Y),days=new Set(ws.map(w=>w.date)).size,min=ws.reduce((a,w)=>a+(w.min||0),0);
+ const ex={},parts={};ws.forEach(w=>(w.items||[]).forEach(it=>{ex[it.n]=(ex[it.n]||0)+1;const p=ipart(it);parts[p]=(parts[p]||0)+it.sets.length}));
+ const top=Object.entries(ex).sort((a,b)=>b[1]-a[1]).slice(0,3),topPart=Object.entries(parts).sort((a,b)=>b[1]-a[1])[0];
+ const slots=[['清晨',4,8],['上午',8,12],['中午',12,14],['下午',14,18],['晚上',18,22],['深夜',22,28]],sc={};slots.forEach(s=>sc[s[0]]=0);
+ ws.forEach(w=>{if(!w.ts)return;let hr=new Date(w.ts).getHours();if(hr<4)hr+=24;const s=slots.find(s=>hr>=s[1]&&hr<s[2]);if(s)sc[s[0]]++});
+ const timed=Object.values(sc).reduce((a,b)=>a+b,0),fav=Object.entries(sc).sort((a,b)=>b[1]-a[1])[0];
+ const first={},best={};ws.forEach(w=>(w.items||[]).forEach(it=>{if(it.k==='c'||!it.sets.length)return;const m=Math.max(...it.sets.map(s=>e1(+s.w||0,+s.r||0)));if(!m)return;if(!(it.n in first))first[it.n]=m;best[it.n]=Math.max(best[it.n]||0,m)}));
+ const prog=Object.keys(first).filter(n=>best[n]>first[n]).map(n=>({n,a:first[n],b:best[n],p:(best[n]/first[n]-1)*100})).sort((a,b)=>b.p-a.p).slice(0,5);
+ let bestRun=0,run=0;for(let m=monday(new Date(Y,0,1));m<=new Date(Y,11,31)&&m<=new Date();m.setDate(m.getDate()+7)){if(weekCount(new Date(m))>=S.goal){run++;bestRun=Math.max(bestRun,run)}else run=0}
+ const s0=new Date(Y,0,1);s0.setDate(0);const e0=new Date(Y,11,31),now=pd(today()),A=muscleModel(s0),B=muscleModel(e0>now?now:e0);
+ return{Y,n:ws.length,days,min,top,topPart,sc,timed,fav,prog,bestRun,vol:volOf(ws),A,B,ach:(()=>{try{const c=achCtx();return ACH.filter(a=>a.t(c)).length}catch(e){return 0}})(),lv:xpInfo().lv};
+}
+async function openWrap(){
+ const D=wrapData(wrapYear()),Y=D.Y;
+ if(!D.n){toast(`${Y} 年還沒有訓練紀錄`);return}
+ const favLine=D.timed?`你最常在<b>${esc(D.fav[0])}</b>練，是個「${esc({清晨:'早起怪物',上午:'上午效率派',中午:'午休偷練派',下午:'下午茶健身派',晚上:'下班衝刺派',深夜:'深夜鐵人'}[D.fav[0]])}」。`:'';
+ const mx=Math.max(1,...Object.values(D.sc));
+ const sl=[
+  `<div class="ws w0"><p class="k">健身紀錄</p><h2>你的 ${Y}<br>年度回顧</h2><div class="avs"><figure><img id="wav0" alt=""></figure></div><p>往右滑，看看你這一年練了什麼。</p></div>`,
+  `<div class="ws w1"><p class="k">這一年你總共練了</p><div><span class="huge">${D.n}</span><span class="u">次</span></div><p>分布在 ${D.days} 天，累積 <b>${fmt(Math.round(D.min/60))}</b> 小時。</p><p>最長連續 <b>${D.bestRun}</b> 週達成每週目標。</p></div>`,
+  `<div class="ws w2"><p class="k">你最愛的動作</p><h2>${esc(D.top[0]?D.top[0][0]:'—')}</h2><ol>${D.top.map(([n,c])=>`<li><b>${esc(n)}</b>　${c} 次</li>`).join('')}</ol>${D.topPart?`<p>練最多的部位是<b>${esc(D.topPart[0])}</b>，總共 ${fmt(Math.round(D.topPart[1]))} 組。</p>`:''}</div>`,
+  `<div class="ws w3"><p class="k">你的健身時段</p><h2>${D.timed?esc(D.fav[0])+'型健身人':'時段不明'}</h2><div class="bars2">${Object.entries(D.sc).map(([k,v],i)=>`<div><span>${k}</span><i style="width:${v/mx*100}%;animation-delay:${i*.08}s"></i><span>${v}</span></div>`).join('')}</div><p>${favLine}</p></div>`,
+  `<div class="ws w4"><p class="k">這一年你舉起了</p><div><span class="huge" style="font-size:clamp(56px,17vw,96px)">${D.vol>=10000?fmt(Math.round(D.vol/100)/10):fmt(Math.round(D.vol))}</span><span class="u">${D.vol>=10000?'噸':'kg'}</span></div><p>${esc(volFun(D.vol))}。</p></div>`,
+  `<div class="ws w5"><p class="k">進步最多的動作</p><h2>PR 進步排行</h2>${D.prog.length?`<ol>${D.prog.map(o=>`<li><b>${esc(o.n)}</b>　${fmt(Math.round(o.a))} → ${fmt(Math.round(o.b))} kg　+${Math.round(o.p)}%</li>`).join('')}</ol><p style="font-size:13px;opacity:.75">以估算 1RM 計算</p>`:'<p>今年還沒有刷新紀錄，明年一起衝！</p>'}</div>`,
+  `<div class="ws w6"><p class="k">肌肉人的一年</p><div class="avs"><figure class="sm"><img id="wav1" alt=""><figcaption>年初 ${Math.round(D.A.avg*100)}%</figcaption></figure><figure><img id="wav2" alt=""><figcaption>現在 ${Math.round(D.B.avg*100)}%</figcaption></figure></div><p>${D.B.avg>D.A.avg+.03?`肌肉量 +${Math.round((D.B.avg-D.A.avg)*100)}%，整個人升級了！`:D.B.avg<D.A.avg-.03?'肌肉量比年初少了一點，明年把它練回來。':'肌肉量穩穩維持住。'}目前等級 <b>Lv.${D.lv}</b>。</p></div>`,
+  `<div class="ws w7"><p class="k">${Y} 成績單</p><h2>${D.n} 次訓練・${fmt(Math.round(D.min/60))} 小時<br>解鎖 ${D.ach} 個成就</h2><p>謝謝這一年的自己。明年也一起變強吧！</p><button class="btn" id="wshare" style="margin-top:18px;background:#fff;color:#111;border:0">做成 IG 限動圖</button></div>`];
+ $('#wsl').innerHTML=sl.join('');$('#wtop').innerHTML=sl.map((_,i)=>`<span class="${i?'':'on'}"></span>`).join('');
+ $('#wrap').hidden=false;$('#wsl').scrollLeft=0;$('#wprev').style.visibility='hidden';$('#wnext').textContent='下一張';
+ load3D().then(mod=>{if(!mod)return;try{const dr=M=>M.ds!==null&&M.ds>3?Math.min(1,(M.ds-3)/4):0,g=gearEq();
+  $('#wav0').src=mod.snapshot(D.B.v,{pose:'前展雙二頭肌',gear:g,w:360,h:540,angle:-.2});
+  $('#wav1').src=mod.snapshot(D.A.v,{pose:0,droop:dr(D.A),weak:dr(D.A)>.3,w:300,h:450});
+  $('#wav2').src=mod.snapshot(D.B.v,{pose:'最大肌肉',gear:g,w:360,h:540})}catch(e){}});
+ $('#wshare').onclick=()=>shareWrap(D);
+ sfx('win');
+}
+async function shareWrap(D){
+ const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+ const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#16101f');g.addColorStop(.55,'#3a1530');g.addColorStop(1,'#e8402a');x.fillStyle=g;x.fillRect(0,0,1080,1920);
+ const F=(w,s)=>`${w} ${s}px Oswald,"Noto Sans TC",sans-serif`,T=(t,X,Y,f,c,a)=>{x.font=f;x.fillStyle=c;x.textAlign=a||'left';x.fillText(t,X,Y)};
+ T('健身紀錄',90,170,F(500,40),'rgba(255,255,255,.75)');T(`${D.Y} 年度回顧`,90,270,F(800,96),'#fff');
+ const mod=await load3D();if(mod){try{const im=new Image();im.src=mod.snapshot(D.B.v,{pose:'前展雙二頭肌',gear:gearEq(),w:480,h:720,angle:-.25});await im.decode();x.drawImage(im,560,330,480,720)}catch(e){}}
+ const rows=[[D.n+' 次','訓練次數'],[fmt(Math.round(D.min/60))+' 小時','總訓練時間'],[D.bestRun+' 週','最長連續達標'],[(D.vol>=10000?fmt(Math.round(D.vol/100)/10)+' 噸':fmt(Math.round(D.vol))+' kg'),volFun(D.vol)]];
+ rows.forEach(([a,b],i)=>{T(a,90,470+i*170,F(800,84),'#fff');T(b,90,520+i*170,F(500,34),'rgba(255,255,255,.75)')});
+ T('最愛動作',90,1220,F(500,36),'rgba(255,255,255,.75)');D.top.forEach(([n,cn],i)=>T(`${i+1}. ${n}　${cn} 次`,90,1290+i*64,F(700,48),'#fff'));
+ if(D.prog[0]){T('進步最多',90,1540,F(500,36),'rgba(255,255,255,.75)');T(`${D.prog[0].n} +${Math.round(D.prog[0].p)}%`,90,1610,F(800,56),'#fff')}
+ T(`肌肉人 ${Math.round(D.A.avg*100)}% → ${Math.round(D.B.avg*100)}%　Lv.${D.lv}　${D.ach} 個成就`,90,1740,F(700,38),'#fff');
+ const blob=await new Promise(r=>c.toBlob(r,'image/png'));
+ const r=await shareOrSave(blob,`健身年度回顧-${D.Y}.png`,'健身年度回顧');if(r==='saved')toast('已下載年度回顧圖');
+}
+$('#wrapb').onclick=openWrap;
+$('#wx').onclick=()=>{$('#wrap').hidden=true};
+const wstep=d=>{const s=$('#wsl');s.scrollTo({left:Math.round(s.scrollLeft/s.clientWidth+d)*s.clientWidth,behavior:'smooth'})};
+$('#wprev').onclick=()=>wstep(-1);$('#wnext').onclick=()=>{const s=$('#wsl'),i=Math.round(s.scrollLeft/s.clientWidth);if(i>=s.children.length-1){$('#wrap').hidden=true}else wstep(1)};
+$('#wsl').addEventListener('scroll',()=>{const s=$('#wsl'),i=Math.round(s.scrollLeft/s.clientWidth);document.querySelectorAll('#wtop span').forEach((e,k)=>e.classList.toggle('on',k<=i));$('#wprev').style.visibility=i?'visible':'hidden';$('#wnext').textContent=i>=s.children.length-1?'完成':'下一張'},{passive:true});
+addEventListener('keydown',e=>{if($('#wrap').hidden)return;if(e.key==='ArrowRight')wstep(1);if(e.key==='ArrowLeft')wstep(-1);if(e.key==='Escape')$('#wrap').hidden=true});
 /* ---------- 外觀風格 ---------- */
 function setStyle(s){
  const r=document.documentElement;if(s==='neon')r.dataset.style='neon';else delete r.dataset.style;
