@@ -28,7 +28,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .num{font-family:Oswald,"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:600px;margin:0 auto;padding:0 16px 24px;min-height:100%}
+main{max-width:600px;margin:0 auto;padding:env(safe-area-inset-top) 16px 24px;min-height:100%}
+.app.home main{padding-top:0}
 html,body{height:100%;overflow:hidden}
 html{background:var(--card);min-height:calc(100% + env(safe-area-inset-top))}
 .app{position:fixed;inset:0;display:flex;flex-direction:column}
@@ -42,6 +43,7 @@ html{overflow-anchor:none}
 <div class="app"><div id="sc">
 
 <style>
+.hero[hidden]{display:none}
 .hero{background:#161616;color:#f1efea;padding:calc(22px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
 .hero .in{max-width:568px;margin:0 auto}
 .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
@@ -64,7 +66,7 @@ html{overflow-anchor:none}
 .legend{display:flex;justify-content:space-between;font-size:13px;color:#9b9b9b;margin-top:8px}
 .legend span i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-left:3px;vertical-align:-1px}
 </style>
-<header class="hero">
+<header class="hero" hidden>
  <div class="in">
   <div class="top"><h1>健身紀錄</h1><span id="store">連線中…</span></div>
   <div class="stats">
@@ -242,9 +244,9 @@ nav button.on{color:var(--acc);font-weight:700}
 </style>
 <nav>
  <button data-tab="log" class="on"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>記錄</button>
+ <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>總覽</button>
  <button data-tab="hist"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>歷史</button>
  <button data-tab="month"><svg viewBox="0 0 24 24"><path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/></svg>月報</button>
- <button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>進步</button>
  <button data-tab="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>設定</button>
 </nav>
 <div id="toast" role="status"></div>
@@ -434,7 +436,7 @@ const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
 function renderSet(){
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v4）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v5）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -568,15 +570,16 @@ async function saveStory(){
 }
 function summaryText(){return`【${$('#mtitle').textContent} 健身總結】\n`+[...document.querySelectorAll('#msum p')].map(p=>p.textContent).join('\n')}
 
-function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHist();if(tab==='month')renderMonth();if(tab==='prog')renderProg();renderSet()}
+function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHist();if(tab==='month')renderMonth();if(tab==='home')renderProg();renderSet()}
 
 /* ---------- 事件 ---------- */
-document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
- tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
- document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+tab));
- const hb=document.querySelector('.hero').offsetHeight,keep=Math.min(SC.scrollTop,hb);
- pendingDel=null;renderAll();SC.scrollTop=keep;
-});
+function go(t){
+ tab=t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
+ document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+t||(t==='home'&&s.id==='v-prog')));
+ $('.hero').hidden=t!=='home';document.querySelector('.app').classList.toggle('home',t==='home');
+ pendingDel=null;renderAll();SC.scrollTop=0;
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 $('#items').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;draft.items[t.dataset.i].sets[t.dataset.j][t.dataset.f]=t.value;keepDraft()});
 $('#items').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.adds){const it=draft.items[t.dataset.adds],l=it.sets[it.sets.length-1]||{w:'',r:''};it.sets.push({w:l.w,r:l.r})}
@@ -597,8 +600,8 @@ $('#save').onclick=()=>{
  const w={id:'w'+Date.now().toString(36),date:draft.date||today(),items,min,parts:[...new Set(items.map(i=>i.p))],note:(draft.note||'').trim(),ts:Date.now()};
  putWorkout(w);draft=newDraft();keepDraft();renderLog();
  const wc=weekCount(monday(new Date()));
+ go('home');
  toast(wc>=S.goal?`本週目標達成！${wc} / ${S.goal}`:`練完了！本週第 ${wc} 次，還差 ${S.goal-wc} 次`);
- SC.scrollTop=0;
 };
 $('#tplf').onsubmit=e=>{e.preventDefault();const n=$('#tplname').value.trim();
  if(!draft.items.length){toast('先加入動作，才能存成模板');return}if(!n){toast('幫模板取個名字');return}
