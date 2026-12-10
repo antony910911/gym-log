@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#161616">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="健身紀錄">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>健身紀錄</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 有力、俐落，像健身房裡的一本訓練筆記
+   IDEA: 槓片與粉筆板：大數字、紅色槓片色、每次訓練是一格
+   PICTURE: 連續達標週數＋訓練熱力圖，下面就是正在記錄的表單
+   COLOUR and TYPE: 炭黑/白底，槓片紅 #e8402a；Oswald 數字 + Noto Sans TC
+   LAYOUT: 手機單欄，底部分頁列，內容最寬 600px */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#111);--card:light-dark(#fff,#1b1b1b);--ink:light-dark(#161616,#f1efea);--mute:light-dark(#6a6a6a,#9b9b9b);--line:light-dark(#e3e1dc,#2d2d2d);--acc:#e8402a;--h0:light-dark(#e6e4df,#262626)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.num{font-family:Oswald,"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:600px;margin:0 auto;padding:0 16px}
+.mute{color:var(--mute)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{background:#161616;color:#f1efea;padding:calc(22px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
+.hero .in{max-width:568px;margin:0 auto}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.top h1{margin:0;font-size:17px;font-weight:700;letter-spacing:.02em}
+#store{font-size:13px;color:#9b9b9b}
+.stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin:18px 0 20px;align-items:end}
+.big{font-size:clamp(56px,17vw,84px);line-height:.95;font-weight:700;color:#fff}
+.big small{font-size:18px;font-weight:500;margin-left:4px;color:#f1efea}
+.lab{font-size:14px;color:#b5b3ae;margin-top:4px}
+.wk{font-size:32px;line-height:1;font-weight:500}
+.wk b{color:var(--acc);font-weight:700}
+.dots{display:flex;gap:5px;margin-top:10px}
+.dots span{flex:1;height:30px;border-radius:6px;background:#2a2a2a;display:grid;place-items:center;font-size:12px;color:#8d8d8d}
+.dots span.on{background:var(--acc);color:#fff;font-weight:700}
+.dots span.td{box-shadow:inset 0 0 0 2px #f1efea}
+.heat{display:grid;grid-template-columns:repeat(18,minmax(0,1fr));grid-template-rows:repeat(7,auto);grid-auto-flow:column;gap:3px}
+.heat i{aspect-ratio:1;border-radius:3px;background:#262626}
+.heat i.l1{background:#6b2a20}.heat i.l2{background:#b0361f}.heat i.l3{background:var(--acc)}
+.heat i.fu{background:transparent}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:#9b9b9b;margin-top:8px}
+.legend span i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-left:3px;vertical-align:-1px}
+</style>
+<header class="hero">
+ <div class="in">
+  <div class="top"><h1>健身紀錄</h1><span id="store">連線中…</span></div>
+  <div class="stats">
+   <div><div class="big num" id="streak">0<small>週</small></div><div class="lab">連續達成每週目標</div></div>
+   <div><div class="wk num" id="wk">0 / 3</div><div class="lab">本週訓練次數</div></div>
+  </div>
+  <div class="dots" id="dots"></div>
+  <div style="height:18px"></div>
+  <div class="heat" id="heat" aria-label="最近 18 週訓練熱力圖"></div>
+  <div class="legend"><span>最近 18 週</span><span>少<i style="background:#262626"></i><i style="background:#6b2a20"></i><i style="background:#b0361f"></i><i style="background:#e8402a"></i> 多</span></div>
+ </div>
+</header>
+
+<style>
+section.v{display:none;padding:20px 0}section.v.on{display:block}
+h2{font-size:22px;line-height:1.2;margin:4px 0 14px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+textarea{width:100%;min-height:64px;resize:vertical}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px}
+.chip:active{background:var(--h0)}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.exh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.exh b{font-size:18px}
+.prev{font-size:13px;color:var(--mute);margin:2px 0 8px}
+.set{display:grid;grid-template-columns:22px minmax(0,1fr) 26px minmax(0,1fr) 26px 40px;gap:6px;align-items:center;margin:6px 0}
+.set input{width:100%;text-align:right;padding:8px 10px}
+.sn{color:var(--mute);font-size:14px;text-align:center}
+.x{font-size:13px;color:var(--mute)}
+.del{border:0;background:none;font-size:22px;color:var(--mute);min-height:44px}
+.lnk{border:0;background:none;color:var(--mute);font-size:14px;padding:8px;min-height:40px}
+.add{width:100%;border:1px dashed var(--line);background:none;border-radius:10px;min-height:44px;margin-top:4px;color:var(--mute)}
+.addx{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin:14px 0}
+.btn{border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:700;background:var(--ink);color:var(--bg)}
+.btn.go{background:var(--acc);color:#fff;width:100%;font-size:18px;min-height:56px;margin-top:12px}
+.empty{color:var(--mute);text-align:center;padding:22px 8px;border:1px dashed var(--line);border-radius:14px;margin:12px 0}
+.sub{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:10px}
+.pp{font-size:14px;min-height:36px;padding:4px 8px;border-radius:8px;margin-left:8px}
+.timer{display:grid;grid-template-columns:auto minmax(0,90px) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 12px;margin:12px 0}
+.timer input{text-align:right;width:100%}
+.timer .btn{justify-self:end;min-height:44px;font-size:15px}
+.timer .btn.run{background:var(--acc);color:#fff}
+.banner{display:block;width:100%;text-align:left;border:0;border-radius:14px;background:var(--acc);color:#fff;padding:14px 16px;font-weight:700;margin:0 0 12px;min-height:52px}
+</style>
+<main>
+<section class="v on" id="v-log">
+ <div id="banner"></div>
+ <div class="row" style="justify-content:space-between"><h2>今天練什麼？</h2><input type="date" id="ldate" aria-label="訓練日期"></div>
+ <div class="row" id="tpls"></div>
+ <div class="timer"><span>練了</span><input id="lmin" inputmode="numeric" placeholder="0" aria-label="訓練分鐘數"><span>分鐘</span><button class="btn" id="tbtn" type="button">開始計時</button></div>
+ <div id="items"></div>
+ <form class="addx" id="addf">
+  <input id="exname" list="exlist" placeholder="加入動作，例如：深蹲" aria-label="動作名稱" autocomplete="off">
+  <button class="btn" type="submit">加入</button>
+ </form>
+ <datalist id="exlist"></datalist>
+ <textarea id="note" placeholder="備註（感覺、睡眠、哪裡痠…）" aria-label="備註"></textarea>
+ <button class="btn go" id="save">完成訓練並儲存</button>
+ <form class="sub" id="tplf">
+  <input id="tplname" placeholder="把這份菜單存成模板，例如：推日" aria-label="模板名稱">
+  <button class="btn" type="submit">存模板</button>
+ </form>
+</section>
+
+<style>
+.wo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.woh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.woh b{font-size:17px}
+.wo ul{list-style:none;padding:0;margin:8px 0 4px}
+.wo li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}
+.wo li span:last-child{white-space:nowrap;color:var(--mute)}
+.pr{background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px}
+.acts{display:flex;gap:4px;justify-content:flex-end}
+.wnote{font-size:14px;color:var(--mute);margin:4px 0 0}
+</style>
+<section class="v" id="v-hist">
+ <h2>訓練歷史</h2>
+ <div id="hist"></div>
+</section>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:14px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.kpi .num{font-size:26px;line-height:1.1;font-weight:700;white-space:nowrap}
+.kpi div:last-child{font-size:13px;color:var(--mute)}
+.fig{position:relative;min-height:240px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
+.seg button{flex:1;border:0;background:var(--card);min-height:42px;font-size:14px}
+.seg button.on{background:var(--ink);color:var(--bg);font-weight:700}
+</style>
+<style>
+.mh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.mh h2{margin:0}
+.mh button{width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);font-size:20px}
+.mnote{font-size:14px;color:var(--mute);margin:0 0 12px}
+.sum{background:#161616;color:#f1efea;border-radius:16px;padding:18px;margin:12px 0;line-height:1.7}
+.sum p{margin:0 0 6px}.sum b{color:#ff8a73}
+.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}
+.mcal span{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-size:13px;background:var(--h0);color:var(--mute)}
+.mcal span.on{background:var(--acc);color:#fff;font-weight:700}.mcal span.e{background:none}
+.mcal .wd{background:none;aspect-ratio:auto;font-size:12px}
+.bars div{display:grid;grid-template-columns:3.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;margin:7px 0;font-size:14px}
+.bars i{display:block;height:14px;border-radius:4px;background:var(--acc);min-width:2px}
+.bars i.z{background:var(--h0)}
+.bars span:last-child{text-align:right;white-space:nowrap;color:var(--mute)}
+.tops{margin:0;padding-left:1.2em}.tops li{margin:3px 0}
+</style>
+<section class="v" id="v-month">
+ <div class="mh"><button id="mprev" aria-label="上個月">‹</button><h2 id="mtitle"></h2><button id="mnext" aria-label="下個月">›</button></div>
+ <p class="mnote" id="mnote"></p>
+ <div class="kpis" id="mkpi"></div>
+ <div class="sum" id="msum"></div>
+ <div class="card"><h3>這個月練了哪幾天</h3><div class="mcal" id="mcal"></div></div>
+ <div class="card"><h3>部位分布（組數）</h3><div class="bars" id="mbars"></div></div>
+ <div class="card"><h3>最常練的動作</h3><ol class="tops" id="mtop"></ol><h3 style="margin-top:14px">本月新 PR</h3><div id="mpr"></div></div>
+ <button class="btn go" id="mstory" style="margin-top:0">做成 IG 限動圖</button>
+ <button class="btn" id="mcopy" style="width:100%;margin-top:10px">複製這份總結</button>
+</section>
+<style>
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);border-radius:18px;padding:16px;width:min(100%,380px);max-height:100%;overflow:auto;text-align:center}
+#simg{display:block;margin:0 auto;max-width:100%;max-height:56vh;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#stip{font-size:13px;margin:8px 0 0}
+</style>
+<div class="modal" id="story" hidden>
+ <div class="mbox">
+  <img id="simg" alt="IG 限動預覽">
+  <div class="seg" id="sth"><button data-t="dark" class="on">黑底</button><button data-t="red">紅底</button></div>
+  <button class="btn go" id="ssave">分享 / 儲存圖片</button>
+  <p class="mute" id="stip">分享選單裡可以直接選 Instagram，或選「儲存影像」存進相簿。</p>
+  <button class="lnk" id="sclose">關閉</button>
+ </div>
+</div>
+
+<section class="v" id="v-prog">
+ <h2>進步曲線</h2>
+ <select id="psel" aria-label="選擇動作" style="width:100%"></select>
+ <div class="seg" id="pmet"><button data-m="w" class="on">最大重量</button><button data-m="e">估算 1RM</button><button data-m="v">總訓練量</button></div>
+ <div class="kpis" id="kpis"></div>
+ <div class="fig" id="fig"><svg id="chart" role="img" aria-label="進步折線圖"></svg></div>
+ <p class="mute" style="font-size:13px">估算 1RM 用 Epley 公式：重量 ×（1 + 次數 ÷ 30）。</p>
+</section>
+
+<style>
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin:12px 0}
+.card h3{margin:0 0 6px;font-size:17px}
+.step{display:flex;align-items:center;gap:14px;margin-top:8px}
+.step button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px}
+.step .num{font-size:40px;font-weight:700;min-width:1.2em;text-align:center}
+.tl{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0}
+</style>
+<section class="v" id="v-set">
+ <h2>設定</h2>
+ <div class="card"><h3>每週目標</h3><p class="mute" style="margin:0;font-size:14px">每週練到這個次數就算達標，連續達標的週數會累積。</p>
+  <div class="step"><button id="gm" aria-label="減少">−</button><span class="num" id="goal">3</span><span>次 / 週</span><button id="gp" aria-label="增加">＋</button></div></div>
+ <div class="card"><h3>我的模板</h3><div id="tlist"></div></div>
+ <div class="card"><h3>備份</h3><p class="mute" style="margin:0 0 10px;font-size:14px" id="sinfo"></p>
+  <div class="row"><button class="btn" id="bak">匯出備份檔</button><button class="btn" id="copy" style="background:none;color:var(--ink);border:1px solid var(--line)">複製文字</button></div></div>
+ <div class="card"><h3>匯入紀錄</h3><p class="mute" style="margin:0 0 10px;font-size:14px">從 Claude 版的「設定 → 複製全部紀錄」貼上，或選一個備份檔。相同的訓練不會重複加入。</p>
+  <textarea id="imp" placeholder="把複製的紀錄貼在這裡" aria-label="貼上紀錄"></textarea>
+  <div class="row" style="margin-top:8px"><button class="btn" id="impgo">匯入貼上的紀錄</button><label class="btn" style="display:inline-flex;align-items:center;background:none;color:var(--ink);border:1px solid var(--line)">選備份檔<input type="file" id="impf" accept=".json,application/json" hidden></label></div></div>
+</section>
+</main>
+
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav button{border:0;background:none;min-height:64px;font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--acc);font-weight:700}
+#toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+<nav>
+ <button data-tab="log" class="on"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>記錄</button>
+ <button data-tab="hist"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>歷史</button>
+ <button data-tab="month"><svg viewBox="0 0 24 24"><path d="M5 20V10M10 20V4M15 20v-7M20 20v-4"/></svg>月報</button>
+ <button data-tab="prog"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>進步</button>
+ <button data-tab="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>設定</button>
+</nav>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const today=()=>ymd(new Date());
+const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
+const fmt=n=>{n=Math.round(n*10)/10;return n.toLocaleString('zh-TW')};
+const LS={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const COMMON=['深蹲','臥推','硬舉','肩推','槓鈴划船','引體向上','啞鈴臥推','上斜臥推','腿推','羅馬尼亞硬舉','保加利亞分腿蹲','臀推','滑輪下拉','坐姿划船','二頭彎舉','三頭下壓','側平舉','臉拉','捲腹','棒式','跑步','飛輪','划船機','跳繩','游泳','快走','橢圓機'];
+const CARDIO=new Set(['跑步','飛輪','划船機','跳繩','游泳','快走','橢圓機']);
+const WD=['一','二','三','四','五','六','日'];
+const PARTS=['胸','背','腿','肩','手臂','核心','有氧','其他'];
+const PMAP={胸:['臥推','啞鈴臥推','上斜臥推','伏地挺身','飛鳥','夾胸','雙槓撐體'],背:['硬舉','槓鈴划船','引體向上','滑輪下拉','坐姿划船','單臂划船'],腿:['深蹲','腿推','羅馬尼亞硬舉','保加利亞分腿蹲','臀推','腿伸屈','腿彎舉','弓箭步','提踵'],肩:['肩推','側平舉','臉拉','前平舉','啞鈴肩推'],手臂:['二頭彎舉','三頭下壓','錘式彎舉','三頭伸展'],核心:['捲腹','棒式','懸垂舉腿','俄羅斯轉體'],有氧:['跑步','飛輪','划船機','跳繩','游泳','快走','橢圓機']};
+function partOf(n){for(const p in PMAP)if(PMAP[p].includes(n))return p;for(const w of W)for(const i of(w.items||[]))if(i.n===n&&i.p)return i.p;return'其他'}
+const ipart=it=>it.p||partOf(it.n);
+const MN=d=>`${d.getFullYear()} 年 ${d.getMonth()+1} 月`;
+let mcur=null,tick=null;
+
+let W=[],S={goal:3,templates:[]},mode='loading',db=null,uid=null,tab='log',metric='w',pendingDel=null;
+const newDraft=()=>({date:today(),items:[],note:''});
+let draft=LS.get('gym-draft',null)||newDraft();
+const keepDraft=()=>LS.set('gym-draft',draft);
+const wPath=()=>'data/users/'+uid+'/lists/workouts';
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
+
+/* ---------- 儲存 ---------- */
+function useLocal(msg){
+ if(mode!=='loading')return;
+ mode='local';W=LS.get('gym-w',[]);S={goal:3,templates:[],...LS.get('gym-s',{})};
+ $('#store').textContent=msg;renderAll();
+}
+function putWorkout(w){
+ W=W.filter(x=>x.id!==w.id).concat(w);
+ if(mode==='db')db.collection(wPath()).doc(w.id).set(w).catch(()=>toast('雲端儲存失敗，請再試一次'));
+ else LS.set('gym-w',W);
+ renderAll();
+}
+function dropWorkout(id){
+ W=W.filter(x=>x.id!==id);
+ if(mode==='db')db.collection(wPath()).doc(id).delete().catch(()=>toast('刪除失敗'));
+ else LS.set('gym-w',W);
+ renderAll();
+}
+function putSettings(){
+ if(mode==='db')db.collection('data/users/'+uid).doc('settings').set(S).catch(()=>toast('設定儲存失敗'));
+ else LS.set('gym-s',S);
+ renderAll();
+}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+
+/* ---------- 計算 ---------- */
+const e1=(w,r)=>r>1?w*(1+r/30):w;
+const days=()=>new Set(W.map(w=>w.date));
+function weekCount(mon){const ds=days();let n=0;for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(d.getDate()+i);if(ds.has(ymd(d)))n++}return n}
+function streak(){
+ let m=monday(new Date()),n=0;
+ if(weekCount(m)>=S.goal)n++;
+ for(let i=0;i<520;i++){m.setDate(m.getDate()-7);if(weekCount(m)>=S.goal)n++;else break}
+ return n;
+}
+const sorted=()=>W.slice().sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:(a.ts||0)-(b.ts||0));
+function lastFor(name){
+ const s=sorted().reverse();
+ for(const w of s){if(w.date===draft.date&&!w.id)continue;const it=(w.items||[]).find(i=>i.n===name);if(it)return{w,it}}
+ return null;
+}
+const setTxt=(it,s)=>it.k==='c'?`${fmt(s.w)} 分${s.r?' · '+fmt(s.r)+' km':''}`:`${fmt(s.w)}kg × ${s.r}`;
+function bestSet(it){return it.sets.reduce((b,s)=>!b||s.w>b.w||(s.w===b.w&&s.r>b.r)?s:b,null)}
+
+/* ---------- 頂部 ---------- */
+function renderTop(){
+ const mon=monday(new Date()),ds=days(),t=today();
+ $('#streak').innerHTML=streak()+'<small>週</small>';
+ const wc=weekCount(mon);
+ $('#wk').innerHTML=`<b>${wc}</b> / ${S.goal}`;
+ $('#dots').innerHTML=WD.map((d,i)=>{const x=new Date(mon);x.setDate(x.getDate()+i);const k=ymd(x);return`<span class="${ds.has(k)?'on':''} ${k===t?'td':''}">${d}</span>`}).join('');
+ const vol={};W.forEach(w=>{vol[w.date]=(vol[w.date]||0)+(w.items||[]).reduce((a,i)=>a+i.sets.length,0)});
+ const start=new Date(mon);start.setDate(start.getDate()-17*7);
+ let h='';
+ for(let i=0;i<18*7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const k=ymd(d);
+  if(k>t){h+='<i class="fu"></i>';continue}
+  const v=vol[k];h+=`<i class="${v===undefined?'':v<8?'l1':v<16?'l2':'l3'}" title="${k}"></i>`}
+ $('#heat').innerHTML=h;
+}
+
+/* ---------- 記錄 ---------- */
+function renderLog(){
+ $('#tpls').innerHTML=S.templates.length?S.templates.map((x,i)=>`<button class="chip" data-tpl="${i}">${esc(x.name)}</button>`).join(''):'<span class="mute" style="font-size:14px">還沒有模板，練完可以在下面存成模板，下次一鍵帶入。</span>';
+ $('#ldate').value=draft.date;
+ $('#items').innerHTML=draft.items.length?draft.items.map(itemHTML).join(''):'<p class="empty">從下面加入第一個動作，或點上方的模板開始。</p>';
+ $('#note').value=draft.note||'';
+ $('#lmin').value=draft.min??'';
+ $('#tbtn').textContent=draft.start?'停止計時':'開始計時';$('#tbtn').classList.toggle('run',!!draft.start);
+ runTick();
+ const t=new Date(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
+ let bn='';
+ if(t.getDate()>=last-2)bn=`<button class="banner" data-gom="0">本月快結束了，看看 ${t.getMonth()+1} 月總結 →</button>`;
+ else if(t.getDate()<=5){const p=new Date(t.getFullYear(),t.getMonth()-1,1);bn=`<button class="banner" data-gom="-1">${p.getMonth()+1} 月總結出爐了 →</button>`}
+ $('#banner').innerHTML=bn;
+ const names=new Set(COMMON);W.forEach(w=>(w.items||[]).forEach(i=>names.add(i.n)));
+ $('#exlist').innerHTML=[...names].map(n=>`<option value="${esc(n)}">`).join('');
+}
+function itemHTML(it,i){
+ const c=it.k==='c',L=lastFor(it.n);
+ const prev=L?`上次 ${L.w.date.slice(5).replace('-','/')}：${L.it.sets.map(s=>setTxt(L.it,s)).join('、')}`:'第一次練這個動作';
+ const rows=it.sets.map((s,j)=>`<div class="set"><span class="sn num">${j+1}</span><input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="w" value="${esc(s.w)}" placeholder="${c?'分鐘':'重量'}" aria-label="${c?'分鐘':'重量'}"><span class="x">${c?'分':'kg'}</span><input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${c?'公里':'次數'}" aria-label="${c?'公里':'次數'}"><span class="x">${c?'km':'次'}</span><button class="del" data-dels="${i},${j}" aria-label="刪除第 ${j+1} 組">×</button></div>`).join('');
+ const ps=PARTS.map(p=>`<option${p===ipart(it)?' selected':''}>${p}</option>`).join('');
+ return`<div class="ex"><div class="exh"><span><b>${esc(it.n)}</b><select class="pp" data-pi="${i}" aria-label="訓練部位">${ps}</select></span><button class="lnk" data-delx="${i}">移除</button></div><div class="prev">${esc(prev)}</div>${rows}<button class="add" data-adds="${i}">＋ 加一組</button></div>`;
+}
+function addExercise(name){
+ name=name.trim();if(!name)return;
+ const k=CARDIO.has(name)?'c':'w',L=lastFor(name);
+ const sets=L?L.it.sets.map(s=>({w:s.w,r:s.r})):[{w:'',r:''}];
+ draft.items.push({n:name,k,p:partOf(name),sets});keepDraft();renderLog();
+}
+
+/* ---------- 歷史 ---------- */
+function renderHist(){
+ if(!W.length){$('#hist').innerHTML='<p class="empty">還沒有紀錄。完成第一次訓練後，會出現在這裡。</p>';return}
+ const best={},pr=new Set();
+ sorted().forEach(w=>(w.items||[]).forEach(it=>{if(it.k==='c')return;const m=Math.max(...it.sets.map(s=>s.w));if(best[it.n]!==undefined&&m>best[it.n])pr.add(w.id+'|'+it.n);if(best[it.n]===undefined||m>best[it.n])best[it.n]=m}));
+ $('#hist').innerHTML=sorted().reverse().map(w=>{
+  const d=pd(w.date);
+  const li=(w.items||[]).map(it=>{const b=bestSet(it);return`<li><span>${esc(it.n)}${pr.has(w.id+'|'+it.n)?'<span class="pr">PR</span>':''}</span><span class="num">${it.sets.length} 組 · ${esc(it.k==='c'?setTxt(it,b):'最重 '+setTxt(it,b))}</span></li>`}).join('');
+  const del=pendingDel===w.id?`<button class="lnk" data-cancel="1">取消</button><button class="lnk" style="color:var(--acc);font-weight:700" data-delw="${esc(w.id)}">確定刪除</button>`:`<button class="lnk" data-redo="${esc(w.id)}">再練一次</button><button class="lnk" data-askdel="${esc(w.id)}">刪除</button>`;
+  return`<div class="wo"><div class="woh"><b class="num">${d.getMonth()+1}/${d.getDate()} <span class="mute" style="font-family:'Noto Sans TC';font-size:14px;font-weight:400">星期${WD[(d.getDay()+6)%7]}</span></b><span class="mute" style="font-size:14px;text-align:right">${esc([...new Set((w.items||[]).map(ipart))].join('・'))}${w.min?` · <span class="num">${w.min}</span> 分鐘`:''}</span></div><ul>${li}</ul>${w.note?`<p class="wnote">${esc(w.note)}</p>`:''}<div class="acts">${del}</div></div>`}).join('');
+}
+
+/* ---------- 進步 ---------- */
+function series(name){
+ const by={};
+ sorted().forEach(w=>(w.items||[]).forEach(it=>{if(it.n!==name)return;
+  const o=by[w.date]||(by[w.date]={w:0,e:0,v:0});
+  it.sets.forEach(s=>{o.w=Math.max(o.w,s.w);o.e=Math.max(o.e,e1(s.w,s.r));o.v+=s.w*s.r})}));
+ return Object.entries(by).map(([d,o])=>({d,...o}));
+}
+function renderProg(){
+ const names=[...new Set(sorted().flatMap(w=>(w.items||[]).filter(i=>i.k!=='c').map(i=>i.n)))];
+ const sel=$('#psel'),cur=sel.value;
+ sel.innerHTML=names.length?names.map(n=>`<option>${esc(n)}</option>`).join(''):'<option value="">還沒有重訓紀錄</option>';
+ if(names.includes(cur))sel.value=cur;
+ const s=names.length?series(sel.value):[];
+ const pw=s.length?Math.max(...s.map(x=>x.w)):0,pe=s.length?Math.max(...s.map(x=>x.e)):0;
+ $('#kpis').innerHTML=[[fmt(pw)+'kg','最大重量 PR'],[fmt(pe)+'kg','估算 1RM'],[s.length+' 次','練過次數']].map(([a,b])=>`<div class="kpi"><div class="num">${a}</div><div>${b}</div></div>`).join('');
+ drawChart();
+}
+function drawChart(){
+ const svg=$('#chart'),Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
+ const name=$('#psel').value,s=name?series(name):[];
+ if(s.length<2){svg.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="14">${s.length?'再練一次就能看到曲線':'記錄重訓後，這裡會畫出進步曲線'}</text>`;return}
+ const vals=s.map(x=>x[metric]),mn=Math.min(...vals),mx=Math.max(...vals),pad0=(mx-mn)*.15||mx*.1||1;
+ const lo=Math.max(0,mn-pad0),hi=mx+pad0,L=44,R=16,T=18,B=28;
+ const X=i=>L+(Wd-L-R)*i/(s.length-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+ let g='';
+ [lo,(lo+hi)/2,hi].forEach(v=>{g+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${fmt(Math.round(v))}</text>`});
+ const pts=s.map((x,i)=>X(i)+','+Y(x[metric])).join(' ');
+ g+=`<polygon points="${X(0)},${H-B} ${pts} ${X(s.length-1)},${H-B}" fill="#e8402a" opacity=".12"/><polyline points="${pts}" fill="none" stroke="#e8402a" stroke-width="3" stroke-linejoin="round"/>`;
+ s.forEach((x,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(x[metric])}" r="${i===s.length-1?5:3.5}" fill="#e8402a"/>`});
+ const lb=d=>d.slice(5).replace('-','/');
+ g+=`<text x="${L}" y="${H-8}" font-size="12" fill="currentColor" opacity=".6">${lb(s[0].d)}</text><text x="${Wd-R}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${lb(s[s.length-1].d)}</text>`;
+ svg.innerHTML=g;
+}
+const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
+
+/* ---------- 設定 ---------- */
+function renderSet(){
+ $('#goal').textContent=S.goal;
+ $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
+ $('#sinfo').textContent='紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+}
+/* ---------- 計時 ---------- */
+function runTick(){
+ clearInterval(tick);if(!draft.start)return;
+ const up=()=>{const m=Math.floor((Date.now()-draft.start)/60000),s=Math.floor((Date.now()-draft.start)/1000)%60;
+  if(!draft.manual){draft.min=m;$('#lmin').value=m}
+  $('#tbtn').textContent=`停止 ${m}:${pad(s)}`};
+ up();tick=setInterval(up,1000);
+}
+
+/* ---------- 月報 ---------- */
+function monthData(y,m){
+ const ws=W.filter(w=>{const d=pd(w.date);return d.getFullYear()===y&&d.getMonth()===m});
+ const dset=new Set(ws.map(w=>w.date));
+ const min=ws.reduce((a,w)=>a+(w.min||0),0),timed=ws.filter(w=>w.min).length;
+ const parts={},pdays={},ex={};
+ ws.forEach(w=>(w.items||[]).forEach(it=>{const p=ipart(it);parts[p]=(parts[p]||0)+it.sets.length;(pdays[p]||(pdays[p]=new Set)).add(w.date);ex[it.n]=(ex[it.n]||0)+1}));
+ return{ws,days:dset.size,dset,min,timed,parts,pdays,ex};
+}
+function renderMonth(){
+ const t=new Date();if(!mcur)mcur=new Date(t.getFullYear(),t.getMonth(),1);
+ const y=mcur.getFullYear(),m=mcur.getMonth(),cur=y===t.getFullYear()&&m===t.getMonth();
+ const D=monthData(y,m),P=monthData(m?y:y-1,m?m-1:11);
+ $('#mtitle').textContent=MN(mcur);
+ $('#mnext').disabled=cur;$('#mnext').style.opacity=cur?.3:1;
+ const last=new Date(y,m+1,0).getDate();
+ $('#mnote').textContent=cur?`本月進行中，還剩 ${last-t.getDate()} 天。月底回來看完整總結。`:'整月總結';
+ const diff=D.days-P.days,ds=diff>0?`比上月 +${diff}`:diff<0?`比上月 ${diff}`:'和上月一樣';
+ let hit=0,wk=0;for(let d=monday(new Date(y,m,1));d<=new Date(y,m,last);d.setDate(d.getDate()+7)){const th=new Date(d);th.setDate(th.getDate()+3);if(th.getMonth()!==m)continue;if(cur&&d>t)break;wk++;if(weekCount(d)>=S.goal)hit++}
+ const hrs=D.min/60;
+ $('#mkpi').innerHTML=[[D.days+' 天','訓練天數 · '+ds],[(hrs>=10?Math.round(hrs):fmt(hrs))+' 小時','總訓練時間'],[`${hit} / ${wk}`,'達標週數']].map(([a,b])=>`<div class="kpi"><div class="num">${a}</div><div>${b}</div></div>`).join('');
+ // 日曆
+ const off=(new Date(y,m,1).getDay()+6)%7,ts=ymd(t);let c=WD.map(d=>`<span class="wd">${d}</span>`).join('')+'<span class="e"></span>'.repeat(off);
+ for(let i=1;i<=last;i++){const k=`${y}-${pad(m+1)}-${pad(i)}`;c+=`<span class="${D.dset.has(k)?'on':''}" ${k===ts?'style="box-shadow:inset 0 0 0 2px var(--ink)"':''}>${i}</span>`}
+ $('#mcal').innerHTML=c;
+ // 部位
+ const mx=Math.max(1,...Object.values(D.parts));
+ $('#mbars').innerHTML=PARTS.filter(p=>p!=='其他'||D.parts[p]).map(p=>{const v=D.parts[p]||0;return`<div><span>${p}</span><i class="${v?'':'z'}" style="width:${v?v/mx*100:100}%"></i><span>${v?`${v} 組 · ${D.pdays[p].size} 天`:'沒練'}</span></div>`}).join('');
+ // 動作
+ const top=Object.entries(D.ex).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $('#mtop').innerHTML=top.length?top.map(([n,v])=>`<li>${esc(n)} <span class="mute">${v} 次</span></li>`).join(''):'<li class="mute" style="list-style:none;margin-left:-1.2em">這個月還沒有紀錄</li>';
+ // PR
+ const before={},prs={};
+ sorted().forEach(w=>{const d=pd(w.date),inM=d.getFullYear()===y&&d.getMonth()===m;(w.items||[]).forEach(it=>{if(it.k==='c')return;const mxw=Math.max(...it.sets.map(s=>s.w));
+  if(inM&&before[it.n]!==undefined&&mxw>before[it.n])prs[it.n]={from:before[it.n],to:mxw};
+  if(before[it.n]===undefined||mxw>before[it.n])before[it.n]=mxw})});
+ const pe=Object.entries(prs);
+ $('#mpr').innerHTML=pe.length?pe.map(([n,o])=>`<div class="tl"><span>${esc(n)}</span><span class="num">${fmt(o.from)} → <b style="color:var(--acc)">${fmt(o.to)}</b> kg</span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">這個月沒有新紀錄，下個月加油。</p>';
+ // 總結文字
+ MS={D,P,hit,wk,top,pe,y,m};
+ $('#msum').innerHTML=summary(D,P,hit,wk,top,pe,cur).map(s=>`<p>${s}</p>`).join('');
+}
+function summary(D,P,hit,wk,top,pe,cur){
+ if(!D.days)return[cur?'這個月還沒開始練。今天就是好日子，先練一次吧！':'這個月沒有訓練紀錄。'];
+ const out=[];
+ const avg=D.timed?Math.round(D.min/D.timed):0;
+ out.push(`${cur?'目前':'這個月'}練了 <b>${D.days} 天</b>${D.min?`、共 <b>${fmt(D.min/60)} 小時</b>，平均每次 ${avg} 分鐘`:''}。`);
+ if(P.days)out.push(D.days>P.days?`比上個月多練 ${D.days-P.days} 天，很棒！`:D.days<P.days?`比上個月少 ${P.days-D.days} 天，下個月拉回來。`:'和上個月一樣穩定。');
+ out.push(`每週目標 ${S.goal} 次，達成 <b>${hit} / ${wk} 週</b>${hit===wk&&wk?'，全勤！':'。'}`);
+ const ps=Object.entries(D.parts).filter(([p])=>p!=='其他').sort((a,b)=>b[1]-a[1]);
+ if(ps.length)out.push(`練最多的部位是 <b>${ps[0][0]}</b>${top.length?`，最常練的動作是${esc(top[0][0])}`:''}。`);
+ const miss=['胸','背','腿','肩'].filter(p=>!D.parts[p]);
+ if(miss.length&&miss.length<4)out.push(`${miss.join('、')} 這個月沒練到，${cur?'月底前':'下個月'}可以補上。`);
+ if(pe.length)out.push(`刷新了 <b>${pe.length} 項</b> 個人紀錄。`);
+ return out;
+}
+/* ---------- IG 限動 ---------- */
+let MS=null,sth='dark',scv=null;
+async function drawStory(){
+ try{await Promise.all(['700 200px Oswald','700 60px "Noto Sans TC"','500 40px "Noto Sans TC"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+ const T=sth==='red'?{bg:'#e8402a',ink:'#ffffff',mu:'rgba(255,255,255,.8)',ac:'#161616',em:'rgba(0,0,0,.16)'}:{bg:'#161616',ink:'#f1efea',mu:'#9b9b9b',ac:'#e8402a',em:'#2b2b2b'};
+ const{D,P,hit,wk,top,pe,y,m}=MS,L=90;
+ const F=(w,s,n)=>`${w} ${s}px ${n?'Oswald,':''}"Noto Sans TC",sans-serif`;
+ const tx=(t,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,X,Y);return x.measureText(t).width};
+ const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
+ x.fillStyle=T.bg;x.fillRect(0,0,1080,1920);
+ x.save();x.fillStyle=sth==='red'?'#ef6a55':'#2f2f2f';x.translate(860,290);x.rotate(-Math.PI/5);
+ const pc=(cx,w,h,r)=>rr(cx-w/2,-h/2,w,h,r);
+ pc(0,400,34,17);
+ [-1,1].forEach(s=>{pc(s*92,26,74,8);pc(s*132,58,250,20);pc(s*192,46,190,16)});
+ x.restore();
+ tx(`${y} 年 ${m+1} 月`,L,250,F(500,48),T.mu);
+ tx('健身成果',L,350,F(700,96),T.ink);
+ const dw=tx(String(D.days),L-8,760,F(700,360,1),T.ac);
+ tx('天',L+dw+10,760,F(700,96),T.ink);
+ const df=D.days-P.days;
+ tx('這個月的訓練天數'+(P.days?`　比上月 ${df>0?'+':''}${df}`:''),L,830,F(500,40),T.mu);
+ const hrs=D.min/60,hs=String(hrs>=10?Math.round(hrs):Math.round(hrs*10)/10);
+ let w1=tx(hs,L,1010,F(700,120,1),T.ink);tx('小時',L+w1+12,1010,F(500,44),T.ink);
+ let w2=tx(`${hit}/${wk}`,580,1010,F(700,120,1),T.ink);tx('週',580+w2+12,1010,F(500,44),T.ink);
+ tx('總訓練時間',L,1066,F(500,38),T.mu);tx(`達成每週 ${S.goal} 次目標`,580,1066,F(500,38),T.mu);
+ x.fillStyle=T.em;x.fillRect(L,1120,900,3);
+ // 日曆
+ tx('練了哪幾天',L,1200,F(500,38),T.mu);
+ const off=(new Date(y,m,1).getDay()+6)%7,last=new Date(y,m+1,0).getDate();
+ for(let i=1;i<=last;i++){const p=off+i-1,cx=L+(p%7)*64,cy=1236+Math.floor(p/7)*64,on=D.dset.has(`${y}-${pad(m+1)}-${pad(i)}`);
+  x.fillStyle=on?T.ac:T.em;rr(cx,cy,54,54,10);
+  tx(String(i),cx+27,cy+36,F(on?700:500,22,1),on?(sth==='red'?'#fff':'#fff'):T.mu,'center')}
+ // 部位
+ const RX=600,RW=390;tx('練最多的部位',RX,1200,F(500,38),T.mu);
+ const ps=Object.entries(D.parts).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=ps.length?ps[0][1]:1;
+ if(!ps.length)tx('—',RX,1290,F(700,60),T.ink);
+ ps.forEach(([p,v],i)=>{const Y=1240+i*76;tx(p,RX,Y+32,F(700,36),T.ink);tx(v+' 組',RX+RW,Y+32,F(500,30,1),T.mu,'right');x.fillStyle=T.em;rr(RX,Y+46,RW,14,7);x.fillStyle=T.ac;rr(RX,Y+46,Math.max(14,RW*v/mx),14,7)});
+ // PR / 動作
+ x.fillStyle=T.em;x.fillRect(L,1640,900,3);
+ if(pe.length){tx(`新 PR ${pe.length} 項`,L,1712,F(700,40),T.ac);pe.slice(0,2).forEach(([n,o],i)=>tx(`${n}  ${fmt(o.from)} → ${fmt(o.to)} kg`,990,1712+i*60,F(500,40),T.ink,'right'))}
+ else if(top.length){tx('最常練',L,1712,F(700,40),T.ac);tx(`${top[0][0]}  ${top[0][1]} 次`,990,1712,F(500,40),T.ink,'right')}
+ tx(`健身紀錄 · ${y}.${pad(m+1)}`,L,150,F(500,30),T.mu);
+ return c;
+}
+async function openStory(){
+ if(!MS)renderMonth();
+ $('#story').hidden=false;$('#simg').style.opacity=.4;
+ await setStory();$('#simg').style.opacity=1;
+}
+let sblob=null;
+async function setStory(){scv=await drawStory();$('#simg').src=scv.toDataURL('image/png');sblob=await new Promise(r=>scv.toBlob(r,'image/png'))}
+function fileSave(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+async function shareOrSave(blob,name,title){
+ const f=new File([blob],name,{type:blob.type});
+ if(navigator.canShare&&navigator.canShare({files:[f]})){
+  try{await navigator.share({files:[f],title});return'shared'}catch(e){if(e&&e.name==='AbortError')return'cancel'}
+ }
+ fileSave(blob,name);return'saved';
+}
+async function saveStory(){
+ if(!sblob)return;
+ const r=await shareOrSave(sblob,`健身月報-${MS.y}-${pad(MS.m+1)}.png`,'健身月報');
+ if(r==='saved')$('#stip').textContent='已下載。如果沒看到，請長按上面的圖片選「儲存影像」。';
+}
+function summaryText(){return`【${$('#mtitle').textContent} 健身總結】\n`+[...document.querySelectorAll('#msum p')].map(p=>p.textContent).join('\n')}
+
+function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHist();if(tab==='month')renderMonth();if(tab==='prog')renderProg();renderSet()}
+
+/* ---------- 事件 ---------- */
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+ tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
+ document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+tab));
+ pendingDel=null;renderAll();window.scrollTo(0,0);
+});
+$('#items').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;draft.items[t.dataset.i].sets[t.dataset.j][t.dataset.f]=t.value;keepDraft()});
+$('#items').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.adds){const it=draft.items[t.dataset.adds],l=it.sets[it.sets.length-1]||{w:'',r:''};it.sets.push({w:l.w,r:l.r})}
+ if(t.dataset.dels){const[i,j]=t.dataset.dels.split(',').map(Number);draft.items[i].sets.splice(j,1);if(!draft.items[i].sets.length)draft.items.splice(i,1)}
+ if(t.dataset.delx)draft.items.splice(+t.dataset.delx,1);
+ keepDraft();renderLog();
+});
+$('#tpls').addEventListener('click',e=>{const t=e.target.closest('[data-tpl]');if(!t)return;
+ const tp=S.templates[+t.dataset.tpl];tp.items.forEach(x=>{if(!draft.items.some(i=>i.n===x.n))addExercise(x.n)});toast('已帶入「'+tp.name+'」');
+});
+$('#addf').onsubmit=e=>{e.preventDefault();addExercise($('#exname').value);$('#exname').value=''};
+$('#ldate').onchange=e=>{draft.date=e.target.value||today();keepDraft()};
+$('#note').oninput=e=>{draft.note=e.target.value;keepDraft()};
+$('#save').onclick=()=>{
+ const items=draft.items.map(it=>({n:it.n,k:it.k,p:ipart(it),sets:it.sets.map(s=>({w:Number(s.w)||0,r:Number(s.r)||0})).filter(s=>s.w>0||s.r>0)})).filter(it=>it.sets.length);
+ if(!items.length){toast('先加入動作並填入至少一組');return}
+ const min=Number(draft.min)||(draft.start?Math.round((Date.now()-draft.start)/60000):0);
+ const w={id:'w'+Date.now().toString(36),date:draft.date||today(),items,min,parts:[...new Set(items.map(i=>i.p))],note:(draft.note||'').trim(),ts:Date.now()};
+ putWorkout(w);draft=newDraft();keepDraft();renderLog();
+ const wc=weekCount(monday(new Date()));
+ toast(wc>=S.goal?`本週目標達成！${wc} / ${S.goal}`:`練完了！本週第 ${wc} 次，還差 ${S.goal-wc} 次`);
+ window.scrollTo(0,0);
+};
+$('#tplf').onsubmit=e=>{e.preventDefault();const n=$('#tplname').value.trim();
+ if(!draft.items.length){toast('先加入動作，才能存成模板');return}if(!n){toast('幫模板取個名字');return}
+ S.templates=S.templates.filter(t=>t.name!==n).concat({name:n,items:draft.items.map(i=>({n:i.n}))});$('#tplname').value='';putSettings();toast('已存成模板「'+n+'」');
+};
+$('#hist').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.askdel){pendingDel=t.dataset.askdel;renderHist()}
+ if(t.dataset.cancel){pendingDel=null;renderHist()}
+ if(t.dataset.delw){pendingDel=null;dropWorkout(t.dataset.delw);toast('已刪除')}
+ if(t.dataset.redo){const w=W.find(x=>x.id===t.dataset.redo);draft={date:today(),note:'',items:JSON.parse(JSON.stringify(w.items))};keepDraft();document.querySelector('nav [data-tab=log]').click();toast('已帶入上次的菜單')}
+});
+$('#items').addEventListener('change',e=>{const t=e.target;if(t.dataset.pi===undefined)return;draft.items[+t.dataset.pi].p=t.value;keepDraft()});
+$('#lmin').oninput=e=>{draft.min=e.target.value;draft.manual=e.target.value!=='';keepDraft()};
+$('#tbtn').onclick=()=>{
+ if(draft.start){draft.min=draft.manual?draft.min:Math.max(1,Math.round((Date.now()-draft.start)/60000));draft.start=null;toast(`已停止，記為 ${draft.min} 分鐘`)}
+ else{draft.start=Date.now()-(draft.manual?0:(Number(draft.min)||0)*60000);draft.manual=false;toast('開始計時，可以放心切到別的 app')}
+ keepDraft();renderLog();
+};
+$('#banner').onclick=e=>{const b=e.target.closest('[data-gom]');if(!b)return;const t=new Date();mcur=new Date(t.getFullYear(),t.getMonth()+Number(b.dataset.gom),1);document.querySelector('nav [data-tab=month]').click()};
+$('#mprev').onclick=()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()-1,1);renderMonth()};
+$('#mnext').onclick=()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()+1,1);renderMonth()};
+$('#mcopy').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());toast('已複製，可以貼給朋友或存起來')}catch(e){toast('這個環境不允許複製')}};
+$('#mstory').onclick=openStory;
+$('#ssave').onclick=saveStory;
+$('#sclose').onclick=()=>{$('#story').hidden=true};
+$('#story').onclick=e=>{if(e.target.id==='story')$('#story').hidden=true};
+$('#sth').onclick=async e=>{const b=e.target.closest('button');if(!b)return;sth=b.dataset.t;document.querySelectorAll('#sth button').forEach(x=>x.classList.toggle('on',x===b));await setStory()};
+$('#psel').onchange=renderProg;
+$('#bak').onclick=async()=>{const b=new Blob([JSON.stringify({workouts:W,settings:S})],{type:'application/json'});const r=await shareOrSave(b,`健身紀錄備份-${today()}.json`,'健身紀錄備份');if(r!=='cancel')toast('備份完成')};
+function importData(txt){
+ let o;try{o=JSON.parse(txt)}catch(e){toast('格式不對，請整段完整貼上');return}
+ const ws=Array.isArray(o)?o:(o.workouts||[]);
+ if(!ws.length&&!o.settings){toast('裡面沒有紀錄');return}
+ const ids=new Set(W.map(w=>w.id));let n=0;
+ ws.forEach(w=>{if(w&&w.id&&w.date&&Array.isArray(w.items)&&!ids.has(w.id)){W.push(w);ids.add(w.id);n++}});
+ LS.set('gym-w',W);
+ if(o.settings){const t=o.settings.templates||[];S.goal=o.settings.goal||S.goal;t.forEach(x=>{if(!S.templates.some(y=>y.name===x.name))S.templates.push(x)});LS.set('gym-s',S)}
+ $('#imp').value='';renderAll();toast(`匯入了 ${n} 次訓練`);
+}
+$('#impgo').onclick=()=>importData($('#imp').value);
+$('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(importData);e.target.value=''};
+$('#pmet').onclick=e=>{const b=e.target.closest('button');if(!b)return;metric=b.dataset.m;document.querySelectorAll('#pmet button').forEach(x=>x.classList.toggle('on',x===b));drawChart()};
+$('#gm').onclick=()=>{if(S.goal>1){S.goal--;putSettings()}};
+$('#gp').onclick=()=>{if(S.goal<7){S.goal++;putSettings()}};
+$('#tlist').addEventListener('click',e=>{const t=e.target.closest('[data-deltpl]');if(!t)return;S.templates.splice(+t.dataset.deltpl,1);putSettings()});
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({workouts:W,settings:S},null,1));toast('已複製，可以貼到記事本備份')}catch(e){toast('這個環境不允許複製')}};
+useLocal('資料存在這支手機');
+}
+</script>
+</body>
+</html>
