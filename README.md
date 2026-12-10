@@ -12,5 +12,7 @@
 紀錄存在手機瀏覽器裡（localStorage），不會上傳。請定期在「設定 → 匯出備份檔」備份。
 
 ## 部署
-推到 `main` 會由 GitHub Actions 自動部署到 GitHub Pages。
-修改 `index.html` 後，記得把 `sw.js` 裡的 `CACHE` 版本號加一，手機才會抓到新版。
+- **Vercel**（主要）：在 Vercel 匯入這個 repo，Framework 選 Other、不需要 Build 指令。之後推到 `main` 會自動部署。快取設定在 `vercel.json`。
+- **GitHub Pages**（備用）：推到 `main` 也會由 GitHub Actions 部署。
+
+修改 `index.html` 後，把 `sw.js` 裡的 `CACHE` 版本號加一。App 會先用手機裡的版本秒開，新版在背景下載，下次打開就會換上。

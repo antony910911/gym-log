@@ -1,5 +1,6 @@
-// 健身紀錄 service worker：讓 app 可以離線打開
-const CACHE = 'gym-v9';
+// 健身紀錄 service worker
+// 先用手機裡存好的版本秒開，同時在背景抓新版，下次打開就會換上。
+const CACHE = 'gym-v10';
 const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
@@ -14,31 +15,34 @@ self.addEventListener('activate', e => {
   );
 });
 
+function refresh(req, cache) {
+  return fetch(req).then(res => {
+    if (res && res.ok) cache.put(req, res.clone());
+    return res;
+  });
+}
+
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  const isFont = url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com');
+  if (url.origin !== self.location.origin && !isFont) return;
 
-  // 字型：先用快取，沒有再上網抓並存起來
-  if (url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com')) {
-    e.respondWith(
-      caches.match(req).then(hit => hit || fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy));
-        return res;
-      }))
-    );
-    return;
-  }
-
-  // 自己的檔案：先上網拿最新版，離線時用快取
-  if (url.origin === self.location.origin) {
-    e.respondWith(
-      fetch(req).then(res => {
-        const copy = res.clone();
-        caches.open(CACHE).then(c => c.put(req, copy));
-        return res;
-      }).catch(() => caches.match(req).then(hit => hit || caches.match('./index.html')))
-    );
-  }
+  e.respondWith(caches.open(CACHE).then(async cache => {
+    const key = req.mode === 'navigate' ? './index.html' : req;
+    const hit = await cache.match(key, { ignoreSearch: req.mode === 'navigate' });
+    if (hit) {
+      // 字型不會變，不用再抓；自己的檔案在背景更新
+      if (!isFont) e.waitUntil(refresh(req.mode === 'navigate' ? new Request('./index.html') : req, cache).catch(() => {}));
+      return hit;
+    }
+    try {
+      const res = await fetch(req);
+      if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
+      return res;
+    } catch (err) {
+      return (await cache.match('./index.html')) || Response.error();
+    }
+  }));
 });
