@@ -1,7 +1,7 @@
 // 健身紀錄 service worker
 // 先用手機裡存好的版本秒開，同時在背景抓新版，下次打開就會換上。
-const CACHE = 'gym-v11';
-const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
+const CACHE = 'gym-v12';
+const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png', './avatar3d.js'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -26,7 +26,7 @@ self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-  const isFont = url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com');
+  const isFont = url.hostname.endsWith('fonts.googleapis.com') || url.hostname.endsWith('fonts.gstatic.com') || url.hostname === 'cdn.jsdelivr.net';
   if (url.origin !== self.location.origin && !isFont) return;
 
   e.respondWith(caches.open(CACHE).then(async cache => {
@@ -42,7 +42,8 @@ self.addEventListener('fetch', e => {
       if (res && (res.ok || res.type === 'opaque')) cache.put(key, res.clone());
       return res;
     } catch (err) {
-      return (await cache.match('./index.html')) || Response.error();
+      if (req.mode === 'navigate') return (await cache.match('./index.html')) || Response.error();
+      return Response.error();
     }
   }));
 });
