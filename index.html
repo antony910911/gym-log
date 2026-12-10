@@ -219,12 +219,57 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <p class="mnote" id="mnote"></p>
  <div class="kpis" id="mkpi"></div>
  <div class="sum" id="msum"></div>
+ <div class="card"><h3>肌肉人這個月的變化</h3>
+  <div class="mvs"><div><div class="avfig"><svg id="mav0" viewBox="0 0 200 300" aria-hidden="true"></svg></div><b class="num" id="mp0"></b><span>月初</span></div><div class="arr">→</div><div><div class="avfig"><svg id="mav1" viewBox="0 0 200 300" aria-hidden="true"></svg></div><b class="num" id="mp1"></b><span id="mp1l">月底</span></div></div>
+  <p class="mvq" id="mvq"></p></div>
  <div class="card"><h3>這個月練了哪幾天</h3><div class="mcal" id="mcal"></div></div>
  <div class="card"><h3>部位分布（組數）</h3><div class="bars" id="mbars"></div></div>
  <div class="card"><h3>最常練的動作</h3><ol class="tops" id="mtop"></ol><h3 style="margin-top:14px">本月新 PR</h3><div id="mpr"></div></div>
  <button class="btn go" id="mstory" style="margin-top:0">做成 IG 限動圖</button>
  <button class="btn" id="mcopy" style="width:100%;margin-top:10px">複製這份總結</button>
 </section>
+<style>
+.avc{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 30px;margin-top:4px}
+.avfig{position:relative;aspect-ratio:2/3;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.avfig svg{width:100%;height:100%;display:block;overflow:visible}
+.avtap{position:absolute;left:0;right:0;bottom:-20px;text-align:center;font-size:12px;color:var(--mute)}
+.avlv{font-weight:700;font-size:18px;line-height:1.25}
+.avpct{font-size:44px;line-height:1;font-weight:700;margin-top:6px;white-space:nowrap}
+.avpct small{font-size:18px;margin-left:2px}
+.avd{font-size:14px;font-weight:700;padding:2px 8px;border-radius:999px;vertical-align:middle;margin-left:4px;font-family:"Noto Sans TC",sans-serif}
+.avd.up{background:color-mix(in srgb,#2fbf71 18%,transparent);color:#2fbf71}.avd.dn{background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.avst{font-size:14px;margin:10px 0 8px;line-height:1.5}
+.avst.bad{color:var(--acc);font-weight:700}
+.avparts div{display:grid;grid-template-columns:2.6em minmax(0,1fr);gap:6px;align-items:center;font-size:12px;margin:3px 0;color:var(--mute)}
+.avparts i{display:block;height:7px;border-radius:4px;background:var(--h0);overflow:hidden}.avparts i b{display:block;height:100%;background:var(--acc);border-radius:4px;transition:width 1.2s cubic-bezier(.2,.8,.2,1)}
+.av .lb{stroke:var(--avs)}.av .l{stroke:var(--av1)}.av .f{fill:var(--av1);stroke:var(--avs);stroke-width:2.5}.av .mu{fill:var(--av2);stroke:var(--avs);stroke-width:1.5}.av .ab{fill:var(--av2)}
+.av .sh{fill:var(--avsh)}.av .hd{fill:var(--av1)}.av .eye{fill:var(--avs)}
+.av .br{transform-origin:100px 160px;animation:breath 3.4s ease-in-out infinite}
+@keyframes breath{50%{transform:scale(1.012,1.018)}}
+.av.weak{filter:saturate(.45) brightness(.92)}
+:root{--av1:#e0583f;--av2:#f27d63;--avs:light-dark(#fff,#161616);--avsh:light-dark(#2a2a2a,#f1efea)}
+[data-style=neon]{--av1:#0d2f4a;--av2:#00e5ff;--avs:#00e5ff;--avsh:#ff2bd6}
+[data-style=neon] .av{filter:drop-shadow(0 0 5px rgba(0,229,255,.55))}
+[data-style=neon] .av.weak{filter:drop-shadow(0 0 3px rgba(0,229,255,.3)) saturate(.4)}
+.mvs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;text-align:center}
+.mvs .avfig{max-width:150px;margin:0 auto;cursor:default}
+.mvs .arr{font-size:26px;color:var(--mute)}
+.mvs b{display:block;font-size:22px}.mvs span{font-size:13px;color:var(--mute)}
+.mvq{margin:10px 0 0;font-size:15px;text-align:center;font-weight:700}
+</style>
+<section class="v" id="v-av">
+ <div class="avc">
+  <div class="avfig" id="avfig" role="button" aria-label="點一下讓肌肉人秀肌肉"><svg id="avsvg" viewBox="0 0 200 300" aria-hidden="true"></svg><span class="avtap">點我秀肌肉</span></div>
+  <div>
+   <div class="avlv" id="avlv"></div>
+   <div class="avpct num"><span id="avpct">0</span><small>%</small><span class="avd" id="avd" hidden></span></div>
+   <div class="mute" style="font-size:13px">肌肉量</div>
+   <p class="avst" id="avst"></p>
+   <div class="avparts" id="avparts"></div>
+  </div>
+ </div>
+</section>
+
 <style>
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:20;display:grid;place-items:center;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
 .modal[hidden]{display:none}
@@ -510,7 +555,7 @@ const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
 function renderSet(){
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v10）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v11）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -560,7 +605,7 @@ function renderMonth(){
  const pe=Object.entries(prs);
  $('#mpr').innerHTML=pe.length?pe.map(([n,o])=>`<div class="tl"><span>${esc(n)}</span><span class="num">${fmt(o.from)} → <b style="color:var(--acc)">${fmt(o.to)}</b> kg</span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">這個月沒有新紀錄，下個月加油。</p>';
  // 總結文字
- MS={D,P,hit,wk,top,pe,y,m};
+ MS={D,P,hit,wk,top,pe,y,m};MS.av=renderMonthAvatar(y,m);
  $('#msum').innerHTML=summary(D,P,hit,wk,top,pe,cur).map(s=>`<p>${s}</p>`).join('');
 }
 function summary(D,P,hit,wk,top,pe,cur){
@@ -588,11 +633,22 @@ async function drawStory(){
  const tx=(t,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,X,Y);return x.measureText(t).width};
  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
  x.fillStyle=T.bg;x.fillRect(0,0,1080,1920);
- x.save();x.fillStyle=sth==='neon'?'#1b2552':sth==='red'?'#ef6a55':'#2f2f2f';x.translate(860,290);x.rotate(-Math.PI/5);
- const pc=(cx,w,h,r)=>rr(cx-w/2,-h/2,w,h,r);
- pc(0,400,34,17);
- [-1,1].forEach(s=>{pc(s*92,26,74,8);pc(s*132,58,250,20);pc(s*192,46,190,16)});
- x.restore();
+ if(MS.av){
+  const C=sth==='neon'?{a1:'#0d2f4a',a2:'#00e5ff',s:'#00e5ff',sh:'#ff2bd6'}:sth==='red'?{a1:'#ffffff',a2:'#ffd9d1',s:'#e8402a',sh:'#161616'}:{a1:'#e0583f',a2:'#f27d63',s:'#161616',sh:'#f1efea'};
+  const css=`.lb{stroke:${C.s}}.l{stroke:${C.a1}}.f{fill:${C.a1};stroke:${C.s};stroke-width:2.5}.mu{fill:${C.a2};stroke:${C.s};stroke-width:1.5}.ab{fill:${C.a2}}.sh{fill:${C.sh}}.eye{fill:${C.s}}`;
+  const img=src=>new Promise(r=>{const i=new Image();i.onload=()=>r(i);i.onerror=()=>r(null);i.src=src});
+  const dr=M=>M.ds!==null&&M.ds>3?Math.min(1,(M.ds-3)/4):0;
+  const svgOf=(M,pose)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 300" width="400" height="600"><style>${css}</style>${avatarSVG(M.v,pose,dr(M)).replace('fill="currentColor"',`fill="${T.ink}"`).replace(/var\(--avs\)/g,C.s)}</svg>`);
+  const{A,B}=MS.av,up=B.avg>A.avg+.04;
+  const [ia,ib]=await Promise.all([img(svgOf(A,0)),img(svgOf(B,up?1:0))]);
+  if(sth==='neon'){x.shadowColor='#00e5ff';x.shadowBlur=24}
+  if(ia){x.globalAlpha=.55;x.drawImage(ia,560,300,180,270);x.globalAlpha=1}
+  if(ib)x.drawImage(ib,720,90,300,450);
+  x.shadowBlur=0;
+  tx('月初 '+Math.round(A.avg*100)+'%',650,605,F(500,30),T.mu,'center');
+  tx((new Date(MS.y,MS.m+1,0)>pd(today())?'今天 ':'月底 ')+Math.round(B.avg*100)+'%',870,605,F(700,34),T.ink,'center');
+  tx('→',712,470,F(500,44),T.mu,'center');
+ }
  tx(`${y} 年 ${m+1} 月`,L,250,F(500,48),T.mu);
  tx('健身成果',L,350,F(700,96),T.ink);
  if(T.glow){x.shadowColor=T.ac;x.shadowBlur=40}
@@ -646,7 +702,7 @@ async function saveStory(){
 }
 function summaryText(){return`【${$('#mtitle').textContent} 健身總結】\n`+[...document.querySelectorAll('#msum p')].map(p=>p.textContent).join('\n')}
 
-function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHist();if(tab==='month')renderMonth();if(tab==='home')renderProg();renderSet()}
+function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHist();if(tab==='month')renderMonth();if(tab==='home'){renderProg();renderAvatar()}renderSet()}
 
 /* ---------- 事件 ---------- */
 const ORDER=['log','home','hist','month','set'];
@@ -662,7 +718,7 @@ function go(t){
  const nb=document.querySelector(`nav button[data-tab="${t}"]`);if(moved&&nb){void nb.offsetWidth;nb.classList.add('pop')}
  placeInd(moved);
  SC.style.setProperty('--dir',dir);
- document.querySelectorAll('section.v').forEach(s=>{const on=s.id==='v-'+t||(t==='home'&&s.id==='v-prog');s.classList.toggle('on',on);s.classList.remove('enter');if(on&&moved){void s.offsetWidth;s.classList.add('enter')}});
+ document.querySelectorAll('section.v').forEach(s=>{const on=s.id==='v-'+t||(t==='home'&&(s.id==='v-prog'||s.id==='v-av'));s.classList.toggle('on',on);s.classList.remove('enter');if(on&&moved){void s.offsetWidth;s.classList.add('enter')}});
  const hero=$('.hero');hero.classList.remove('enter');if(t==='home'&&moved){void hero.offsetWidth;hero.classList.add('enter')}
  hero.hidden=t!=='home';document.querySelector('.app').classList.toggle('home',t==='home');
  pendingDel=null;renderAll();SC.scrollTop=0;
@@ -738,6 +794,89 @@ $('#gm').onclick=()=>{if(S.goal>1){S.goal--;putSettings()}};
 $('#gp').onclick=()=>{if(S.goal<7){S.goal++;putSettings()}};
 $('#tlist').addEventListener('click',e=>{const t=e.target.closest('[data-deltpl]');if(!t)return;S.templates.splice(+t.dataset.deltpl,1);putSettings()});
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({workouts:W,settings:S},null,1));toast('已複製，可以貼到記事本備份')}catch(e){toast('這個環境不允許複製')}};
+/* ---------- 肌肉人 ---------- */
+const AVP=['胸','背','腿','肩','手臂','核心'];
+function muscleModel(asOf){
+ const v={};AVP.forEach(p=>v[p]=.12);
+ const end=asOf?new Date(asOf):pd(today());end.setHours(0,0,0,0);
+ const byDay={};
+ W.forEach(w=>{if(pd(w.date)>end)return;const o=byDay[w.date]||(byDay[w.date]={});(w.items||[]).forEach(it=>{let p=ipart(it),n=it.sets.length;if(p==='有氧'){p='核心';n=Math.ceil(n/2)}if(p==='其他'){AVP.forEach(q=>o[q]=(o[q]||0)+n/6);return}o[p]=(o[p]||0)+n})});
+ const ks=Object.keys(byDay).sort();
+ if(!ks.length)return{v,avg:.12,ds:null};
+ const lastP={};let lastA=null;
+ for(let d=pd(ks[0]);d<=end;d.setDate(d.getDate()+1)){
+  const o=byDay[ymd(d)];
+  if(o){lastA=new Date(d);for(const p in o){if(!(p in v))continue;v[p]+=.065*(Math.min(o[p],15)/10)*(1-v[p]);lastP[p]=new Date(d)}}
+  const dsA=lastA?Math.round((d-lastA)/864e5):99;
+  AVP.forEach(p=>{const dsP=lastP[p]?Math.round((d-lastP[p])/864e5):99;let r=0;if(dsA>3)r+=.012;if(dsP>6)r+=.005;v[p]=Math.max(.1,v[p]*(1-r))});
+ }
+ const avg=AVP.reduce((a,p)=>a+v[p],0)/AVP.length;
+ return{v,avg,ds:lastA?Math.round((end-lastA)/864e5):null};
+}
+const AVLV=[[0,'沙發馬鈴薯'],[.25,'健身新手'],[.4,'健身房常客'],[.55,'肌肉漸顯'],[.7,'肌肉發達'],[.85,'健美選手']];
+const avLevel=a=>AVLV.filter(x=>a>=x[0]).pop()[1];
+function avatarSVG(v,pose,droop){
+ const c=100,sh=v['肩'],ch=v['胸'],bk=v['背'],ar=v['手臂'],lg=v['腿'],co=v['核心'];
+ const sY=72+droop*5,Ws=20+22*bk+9*sh,Ww=18+4*bk,hY=160,Wh=21+6*lg;
+ const L=(x1,y1,x2,y2,w)=>`<line class="lb" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w+5}" stroke-linecap="round"/><line class="l" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke-width="${w}" stroke-linecap="round"/>`;
+ let legs='',arms='',delts='',pecs='',abs='';
+ [-1,1].forEach(s=>{
+  const hx=c+s*11,hy=hY+6,kx=c+s*(13+2*lg),ky=hY+62,ax=c+s*13,ay=hY+116,tT=11+21*lg,tC=8+11*lg;
+  legs+=L(hx,hy,kx,ky,tT)+L(kx,ky,ax,ay,tC)+`<circle class="mu" cx="${kx+(ax-kx)*.28}" cy="${ky+(ay-ky)*.28}" r="${tC*.62}"/>`+`<ellipse class="f" cx="${ax+s*5}" cy="${ay+9}" rx="12" ry="6"/>`;
+  const Sx=c+s*(Ws+1),Sy=sY+8,th=.2+pose*1.65,tf=.08+pose*3.02*(1)+(-droop*.05),lu=42-pose*4,lf=38;
+  const Ex=Sx+s*Math.sin(th)*lu,Ey=Sy+Math.cos(th)*lu,Wx=Ex+s*Math.sin(tf)*lf,Wy=Ey+Math.cos(tf)*lf,tU=7+17*ar,tF=6+9*ar;
+  const bx=Sx+(Ex-Sx)*.55+s*Math.sin(tf)*tU*.28,by=Sy+(Ey-Sy)*.55+Math.cos(tf)*tU*.28,br=tU*.45+ar*6+pose*ar*6;
+  arms+=L(Sx,Sy,Ex,Ey,tU)+L(Ex,Ey,Wx,Wy,tF)+`<circle class="mu" cx="${bx}" cy="${by}" r="${br}"/><circle class="f" cx="${Wx}" cy="${Wy}" r="6.5"/>`;
+  delts+=`<circle class="mu" cx="${c+s*(Ws-1)}" cy="${sY+5}" r="${6+12*sh}"/>`;
+  pecs+=`<ellipse class="mu" cx="${c+s*(8+6*ch)}" cy="${sY+22+droop*2}" rx="${8+11*ch}" ry="${6+8*ch}"/>`;
+  for(let r=0;r<3;r++)abs+=`<rect class="ab" x="${s>0?c+1.5:c-1.5-(7+2*co)}" y="${sY+40+r*12}" width="${7+2*co}" height="9" rx="3" opacity="${(.12+.78*co).toFixed(2)}"/>`;
+ });
+ const torso=`<path class="f" d="M${c-Ws},${sY} C${c-Ws},${sY+30} ${c-Ww-3},${hY-34} ${c-Ww},${hY-12} L${c-Wh},${hY+4} L${c+Wh},${hY+4} L${c+Ww},${hY-12} C${c+Ww+3},${hY-34} ${c+Ws},${sY+30} ${c+Ws},${sY} Q${c},${sY-12-6*bk} ${c-Ws},${sY} Z"/>`;
+ const shorts=`<path class="sh" d="M${c-Wh-3},${hY-4} L${c+Wh+3},${hY-4} L${c+Wh+6},${hY+34} L${c+3},${hY+34} L${c},${hY+18} L${c-3},${hY+34} L${c-Wh-6},${hY+34} Z"/>`;
+ const nW=6+4*bk,neck=`<rect class="f" x="${c-nW}" y="${sY-20}" width="${nW*2}" height="24" rx="5"/>`;
+ const hdY=sY-34+droop*3,head=`<circle class="f" cx="${c}" cy="${hdY}" r="16"/><circle class="eye" cx="${c-5.5}" cy="${hdY-1}" r="1.8"/><circle class="eye" cx="${c+5.5}" cy="${hdY-1}" r="1.8"/><path d="M${c-5},${hdY+6+droop*1.5} Q${c},${hdY+(droop>.5?5:10)} ${c+5},${hdY+6+droop*1.5}" fill="none" stroke="var(--avs)" stroke-width="1.6" stroke-linecap="round"/>`;
+ return`<ellipse cx="100" cy="292" rx="${46+18*lg}" ry="6" fill="currentColor" opacity=".12"/><g class="br">${legs}${shorts}${arms}${torso}${pecs}${abs}${neck}${head}${delts}</g>`;
+}
+let avShown=null,avPose=0,avAnim=0;
+function avDraw(svg,v,pose,droop,weak){svg.innerHTML=`<g class="av${weak?' weak':''}">${avatarSVG(v,pose,droop)}</g>`}
+function renderAvatar(){
+ const M=muscleModel(),svg=$('#avsvg');if(!svg)return;
+ const prev=LS.get('gym-av',null),from=prev&&prev.v?prev.v:M.v,fromA=prev?prev.avg:M.avg;
+ const droop=M.ds!==null&&M.ds>3?Math.min(1,(M.ds-3)/4):0,weak=droop>.3;
+ const dA=Math.round(M.avg*100)-Math.round(fromA*100);
+ $('#avlv').textContent=avLevel(M.avg);
+ const d=$('#avd');d.hidden=!dA;d.className='avd '+(dA>0?'up':'dn');d.textContent=(dA>0?'+':'')+dA+'%';
+ const st=$('#avst');
+ if(M.ds===null){st.textContent='還沒有訓練紀錄。練一次，肌肉人就會開始長肌肉。';st.className='avst'}
+ else if(M.ds===0){st.textContent='今天練過了，肌肉正在長大。';st.className='avst'}
+ else if(M.ds<=2){st.textContent=`休息第 ${M.ds} 天，肌肉正在修復，剛剛好。`;st.className='avst'}
+ else if(M.ds===3){st.textContent='已經休息 3 天，明天再不練就要開始掉肌肉了。';st.className='avst bad'}
+ else{st.textContent=`已經 ${M.ds} 天沒練，肌肉正在流失中……`;st.className='avst bad'}
+ $('#avparts').innerHTML=AVP.map(p=>`<div><span>${p}</span><i><b style="width:${Math.round(M.v[p]*100)}%"></b></i></div>`).join('');
+ const t0=performance.now(),dur=1400,id=++avAnim,reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const step=now=>{if(id!==avAnim)return;const k=reduce?1:Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3),cur={};AVP.forEach(p=>cur[p]=from[p]+(M.v[p]-from[p])*e);
+  avShown=cur;avDraw(svg,cur,avPose,droop*e,weak);$('#avpct').textContent=Math.round((fromA+(M.avg-fromA)*e)*100);if(k<1)requestAnimationFrame(step)};
+ requestAnimationFrame(step);
+ LS.set('gym-av',{v:M.v,avg:M.avg});
+}
+$('#avfig').onclick=()=>{
+ if(!avShown)return;const M=muscleModel(),droop=M.ds!==null&&M.ds>3?Math.min(1,(M.ds-3)/4):0;
+ const id=++avAnim,t0=performance.now();
+ const step=now=>{if(id!==avAnim)return;const t=now-t0;avPose=t<350?t/350:t<1700?1:Math.max(0,1-(t-1700)/350);const e=avPose<.5?2*avPose*avPose:1-Math.pow(-2*avPose+2,2)/2;avDraw($('#avsvg'),avShown,e,droop*(1-e),droop>.3);if(t<2050)requestAnimationFrame(step);else avPose=0};
+ requestAnimationFrame(step);
+ toast(M.avg>=.55?'看這二頭肌！':M.avg>=.3?'有在練喔！':'……還需要再練練');
+};
+function renderMonthAvatar(y,m){
+ const s=new Date(y,m,1);s.setDate(0);const t=pd(today()),e0=new Date(y,m+1,0),e=e0>t?t:e0;
+ const A=muscleModel(s),B=muscleModel(e);
+ const dr=M=>M.ds!==null&&M.ds>3?Math.min(1,(M.ds-3)/4):0;
+ avDraw($('#mav0'),A.v,0,dr(A),dr(A)>.3);avDraw($('#mav1'),B.v,B.avg>A.avg+.04?1:0,dr(B),dr(B)>.3);
+ $('#mp0').textContent=Math.round(A.avg*100)+'%';$('#mp1').textContent=Math.round(B.avg*100)+'%';
+ $('#mp1l').textContent=e0>t?'今天':'月底';
+ const d=Math.round(B.avg*100)-Math.round(A.avg*100);
+ $('#mvq').textContent=d>=8?`肌肉量 +${d}%，整個人壯了一圈！`:d>=3?`肌肉量 +${d}%，有在長喔。`:d>-3?'肌肉量差不多，穩穩維持。':d>-8?`肌肉量 ${d}%，有點縮水了……`:`肌肉量 ${d}%，肌肉人快消失了！`;
+ return{A,B};
+}
 /* ---------- 外觀風格 ---------- */
 function setStyle(s){
  const r=document.documentElement;if(s==='neon')r.dataset.style='neon';else delete r.dataset.style;
