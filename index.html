@@ -558,7 +558,7 @@ const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
 function renderSet(){
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v12）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v13）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -844,7 +844,7 @@ function avatarSVG(v,pose,droop){
 }
 let avShown=null,avPose=0,avAnim=0,AV3=null;
 function load3D(){if(!load3D.p)load3D.p=import("./avatar3d.js").catch(e=>{console.error("3D load",e);return null});return load3D.p}
-function avTap(){const M=muscleModel();toast(M.avg>=.55?'看這二頭肌！':M.avg>=.3?'有在練喔！':'……還需要再練練')}
+function avTap(name){const M=muscleModel(),c=M.avg>=.55?'帥！':M.avg>=.3?'有在練喔':'……還需要再練練';toast(name?`${name}　${c}`:(M.avg>=.55?'看這二頭肌！':c))}
 function avDraw(svg,v,pose,droop,weak){svg.innerHTML=`<g class="av${weak?' weak':''}">${avatarSVG(v,pose,droop)}</g>`}
 function renderAvatar(){
  const M=muscleModel(),svg=$('#avsvg');if(!svg)return;
