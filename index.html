@@ -64,7 +64,8 @@ html{overflow-anchor:none}
 [data-style=neon] .mcal span.on,[data-style=neon] .bars i{box-shadow:0 0 8px rgba(0,229,255,.6)}
 [data-style=neon] .mcal span.on{color:#05060f}
 [data-style=neon] nav{border-color:rgba(0,229,255,.35);box-shadow:0 0 24px rgba(0,229,255,.18),0 6px 24px rgba(0,0,0,.5)}
-[data-style=neon] nav button.on{color:var(--acc);text-shadow:0 0 10px var(--acc);background:rgba(0,229,255,.12)}
+[data-style=neon] nav button.on{color:var(--acc);text-shadow:0 0 10px var(--acc)}
+[data-style=neon] .nind{background:rgba(0,229,255,.14);box-shadow:0 0 16px rgba(0,229,255,.35),inset 0 0 0 1px rgba(0,229,255,.4)}
 [data-style=neon] input,[data-style=neon] select,[data-style=neon] textarea{background:#080c1e}
 [data-style=neon] :focus-visible{outline-color:var(--acc2)}
 .stylepick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
@@ -295,11 +296,25 @@ nav{position:absolute;left:max(12px,env(safe-area-inset-left));right:max(12px,en
 #sc main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
 nav button{border:0;background:none;border-radius:999px;min-height:54px;font-size:13px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-nav button.on{color:var(--acc);font-weight:700;background:color-mix(in srgb,var(--acc) 14%,transparent)}
+nav button{position:relative;z-index:1;transition:color .25s;-webkit-tap-highlight-color:transparent}
+nav button.on{color:var(--acc);font-weight:700}
+nav button svg{transition:transform .18s ease}
+nav button:active svg{transform:scale(.82)}
+nav button.pop svg{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{0%{transform:scale(.8)}55%{transform:scale(1.18) translateY(-2px)}100%{transform:none}}
+.nind{position:absolute;top:5px;bottom:5px;left:0;width:var(--w,0);transform:translateX(var(--x,0));border-radius:999px;background:color-mix(in srgb,var(--acc) 15%,transparent);transition:transform .5s cubic-bezier(.34,1.4,.64,1),width .5s cubic-bezier(.34,1.4,.64,1);z-index:0;pointer-events:none}
+.nind.stretch{animation:stretch .5s ease}
+@keyframes stretch{40%{scale:1.14 .9}100%{scale:1 1}}
+.nind.instant{transition:none}
+section.v.enter{animation:slidein .34s cubic-bezier(.2,.8,.2,1)}
+.hero.enter{animation:fadein .34s ease}
+@keyframes slidein{from{opacity:0;transform:translateX(calc(var(--dir,1)*28px))}to{opacity:1;transform:none}}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
 #toast{position:fixed;left:50%;bottom:calc(84px + max(10px,calc(env(safe-area-inset-bottom) - 12px)));transform:translate(-50%,20px);opacity:0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:500;transition:.25s;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 <nav>
+ <span class="nind instant" aria-hidden="true"></span>
  <button data-tab="log" class="on"><svg viewBox="0 0 24 24"><path d="M6 7v10M18 7v10M3 10v4M21 10v4M6 12h12"/></svg>記錄</button>
  <button data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 19l5-6 4 3 7-9"/><path d="M15 7h5v5"/></svg>總覽</button>
  <button data-tab="hist"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>歷史</button>
@@ -495,7 +510,7 @@ const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
 function renderSet(){
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v8）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v9）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -634,13 +649,27 @@ function summaryText(){return`【${$('#mtitle').textContent} 健身總結】\n`+
 function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHist();if(tab==='month')renderMonth();if(tab==='home')renderProg();renderSet()}
 
 /* ---------- 事件 ---------- */
+const ORDER=['log','home','hist','month','set'];
+function placeInd(anim){
+ const b=document.querySelector('nav button.on'),i=$('.nind');if(!b||!i)return;
+ i.classList.toggle('instant',!anim);
+ i.style.setProperty('--x',b.offsetLeft+'px');i.style.setProperty('--w',b.offsetWidth+'px');
+ if(anim){i.classList.remove('stretch');void i.offsetWidth;i.classList.add('stretch')}
+}
 function go(t){
- tab=t;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x.dataset.tab===t));
- document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+t||(t==='home'&&s.id==='v-prog')));
- $('.hero').hidden=t!=='home';document.querySelector('.app').classList.toggle('home',t==='home');
+ const from=tab,dir=ORDER.indexOf(t)>=ORDER.indexOf(from)?1:-1,moved=from!==t;
+ tab=t;document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x.dataset.tab===t);x.classList.remove('pop')});
+ const nb=document.querySelector(`nav button[data-tab="${t}"]`);if(moved&&nb){void nb.offsetWidth;nb.classList.add('pop')}
+ placeInd(moved);
+ SC.style.setProperty('--dir',dir);
+ document.querySelectorAll('section.v').forEach(s=>{const on=s.id==='v-'+t||(t==='home'&&s.id==='v-prog');s.classList.toggle('on',on);s.classList.remove('enter');if(on&&moved){void s.offsetWidth;s.classList.add('enter')}});
+ const hero=$('.hero');hero.classList.remove('enter');if(t==='home'&&moved){void hero.offsetWidth;hero.classList.add('enter')}
+ hero.hidden=t!=='home';document.querySelector('.app').classList.toggle('home',t==='home');
  pendingDel=null;renderAll();SC.scrollTop=0;
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+addEventListener('resize',()=>placeInd(false));
+requestAnimationFrame(()=>placeInd(false));document.fonts&&document.fonts.ready.then(()=>placeInd(false));
 $('#items').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;draft.items[t.dataset.i].sets[t.dataset.j][t.dataset.f]=t.value;keepDraft()});
 $('#items').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
  if(t.dataset.adds){const it=draft.items[t.dataset.adds],l=it.sets[it.sets.length-1]||{w:'',r:''};it.sets.push({w:l.w,r:l.r})}
