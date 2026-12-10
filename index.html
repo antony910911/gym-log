@@ -30,6 +30,7 @@ button{cursor:pointer}
 .num{font-family:Oswald,"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
 main{max-width:600px;margin:0 auto;padding:0 16px 24px;min-height:100%}
 html,body{height:100%;overflow:hidden}
+html{background:var(--card);min-height:calc(100% + env(safe-area-inset-top))}
 .app{position:fixed;inset:0;display:flex;flex-direction:column}
 #sc{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 html{overflow-anchor:none}
@@ -253,6 +254,16 @@ nav button.on{color:var(--acc);font-weight:700}
 {
 const $=s=>document.querySelector(s);
 const SC=document.getElementById('sc');
+/* iOS 26 主畫面 app 的視窗高度會少算頂部安全區，改用實際螢幕高度 */
+function fitApp(){
+ const a=document.querySelector('.app');if(!a)return;
+ if(navigator.standalone!==true)return;
+ const port=innerHeight>=innerWidth,full=port?Math.max(screen.height,screen.width):Math.min(screen.height,screen.width);
+ const hgt=Math.max(innerHeight,full);
+ a.style.bottom='auto';a.style.height=hgt+'px';
+}
+fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',()=>setTimeout(fitApp,300));addEventListener('pageshow',fitApp);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitApp,100)});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -423,7 +434,7 @@ const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
 function renderSet(){
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v4）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
