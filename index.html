@@ -12,8 +12,9 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>健身紀錄</title>
+<script>try{var st=localStorage.getItem('gym-style');if(st==='neon'){document.documentElement.dataset.style='neon';document.querySelector('meta[name=theme-color]')&&document.querySelector('meta[name=theme-color]').setAttribute('content','#05060f')}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Orbitron:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 有力、俐落，像健身房裡的一本訓練筆記
    IDEA: 槓片與粉筆板：大數字、紅色槓片色、每次訓練是一格
@@ -36,6 +37,42 @@ html{background:var(--bg);min-height:calc(100% + env(safe-area-inset-top))}
 #sc{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 html{overflow-anchor:none}
 .mute{color:var(--mute)}
+/* 霓虹風格 */
+:root[data-style=neon]{color-scheme:dark;--bg:#05060f;--card:#0b1026;--ink:#e8f3ff;--mute:#7d89b8;--line:#1c2a5c;--acc:#00e5ff;--acc2:#ff2bd6;--h0:#121a3a;--glow:0 0 14px rgba(0,229,255,.55)}
+[data-style=neon] .num{font-family:Orbitron,"Noto Sans TC",sans-serif;letter-spacing:.02em}
+[data-style=neon] h2{text-shadow:0 0 12px rgba(0,229,255,.35)}
+[data-style=neon] .hero{background:radial-gradient(120% 80% at 100% 0,rgba(255,43,214,.22),transparent 60%),radial-gradient(90% 70% at 0 100%,rgba(0,229,255,.18),transparent 60%),linear-gradient(rgba(0,229,255,.06) 1px,transparent 1px) 0 0/100% 22px,#05060f;color:var(--ink);border-bottom:1px solid var(--line)}
+[data-style=neon] .big{color:#fff;font-size:clamp(48px,14vw,72px);text-shadow:0 0 18px var(--acc),0 0 42px rgba(0,229,255,.45)}
+[data-style=neon] .big small,[data-style=neon] .wk{color:var(--ink)}
+[data-style=neon] .lab,[data-style=neon] #store,[data-style=neon] .legend{color:var(--mute)}
+[data-style=neon] .wk b{color:var(--acc2);text-shadow:0 0 14px var(--acc2)}
+[data-style=neon] .dots span{background:#111936;color:#5d6a9a;border:1px solid var(--line)}
+[data-style=neon] .dots span.on{background:var(--acc);color:#001018;box-shadow:var(--glow);border-color:var(--acc)}
+[data-style=neon] .dots span.td{box-shadow:inset 0 0 0 2px var(--acc2),0 0 10px rgba(255,43,214,.5)}
+[data-style=neon] .heat i,[data-style=neon] .legend i.g0{background:#111936}
+[data-style=neon] .heat i.l1,[data-style=neon] .legend i.g1{background:#0a4a63}
+[data-style=neon] .heat i.l2,[data-style=neon] .legend i.g2{background:#00a3c4}
+[data-style=neon] .heat i.l3,[data-style=neon] .legend i.g3{background:var(--acc);box-shadow:0 0 8px var(--acc)}
+[data-style=neon] .heat i.fu{background:transparent;box-shadow:none}
+[data-style=neon] .btn{background:transparent;color:var(--acc);border:1px solid var(--acc);box-shadow:inset 0 0 12px rgba(0,229,255,.18)}
+[data-style=neon] .btn.go,[data-style=neon] .banner,[data-style=neon] .timer .btn.run{background:linear-gradient(90deg,var(--acc),var(--acc2));color:#05060f;border:0;box-shadow:0 0 22px rgba(0,229,255,.45)}
+[data-style=neon] .ex,[data-style=neon] .wo,[data-style=neon] .card,[data-style=neon] .kpi,[data-style=neon] .fig,[data-style=neon] .timer{box-shadow:inset 0 1px 0 rgba(0,229,255,.12)}
+[data-style=neon] .pr{background:var(--acc2);color:#05060f;box-shadow:0 0 10px var(--acc2)}
+[data-style=neon] .sum{background:var(--card);border:1px solid var(--line);box-shadow:0 0 24px rgba(255,43,214,.12)}
+[data-style=neon] .sum b{color:var(--acc2)}
+[data-style=neon] .seg button.on{background:var(--acc);color:#05060f}
+[data-style=neon] .mcal span.on,[data-style=neon] .bars i{box-shadow:0 0 8px rgba(0,229,255,.6)}
+[data-style=neon] .mcal span.on{color:#05060f}
+[data-style=neon] nav{border-color:rgba(0,229,255,.35);box-shadow:0 0 24px rgba(0,229,255,.18),0 6px 24px rgba(0,0,0,.5)}
+[data-style=neon] nav button.on{color:var(--acc);text-shadow:0 0 10px var(--acc);background:rgba(0,229,255,.12)}
+[data-style=neon] input,[data-style=neon] select,[data-style=neon] textarea{background:#080c1e}
+[data-style=neon] :focus-visible{outline-color:var(--acc2)}
+.stylepick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.stylepick button{border:2px solid var(--line);border-radius:14px;padding:0;overflow:hidden;background:none;text-align:left}
+.stylepick button.on{border-color:var(--acc)}
+.stylepick b{display:block;padding:8px 10px;font-size:15px}
+.sw{height:64px;display:flex;align-items:flex-end;gap:6px;padding:10px}
+.sw i{flex:1;border-radius:4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -63,6 +100,7 @@ html{overflow-anchor:none}
 .heat i{aspect-ratio:1;border-radius:3px;background:#262626}
 .heat i.l1{background:#6b2a20}.heat i.l2{background:#b0361f}.heat i.l3{background:var(--acc)}
 .heat i.fu{background:transparent}
+.legend i.g0{background:#262626}.legend i.g1{background:#6b2a20}.legend i.g2{background:#b0361f}.legend i.g3{background:var(--acc)}
 .legend{display:flex;justify-content:space-between;font-size:13px;color:#9b9b9b;margin-top:8px}
 .legend span i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-left:3px;vertical-align:-1px}
 </style>
@@ -76,7 +114,7 @@ html{overflow-anchor:none}
   <div class="dots" id="dots"></div>
   <div style="height:18px"></div>
   <div class="heat" id="heat" aria-label="最近 18 週訓練熱力圖"></div>
-  <div class="legend"><span>最近 18 週</span><span>少<i style="background:#262626"></i><i style="background:#6b2a20"></i><i style="background:#b0361f"></i><i style="background:#e8402a"></i> 多</span></div>
+  <div class="legend"><span>最近 18 週</span><span>少<i class="g0"></i><i class="g1"></i><i class="g2"></i><i class="g3"></i> 多</span></div>
  </div>
 </header>
 
@@ -196,7 +234,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 <div class="modal" id="story" hidden>
  <div class="mbox">
   <img id="simg" alt="IG 限動預覽">
-  <div class="seg" id="sth"><button data-t="dark" class="on">黑底</button><button data-t="red">紅底</button></div>
+  <div class="seg" id="sth"><button data-t="dark" class="on">黑底</button><button data-t="red">紅底</button><button data-t="neon">霓虹</button></div>
   <button class="btn go" id="ssave">分享 / 儲存圖片</button>
   <p class="mute" id="stip">分享選單裡可以直接選 Instagram，或選「儲存影像」存進相簿。</p>
   <button class="lnk" id="sclose">關閉</button>
@@ -218,6 +256,8 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .step{display:flex;align-items:center;gap:14px;margin-top:8px}
 .step button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px}
 .step .num{font-size:40px;font-weight:700;min-width:1.2em;text-align:center}
+.gf{display:grid;gap:4px;margin:8px 0}.gf label{font-size:14px;color:var(--mute)}.gf input,.gf select{width:100%}
+.tg{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}.tg input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
 .tl{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0}
 </style>
 <section class="v" id="v-set">
@@ -225,6 +265,21 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <div class="card"><h3>每週目標</h3><p class="mute" style="margin:0;font-size:14px">每週練到這個次數就算達標，連續達標的週數會累積。</p>
   <div class="step"><button id="gm" aria-label="減少">−</button><span class="num" id="goal">3</span><span>次 / 週</span><button id="gp" aria-label="增加">＋</button></div></div>
  <div class="card"><h3>我的模板</h3><div id="tlist"></div></div>
+ <div class="card"><h3>外觀風格</h3><p class="mute" style="margin:0;font-size:14px">只會改變這支手機上的外觀，紀錄不受影響。</p>
+  <div class="stylepick" id="stylepick">
+   <button data-s="classic"><div class="sw" style="background:#161616"><i style="height:40%;background:#6b2a20"></i><i style="height:70%;background:#b0361f"></i><i style="height:100%;background:#e8402a"></i></div><b>經典槓片紅</b></button>
+   <button data-s="neon"><div class="sw" style="background:#05060f"><i style="height:40%;background:#0a4a63"></i><i style="height:70%;background:#00e5ff;box-shadow:0 0 8px #00e5ff"></i><i style="height:100%;background:#ff2bd6;box-shadow:0 0 8px #ff2bd6"></i></div><b>科幻霓虹</b></button>
+  </div></div>
+ <div class="card" id="gbc"><h3>自動備份到 GrabIt</h3>
+  <p class="mute" style="margin:0 0 10px;font-size:14px">每次存訓練、改設定後，會自動把全部紀錄存一份到 GrabIt 指定的雲端空間。金鑰在 GrabIt「個人設定 → 外部連線金鑰」產生，需要編輯者以上的權限。</p>
+  <div class="gf"><label for="gburl">GrabIt 網址</label><input id="gburl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://grabit.你的帳號.workers.dev"></div>
+  <div class="gf"><label for="gbkey">外部連線金鑰</label><input id="gbkey" type="password" autocomplete="off" autocapitalize="off" placeholder="gbt_…"></div>
+  <button class="btn" id="gbconn" style="width:100%;margin:4px 0 10px">連線並讀取雲端空間</button>
+  <div class="gf"><label for="gbsto">存到哪個空間</label><select id="gbsto"><option value="">先按上面的連線</option></select></div>
+  <div class="gf"><label for="gbdir">資料夾</label><input id="gbdir" autocomplete="off" placeholder="健身紀錄/備份"></div>
+  <label class="tg"><input type="checkbox" id="gbon"> 開啟自動備份</label>
+  <div class="row" style="margin-top:10px"><button class="btn" id="gbsave">儲存設定</button><button class="btn" id="gbnow" style="background:none;color:var(--ink);border:1px solid var(--line)">立即備份</button></div>
+  <p class="mute" id="gbst" style="margin:10px 0 0;font-size:14px"></p></div>
  <div class="card"><h3>備份</h3><p class="mute" style="margin:0 0 10px;font-size:14px" id="sinfo"></p>
   <div class="row"><button class="btn" id="bak">匯出備份檔</button><button class="btn" id="copy" style="background:none;color:var(--ink);border:1px solid var(--line)">複製文字</button></div></div>
  <div class="card"><h3>匯入紀錄</h3><p class="mute" style="margin:0 0 10px;font-size:14px">從 Claude 版的「設定 → 複製全部紀錄」貼上，或選一個備份檔。相同的訓練不會重複加入。</p>
@@ -304,18 +359,18 @@ function putWorkout(w){
  W=W.filter(x=>x.id!==w.id).concat(w);
  if(mode==='db')db.collection(wPath()).doc(w.id).set(w).catch(()=>toast('雲端儲存失敗，請再試一次'));
  else LS.set('gym-w',W);
- renderAll();
+ renderAll();queueBackup();
 }
 function dropWorkout(id){
  W=W.filter(x=>x.id!==id);
  if(mode==='db')db.collection(wPath()).doc(id).delete().catch(()=>toast('刪除失敗'));
  else LS.set('gym-w',W);
- renderAll();
+ renderAll();queueBackup();
 }
 function putSettings(){
  if(mode==='db')db.collection('data/users/'+uid).doc('settings').set(S).catch(()=>toast('設定儲存失敗'));
  else LS.set('gym-s',S);
- renderAll();
+ renderAll();queueBackup();
 }
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
@@ -416,6 +471,8 @@ function renderProg(){
  $('#kpis').innerHTML=[[fmt(pw)+'kg','最大重量 PR'],[fmt(pe)+'kg','估算 1RM'],[s.length+' 次','練過次數']].map(([a,b])=>`<div class="kpi"><div class="num">${a}</div><div>${b}</div></div>`).join('');
  drawChart();
 }
+const neon=()=>document.documentElement.dataset.style==='neon';
+const AC=()=>getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#e8402a';
 function drawChart(){
  const svg=$('#chart'),Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
  const name=$('#psel').value,s=name?series(name):[];
@@ -426,8 +483,8 @@ function drawChart(){
  let g='';
  [lo,(lo+hi)/2,hi].forEach(v=>{g+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="currentColor" opacity=".12"/><text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${fmt(Math.round(v))}</text>`});
  const pts=s.map((x,i)=>X(i)+','+Y(x[metric])).join(' ');
- g+=`<polygon points="${X(0)},${H-B} ${pts} ${X(s.length-1)},${H-B}" fill="#e8402a" opacity=".12"/><polyline points="${pts}" fill="none" stroke="#e8402a" stroke-width="3" stroke-linejoin="round"/>`;
- s.forEach((x,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(x[metric])}" r="${i===s.length-1?5:3.5}" fill="#e8402a"/>`});
+ g+=`<polygon points="${X(0)},${H-B} ${pts} ${X(s.length-1)},${H-B}" fill="${AC()}" opacity=".14"/><polyline points="${pts}" fill="none" stroke="${AC()}" stroke-width="3" stroke-linejoin="round"${neon()?' style="filter:drop-shadow(0 0 6px '+AC()+')"':''}/>`;
+ s.forEach((x,i)=>{g+=`<circle cx="${X(i)}" cy="${Y(x[metric])}" r="${i===s.length-1?5:3.5}" fill="${AC()}"/>`});
  const lb=d=>d.slice(5).replace('-','/');
  g+=`<text x="${L}" y="${H-8}" font-size="12" fill="currentColor" opacity=".6">${lb(s[0].d)}</text><text x="${Wd-R}" y="${H-8}" text-anchor="end" font-size="12" fill="currentColor" opacity=".6">${lb(s[s.length-1].d)}</text>`;
  svg.innerHTML=g;
@@ -438,7 +495,7 @@ const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
 function renderSet(){
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v6）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v8）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -508,22 +565,23 @@ function summary(D,P,hit,wk,top,pe,cur){
 /* ---------- IG 限動 ---------- */
 let MS=null,sth='dark',scv=null;
 async function drawStory(){
- try{await Promise.all(['700 200px Oswald','700 60px "Noto Sans TC"','500 40px "Noto Sans TC"'].map(f=>document.fonts.load(f)))}catch(e){}
+ try{await Promise.all(['700 200px Oswald','800 200px Orbitron','700 60px "Noto Sans TC"','500 40px "Noto Sans TC"'].map(f=>document.fonts.load(f)))}catch(e){}
  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
- const T=sth==='red'?{bg:'#e8402a',ink:'#ffffff',mu:'rgba(255,255,255,.8)',ac:'#161616',em:'rgba(0,0,0,.16)'}:{bg:'#161616',ink:'#f1efea',mu:'#9b9b9b',ac:'#e8402a',em:'#2b2b2b'};
+ const T=sth==='neon'?{bg:'#05060f',ink:'#e8f3ff',mu:'#7d89b8',ac:'#00e5ff',em:'#141c40',glow:true}:sth==='red'?{bg:'#e8402a',ink:'#ffffff',mu:'rgba(255,255,255,.8)',ac:'#161616',em:'rgba(0,0,0,.16)'}:{bg:'#161616',ink:'#f1efea',mu:'#9b9b9b',ac:'#e8402a',em:'#2b2b2b'};
  const{D,P,hit,wk,top,pe,y,m}=MS,L=90;
- const F=(w,s,n)=>`${w} ${s}px ${n?'Oswald,':''}"Noto Sans TC",sans-serif`;
+ const F=(w,s,n)=>`${w} ${s}px ${n?(T.glow?'Orbitron,':'Oswald,'):''}"Noto Sans TC",sans-serif`;
  const tx=(t,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,X,Y);return x.measureText(t).width};
  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
  x.fillStyle=T.bg;x.fillRect(0,0,1080,1920);
- x.save();x.fillStyle=sth==='red'?'#ef6a55':'#2f2f2f';x.translate(860,290);x.rotate(-Math.PI/5);
+ x.save();x.fillStyle=sth==='neon'?'#1b2552':sth==='red'?'#ef6a55':'#2f2f2f';x.translate(860,290);x.rotate(-Math.PI/5);
  const pc=(cx,w,h,r)=>rr(cx-w/2,-h/2,w,h,r);
  pc(0,400,34,17);
  [-1,1].forEach(s=>{pc(s*92,26,74,8);pc(s*132,58,250,20);pc(s*192,46,190,16)});
  x.restore();
  tx(`${y} 年 ${m+1} 月`,L,250,F(500,48),T.mu);
  tx('健身成果',L,350,F(700,96),T.ink);
- const dw=tx(String(D.days),L-8,760,F(700,360,1),T.ac);
+ if(T.glow){x.shadowColor=T.ac;x.shadowBlur=40}
+ const dw=tx(String(D.days),L-8,760,F(700,T.glow?300:360,1),T.ac);x.shadowBlur=0;
  tx('天',L+dw+10,760,F(700,96),T.ink);
  const df=D.days-P.days;
  tx('這個月的訓練天數'+(P.days?`　比上月 ${df>0?'+':''}${df}`:''),L,830,F(500,40),T.mu);
@@ -551,6 +609,7 @@ async function drawStory(){
  return c;
 }
 async function openStory(){
+ sth=neon()?'neon':(sth==='neon'?'dark':sth);document.querySelectorAll('#sth button').forEach(x=>x.classList.toggle('on',x.dataset.t===sth));
  if(!MS)renderMonth();
  $('#story').hidden=false;$('#simg').style.opacity=.4;
  await setStory();$('#simg').style.opacity=1;
@@ -641,7 +700,7 @@ function importData(txt){
  ws.forEach(w=>{if(w&&w.id&&w.date&&Array.isArray(w.items)&&!ids.has(w.id)){W.push(w);ids.add(w.id);n++}});
  LS.set('gym-w',W);
  if(o.settings){const t=o.settings.templates||[];S.goal=o.settings.goal||S.goal;t.forEach(x=>{if(!S.templates.some(y=>y.name===x.name))S.templates.push(x)});LS.set('gym-s',S)}
- $('#imp').value='';renderAll();toast(`匯入了 ${n} 次訓練`);
+ $('#imp').value='';renderAll();queueBackup();toast(`匯入了 ${n} 次訓練`);
 }
 $('#impgo').onclick=()=>importData($('#imp').value);
 $('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(importData);e.target.value=''};
@@ -650,6 +709,71 @@ $('#gm').onclick=()=>{if(S.goal>1){S.goal--;putSettings()}};
 $('#gp').onclick=()=>{if(S.goal<7){S.goal++;putSettings()}};
 $('#tlist').addEventListener('click',e=>{const t=e.target.closest('[data-deltpl]');if(!t)return;S.templates.splice(+t.dataset.deltpl,1);putSettings()});
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({workouts:W,settings:S},null,1));toast('已複製，可以貼到記事本備份')}catch(e){toast('這個環境不允許複製')}};
+/* ---------- 外觀風格 ---------- */
+function setStyle(s){
+ const r=document.documentElement;if(s==='neon')r.dataset.style='neon';else delete r.dataset.style;
+ try{localStorage.setItem('gym-style',s)}catch(e){}
+ const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',s==='neon'?'#05060f':'#161616');
+ document.querySelectorAll('#stylepick button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+ drawChart();
+}
+$('#stylepick').onclick=e=>{const b=e.target.closest('button');if(b){setStyle(b.dataset.s);toast(b.dataset.s==='neon'?'已切換成科幻霓虹':'已切換成經典槓片紅')}};
+setStyle(neon()?'neon':'classic');
+/* ---------- GrabIt 自動備份 ---------- */
+let GB=LS.get('gym-grabit',{url:'',key:'',storage:'',storageName:'',folder:'健身紀錄/備份',on:false,last:0,lastHash:'',err:''}),gbTimer=null,gbBusy=false;
+const gbBase=()=>GB.url.trim().replace(/\/+$/,'');
+function gbHash(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return(h>>>0).toString(36)}
+async function gbFetch(path,opt={}){
+ const r=await fetch(gbBase()+'/ext/v1'+path,{...opt,headers:{'Authorization':'Bearer '+GB.key.trim(),...(opt.body?{'Content-Type':'application/json'}:{}),...(opt.headers||{})}});
+ let j={};try{j=await r.json()}catch(e){}
+ if(!r.ok){const m={invalid_token:'金鑰不對或已撤銷',bad_storage:'找不到這個雲端空間',storage_not_ready:'這個雲端空間還沒在 GrabIt 完成授權',not_accepted:'GrabIt 的「手動上傳」來源停用，或不接收 .json 檔'}[j.error];throw new Error(m||j.message||('HTTP '+r.status))}
+ return j;
+}
+function gbStatus(){
+ const e=$('#gbst');if(!e)return;
+ if(GB.err)e.textContent='上次備份失敗：'+GB.err+'。下次存訓練或重開 app 時會再試。';
+ else if(GB.last){const d=new Date(GB.last);e.textContent=`上次備份：${d.getMonth()+1}/${d.getDate()} ${pad(d.getHours())}:${pad(d.getMinutes())}${GB.storageName?'，存到「'+GB.storageName+'」':''}`}
+ else e.textContent=GB.on?'還沒備份過。':'自動備份目前關閉。';
+}
+function gbFill(){$('#gburl').value=GB.url;$('#gbkey').value=GB.key;$('#gbdir').value=GB.folder;$('#gbon').checked=GB.on;
+ if(GB.storage&&!$('#gbsto').querySelector(`option[value="${CSS.escape(GB.storage)}"]`))$('#gbsto').innerHTML=`<option value="${esc(GB.storage)}">${esc(GB.storageName||GB.storage)}</option>`;
+ $('#gbsto').value=GB.storage;gbStatus()}
+function gbRead(){GB.url=$('#gburl').value.trim();GB.key=$('#gbkey').value.trim();GB.folder=$('#gbdir').value.trim()||'健身紀錄/備份';GB.on=$('#gbon').checked;
+ const o=$('#gbsto').selectedOptions[0];GB.storage=$('#gbsto').value;GB.storageName=GB.storage&&o?o.textContent:''}
+async function gbConnect(){
+ gbRead();if(!/^(https:\/\/|http:\/\/localhost)/.test(gbBase())||!GB.key){toast('請填 GrabIt 網址（https 開頭）和金鑰');return}
+ $('#gbconn').textContent='連線中…';
+ try{
+  const me=await gbFetch('/me'),st=await gbFetch('/storages');
+  const list=(st.storages||[]);
+  if(!list.length)throw new Error('這把金鑰看不到任何雲端空間');
+  const pick=GB.storage||(list.find(s=>/antony/i.test(s.name)&&/drive|google/i.test((s.type||'')+(s.type_label||'')+s.name))||list.find(s=>/drive|google/i.test((s.type||'')+(s.type_label||'')))||list.find(s=>s.is_default)||list[0]).id;
+  $('#gbsto').innerHTML=list.map(s=>`<option value="${esc(s.id)}"${s.ready?'':' disabled'}>${esc(s.name)}（${esc(s.type_label||s.type)}${s.ready?'':'，未授權'}）</option>`).join('');
+  $('#gbsto').value=pick;gbRead();
+  if(me.role==='viewer')toast('這把金鑰是檢視者，不能存檔，請在 GrabIt 改成編輯者');else toast('已連線：'+(me.name||me.email));
+ }catch(e){toast('連線失敗：'+e.message)}
+ $('#gbconn').textContent='連線並讀取雲端空間';
+}
+function queueBackup(){if(!GB.on)return;clearTimeout(gbTimer);gbTimer=setTimeout(()=>runBackup(false),8000)}
+async function runBackup(force){
+ if(gbBusy||!GB.url||!GB.key||(!GB.on&&!force))return;
+ const text=JSON.stringify({app:'gym-log',exported:new Date().toISOString(),workouts:W,settings:S},null,1);
+ const hash=gbHash(JSON.stringify([W,S]));
+ if(!force&&hash===GB.lastHash&&!GB.err)return;
+ if(!navigator.onLine){GB.err='目前沒有網路';LS.set('gym-grabit',GB);gbStatus();return}
+ gbBusy=true;const d=new Date();
+ try{
+  const r=await gbFetch('/files',{method:'POST',body:JSON.stringify({name:`健身紀錄備份-${ymd(d)}-${pad(d.getHours())}${pad(d.getMinutes())}.json`,text,folder:GB.folder,tags:['健身紀錄','備份'],key:'gym-log:'+hash,...(GB.storage?{storage:GB.storage}:{})})});
+  GB.last=Date.now();GB.lastHash=hash;GB.err='';if(force)toast(r.duplicate?'內容沒變，GrabIt 已經有這份備份':'已備份到 GrabIt');
+ }catch(e){GB.err=e.message;if(force)toast('備份失敗：'+e.message)}
+ gbBusy=false;LS.set('gym-grabit',GB);gbStatus();
+}
+$('#gbconn').onclick=gbConnect;
+$('#gbsave').onclick=()=>{gbRead();if(GB.on&&(!GB.url||!GB.key)){toast('要先填網址和金鑰');GB.on=false;$('#gbon').checked=false}LS.set('gym-grabit',GB);gbStatus();toast('設定已儲存');if(GB.on)runBackup(false)};
+$('#gbnow').onclick=()=>{gbRead();LS.set('gym-grabit',GB);runBackup(true)};
+gbFill();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(()=>runBackup(false),1500)});
+setTimeout(()=>runBackup(false),3000);
 useLocal('資料存在這支手機');
 }
 </script>
