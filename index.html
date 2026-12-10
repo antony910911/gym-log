@@ -23,18 +23,22 @@
 :root{color-scheme:light dark;--bg:light-dark(#f4f3f0,#111);--card:light-dark(#fff,#1b1b1b);--ink:light-dark(#161616,#f1efea);--mute:light-dark(#6a6a6a,#9b9b9b);--line:light-dark(#e3e1dc,#2d2d2d);--acc:#e8402a;--h0:light-dark(#e6e4df,#262626)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .num{font-family:Oswald,"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:600px;margin:0 auto;padding:0 16px;min-height:100vh;min-height:100dvh}
+main{max-width:600px;margin:0 auto;padding:0 16px 24px;min-height:100%}
+html,body{height:100%;overflow:hidden}
+.app{position:fixed;inset:0;display:flex;flex-direction:column}
+#sc{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 html{overflow-anchor:none}
 .mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
+<div class="app"><div id="sc">
 
 <style>
 .hero{background:#161616;color:#f1efea;padding:calc(22px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 20px max(16px,env(safe-area-inset-left))}
@@ -226,8 +230,9 @@ textarea{width:100%;min-height:64px;resize:vertical}
 </section>
 </main>
 
+</div>
 <style>
-nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+nav{position:relative;flex:none;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));z-index:5;padding-bottom:env(safe-area-inset-bottom)}
 nav button{border:0;background:none;min-height:64px;font-size:14px;color:var(--mute);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
 nav button svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 nav button.on{color:var(--acc);font-weight:700}
@@ -242,10 +247,12 @@ nav button.on{color:var(--acc);font-weight:700}
  <button data-tab="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>設定</button>
 </nav>
 <div id="toast" role="status"></div>
+</div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
+const SC=document.getElementById('sc');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -556,8 +563,8 @@ function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')rend
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+tab));
- const hb=document.querySelector('.hero').offsetHeight,keep=Math.min(window.scrollY,hb);
- pendingDel=null;renderAll();window.scrollTo({top:keep,behavior:'instant'});
+ const hb=document.querySelector('.hero').offsetHeight,keep=Math.min(SC.scrollTop,hb);
+ pendingDel=null;renderAll();SC.scrollTop=keep;
 });
 $('#items').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;draft.items[t.dataset.i].sets[t.dataset.j][t.dataset.f]=t.value;keepDraft()});
 $('#items').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
@@ -580,7 +587,7 @@ $('#save').onclick=()=>{
  putWorkout(w);draft=newDraft();keepDraft();renderLog();
  const wc=weekCount(monday(new Date()));
  toast(wc>=S.goal?`本週目標達成！${wc} / ${S.goal}`:`練完了！本週第 ${wc} 次，還差 ${S.goal-wc} 次`);
- window.scrollTo(0,0);
+ SC.scrollTop=0;
 };
 $('#tplf').onsubmit=e=>{e.preventDefault();const n=$('#tplname').value.trim();
  if(!draft.items.length){toast('先加入動作，才能存成模板');return}if(!n){toast('幫模板取個名字');return}
