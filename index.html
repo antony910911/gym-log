@@ -269,6 +269,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
    <div class="mute" style="font-size:13px">肌肉量</div>
    <p class="avst" id="avst"></p>
    <div class="avparts" id="avparts"></div>
+   <button class="avcal" id="avcal" hidden>填身體資料，讓起始肌肉量更準 →</button>
   </div>
  </div>
 </section>
@@ -305,6 +306,10 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .step{display:flex;align-items:center;gap:14px;margin-top:8px}
 .step button{width:48px;height:48px;border-radius:12px;border:1px solid var(--line);background:var(--bg);font-size:22px}
 .step .num{font-size:40px;font-weight:700;min-width:1.2em;text-align:center}
+.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.bres{margin-top:10px;font-size:14px;line-height:1.6}.bres b{font-size:16px}
+.avcal[hidden]{display:none}
+.avcal{display:block;width:100%;margin-top:10px;border:1px dashed var(--line);background:none;border-radius:10px;min-height:40px;color:var(--acc);font-size:14px}
 .gf{display:grid;gap:4px;margin:8px 0}.gf label{font-size:14px;color:var(--mute)}.gf input,.gf select{width:100%}
 .tg{display:flex;align-items:center;gap:10px;min-height:44px;margin-top:6px}.tg input{width:22px;height:22px;min-height:0;accent-color:var(--acc)}
 .tl{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding:6px 0}
@@ -314,6 +319,13 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <div class="card"><h3>每週目標</h3><p class="mute" style="margin:0;font-size:14px">每週練到這個次數就算達標，連續達標的週數會累積。</p>
   <div class="step"><button id="gm" aria-label="減少">−</button><span class="num" id="goal">3</span><span>次 / 週</span><button id="gp" aria-label="增加">＋</button></div></div>
  <div class="card"><h3>我的模板</h3><div id="tlist"></div></div>
+ <div class="card" id="bodyc"><h3>身體資料（校正肌肉量）</h3>
+  <p class="mute" style="margin:0 0 8px;font-size:14px">填了體脂就用 FFMI（去脂體重指數）估算全身肌肉量；沒有體脂就用訓練經歷估算。再用你紀錄裡的臥推、深蹲、硬舉、划船、肩推、彎舉，對照體重微調各部位。之後每次量體脂都可以重新校正。</p>
+  <div class="seg" id="bsex" style="margin:0 0 6px"><button data-v="m" class="on">男</button><button data-v="f">女</button></div>
+  <div class="bgrid"><div class="gf"><label for="bh">身高 cm</label><input id="bh" inputmode="decimal" placeholder="175"></div><div class="gf"><label for="bw">體重 kg</label><input id="bw" inputmode="decimal" placeholder="70"></div><div class="gf"><label for="bbf">體脂 %（選填）</label><input id="bbf" inputmode="decimal" placeholder="18"></div></div>
+  <div class="gf"><label for="bexp">訓練經歷</label><select id="bexp"><option value="">選一個</option><option value="0">沒練過</option><option value="1">半年內</option><option value="2">半年到兩年</option><option value="3">兩年以上</option></select></div>
+  <button class="btn" id="bsave" style="width:100%;margin-top:8px">儲存並校正肌肉人</button>
+  <div id="bres" class="bres"></div></div>
  <div class="card"><h3>外觀風格</h3><p class="mute" style="margin:0;font-size:14px">只會改變這支手機上的外觀，紀錄不受影響。</p>
   <div class="stylepick" id="stylepick">
    <button data-s="classic"><div class="sw" style="background:#161616"><i style="height:40%;background:#6b2a20"></i><i style="height:70%;background:#b0361f"></i><i style="height:100%;background:#e8402a"></i></div><b>經典槓片紅</b></button>
@@ -556,9 +568,10 @@ const ro=new ResizeObserver(drawChart);ro.observe($('#chart'));
 
 /* ---------- 設定 ---------- */
 function renderSet(){
+ if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v13）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v14）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -789,7 +802,7 @@ function importData(txt){
  const ids=new Set(W.map(w=>w.id));let n=0;
  ws.forEach(w=>{if(w&&w.id&&w.date&&Array.isArray(w.items)&&!ids.has(w.id)){W.push(w);ids.add(w.id);n++}});
  LS.set('gym-w',W);
- if(o.settings){const t=o.settings.templates||[];S.goal=o.settings.goal||S.goal;t.forEach(x=>{if(!S.templates.some(y=>y.name===x.name))S.templates.push(x)});LS.set('gym-s',S)}
+ if(o.settings){const t=o.settings.templates||[];S.goal=o.settings.goal||S.goal;if(o.settings.body&&!S.body)S.body=o.settings.body;t.forEach(x=>{if(!S.templates.some(y=>y.name===x.name))S.templates.push(x)});LS.set('gym-s',S)}
  $('#imp').value='';renderAll();queueBackup();toast(`匯入了 ${n} 次訓練`);
 }
 $('#impgo').onclick=()=>importData($('#imp').value);
@@ -801,22 +814,56 @@ $('#tlist').addEventListener('click',e=>{const t=e.target.closest('[data-deltpl]
 $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({workouts:W,settings:S},null,1));toast('已複製，可以貼到記事本備份')}catch(e){toast('這個環境不允許複製')}};
 /* ---------- 肌肉人 ---------- */
 const AVP=['胸','背','腿','肩','手臂','核心'];
+/* 起始肌肉量校正：FFMI 決定全身起點，主要動作的力量微調各部位 */
+const LIFTS=[
+ {re:/臥推|bench|胸推/i,p:'胸',std:[.5,1,1.5,2],f:.65},
+ {re:/深蹲|squat/i,p:'腿',std:[.75,1.25,1.75,2.5],f:.75},
+ {re:/^(?!.*羅馬尼亞)(?!.*RDL).*(硬舉|deadlift)/i,p:'背',std:[1,1.5,2,2.75],f:.75},
+ {re:/(槓鈴|啞鈴|單臂|坐姿|俯身)?划船(?!機)|row(?!ing machine)/i,p:'背',std:[.5,.75,1,1.4],f:.65},
+ {re:/肩推|推舉|overhead|military|ohp/i,p:'肩',std:[.35,.55,.8,1.05],f:.65},
+ {re:/彎舉|curl/i,p:'手臂',std:[.2,.4,.6,.8],f:.6}];
+const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));
+function strScore(r,std){const xs=[0,...std],ys=[.1,.25,.5,.75,.92];if(r>=xs[4])return .95;for(let i=1;i<5;i++)if(r<=xs[i])return ys[i-1]+(ys[i]-ys[i-1])*(r-xs[i-1])/(xs[i]-xs[i-1]);return .95}
+function ffmiOf(B){const h=+B.h,w=+B.w,bf=+B.bf;if(!(h>100&&h<250&&w>25&&w<300&&bf>2&&bf<60))return null;const m=h/100;return w*(1-bf/100)/(m*m)+6.1*(1.8-m)}
+function calib(){
+ const B=S.body;if(!B)return null;
+ const sex=B.sex==='f'?'f':'m',w=+B.w,ffmi=ffmiOf(B);let base=null,how='';
+ if(ffmi){const[lo,hi]=sex==='f'?[13,21.5]:[16,25];base=clamp(.1+.85*(ffmi-lo)/(hi-lo),.1,.95);how='ffmi'}
+ else if(B.exp!==undefined&&B.exp!==''){base=[.12,.25,.4,.55][+B.exp]||.12;how='exp'}
+ if(base===null)return null;
+ const v0={},from=pd(B.date||today()),lifts={};AVP.forEach(p=>v0[p]=base);
+ if(w>25){
+  const a=new Date(from);a.setDate(a.getDate()-28);let win=W.filter(x=>{const d=pd(x.date);return d>=a&&d<=from});
+  if(!win.length){const b=new Date(from);b.setDate(b.getDate()+28);win=W.filter(x=>{const d=pd(x.date);return d>=from&&d<=b})}
+  const sc={};
+  win.forEach(x=>(x.items||[]).forEach(it=>{if(it.k==='c'||!it.sets.length)return;const m=Math.max(...it.sets.map(s=>e1(+s.w||0,+s.r||0)));if(!m)return;
+   LIFTS.forEach(L=>{if(!L.re.test(it.n))return;const r=m/w/(sex==='f'?L.f:1),s=strScore(r,L.std);if(!sc[L.p]||s>sc[L.p].s){sc[L.p]={s,n:it.n,r}}})}));
+  for(const p in sc){v0[p]=clamp(.5*base+.5*sc[p].s,.1,.95);lifts[p]=sc[p]}
+ }
+ return{v0,from,base,ffmi,how,lifts};
+}
 function muscleModel(asOf){
- const v={};AVP.forEach(p=>v[p]=.12);
+ const cal=calib(),v={};AVP.forEach(p=>v[p]=cal?cal.v0[p]:.12);
  const end=asOf?new Date(asOf):pd(today());end.setHours(0,0,0,0);
  const byDay={};
  W.forEach(w=>{if(pd(w.date)>end)return;const o=byDay[w.date]||(byDay[w.date]={});(w.items||[]).forEach(it=>{let p=ipart(it),n=it.sets.length;if(p==='有氧'){p='核心';n=Math.ceil(n/2)}if(p==='其他'){AVP.forEach(q=>o[q]=(o[q]||0)+n/6);return}o[p]=(o[p]||0)+n})});
- const ks=Object.keys(byDay).sort();
- if(!ks.length)return{v,avg:.12,ds:null};
+ const all=Object.keys(byDay).sort(),avgOf=()=>AVP.reduce((a,p)=>a+v[p],0)/AVP.length;
  const lastP={};let lastA=null;
- for(let d=pd(ks[0]);d<=end;d.setDate(d.getDate()+1)){
+ let start=all.length?pd(all[0]):null;
+ if(cal){
+  // 校正日之前的紀錄只用來知道「上次練是哪天」，肌肉量以校正值為準
+  all.filter(k=>pd(k)<cal.from).forEach(k=>{lastA=pd(k);for(const p in byDay[k])lastP[p]=pd(k)});
+  if(end<cal.from)return{v,avg:avgOf(),ds:lastA?Math.round((end-lastA)/864e5):null,cal};
+  start=new Date(cal.from);
+ }
+ if(!start)return{v,avg:avgOf(),ds:null,cal};
+ for(let d=new Date(start);d<=end;d.setDate(d.getDate()+1)){
   const o=byDay[ymd(d)];
   if(o){lastA=new Date(d);for(const p in o){if(!(p in v))continue;v[p]+=.065*(Math.min(o[p],15)/10)*(1-v[p]);lastP[p]=new Date(d)}}
   const dsA=lastA?Math.round((d-lastA)/864e5):99;
   AVP.forEach(p=>{const dsP=lastP[p]?Math.round((d-lastP[p])/864e5):99;let r=0;if(dsA>3)r+=.012;if(dsP>6)r+=.005;v[p]=Math.max(.1,v[p]*(1-r))});
  }
- const avg=AVP.reduce((a,p)=>a+v[p],0)/AVP.length;
- return{v,avg,ds:lastA?Math.round((end-lastA)/864e5):null};
+ return{v,avg:avgOf(),ds:lastA?Math.round((end-lastA)/864e5):null,cal};
 }
 const AVLV=[[0,'沙發馬鈴薯'],[.25,'健身新手'],[.4,'健身房常客'],[.55,'肌肉漸顯'],[.7,'肌肉發達'],[.85,'健美選手']];
 const avLevel=a=>AVLV.filter(x=>a>=x[0]).pop()[1];
@@ -860,6 +907,7 @@ function renderAvatar(){
  else if(M.ds===3){st.textContent='已經休息 3 天，明天再不練就要開始掉肌肉了。';st.className='avst bad'}
  else{st.textContent=`已經 ${M.ds} 天沒練，肌肉正在流失中……`;st.className='avst bad'}
  $('#avparts').innerHTML=AVP.map(p=>`<div><span>${p}</span><i><b style="width:${Math.round(M.v[p]*100)}%"></b></i></div>`).join('');
+ $('#avcal').hidden=!!M.cal;
  LS.set('gym-av',{v:M.v,avg:M.avg});
  if(AV3){AV3.show(from,M.v,droop,weak);countUp(fromA,M.avg);return}
  load3D().then(m=>{if(!m||AV3)return;try{AV3=m.mount($('#avfig'),{onTap:avTap});$('#avfig').classList.add('is3d');AV3.show(avShown||from,M.v,droop,weak)}catch(e){AV3=null;console.error("3D",e)}});
@@ -888,6 +936,33 @@ function renderMonthAvatar(y,m){
  $('#mvq').textContent=d>=8?`肌肉量 +${d}%，整個人壯了一圈！`:d>=3?`肌肉量 +${d}%，有在長喔。`:d>-3?'肌肉量差不多，穩穩維持。':d>-8?`肌肉量 ${d}%，有點縮水了……`:`肌肉量 ${d}%，肌肉人快消失了！`;
  return{A,B};
 }
+/* ---------- 身體資料 ---------- */
+let bsex='m';
+function bodyFill(){
+ const B=S.body||{};bsex=B.sex==='f'?'f':'m';
+ document.querySelectorAll('#bsex button').forEach(x=>x.classList.toggle('on',x.dataset.v===bsex));
+ $('#bh').value=B.h||'';$('#bw').value=B.w||'';$('#bbf').value=B.bf||'';$('#bexp').value=B.exp??'';
+ bodyResult();
+}
+function bodyResult(){
+ const c=calib(),el=$('#bres');
+ if(!c){el.innerHTML='<span class="mute">還沒校正，肌肉人目前從 12% 開始。</span>';return}
+ const d=pd(S.body.date||today());
+ let s=`<div><b>起始肌肉量 ${Math.round(c.base*100)}%</b>　${c.how==='ffmi'?`FFMI ${c.ffmi.toFixed(1)}`:'依訓練經歷估算'}　<span class="mute">${d.getMonth()+1}/${d.getDate()} 校正</span></div>`;
+ const ls=Object.entries(c.lifts);
+ s+=ls.length?'<div class="mute">力量微調：'+ls.map(([p,o])=>`${esc(p)}（${esc(o.n)} ${o.r.toFixed(2)} 倍體重）`).join('、')+'</div>':'<div class="mute">紀錄裡還沒有臥推、深蹲、硬舉這類動作，各部位先用同一個起點。練幾次後重新按一次校正，就會依力量微調。</div>';
+ el.innerHTML=s;
+}
+$('#bsex').onclick=e=>{const b=e.target.closest('button');if(!b)return;bsex=b.dataset.v;document.querySelectorAll('#bsex button').forEach(x=>x.classList.toggle('on',x===b))};
+$('#bsave').onclick=()=>{
+ const num=id=>{const x=parseFloat($(id).value);return isFinite(x)?x:''};
+ const B={sex:bsex,h:num('#bh'),w:num('#bw'),bf:num('#bbf'),exp:$('#bexp').value,date:today()};
+ if(B.bf!==''&&(B.h===''||B.w==='')){toast('用體脂估算還需要身高和體重');return}
+ if(B.bf===''&&B.exp===''){toast('請填體脂，或至少選訓練經歷');return}
+ S.body=B;putSettings();bodyResult();
+ const c=calib();toast(c?`已校正：起始肌肉量 ${Math.round(c.base*100)}%`:'已儲存');
+};
+$('#avcal').onclick=()=>{go('set');setTimeout(()=>$('#bodyc').scrollIntoView({behavior:'smooth',block:'start'}),60)};
 /* ---------- 外觀風格 ---------- */
 function setStyle(s){
  const r=document.documentElement;if(s==='neon')r.dataset.style='neon';else delete r.dataset.style;
