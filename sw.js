@@ -1,5 +1,5 @@
 // 健身紀錄 service worker：讓 app 可以離線打開
-const CACHE = 'gym-v1';
+const CACHE = 'gym-v2';
 const SHELL = ['./', './index.html', './manifest.json', './icon-180.png', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {

@@ -28,7 +28,8 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .num{font-family:Oswald,"Noto Sans TC",sans-serif;font-variant-numeric:tabular-nums}
-main{max-width:600px;margin:0 auto;padding:0 16px}
+main{max-width:600px;margin:0 auto;padding:0 16px;min-height:100vh;min-height:100dvh}
+html{overflow-anchor:none}
 .mute{color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -555,7 +556,8 @@ function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')rend
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  tab=b.dataset.tab;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));
  document.querySelectorAll('section.v').forEach(s=>s.classList.toggle('on',s.id==='v-'+tab));
- pendingDel=null;renderAll();window.scrollTo(0,0);
+ const hb=document.querySelector('.hero').offsetHeight,keep=Math.min(window.scrollY,hb);
+ pendingDel=null;renderAll();window.scrollTo({top:keep,behavior:'instant'});
 });
 $('#items').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;draft.items[t.dataset.i].sets[t.dataset.j][t.dataset.f]=t.value;keepDraft()});
 $('#items').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
