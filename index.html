@@ -267,11 +267,46 @@ textarea{width:100%;min-height:64px;resize:vertical}
    <div class="avlv" id="avlv"></div>
    <div class="avpct num"><span id="avpct">0</span><small>%</small><span class="avd" id="avd" hidden></span></div>
    <div class="mute" style="font-size:13px">肌肉量</div>
+   <div class="lvrow"><b id="lvn">Lv.1</b><span class="lvbar"><i id="lvb" style="width:0"></i></span><span id="lvx"></span></div>
    <p class="avst" id="avst"></p>
+   <p class="roast" id="roast" hidden></p>
    <div class="avparts" id="avparts"></div>
    <button class="avcal" id="avcal" hidden>填身體資料，讓起始肌肉量更準 →</button>
   </div>
  </div>
+</section>
+
+<style>
+.lvrow{display:flex;align-items:center;gap:8px;margin-top:4px;font-size:13px;color:var(--mute)}
+.lvrow b{color:var(--ink);font-size:14px}
+.lvbar{flex:1;height:6px;border-radius:3px;background:var(--h0);overflow:hidden}.lvbar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),color-mix(in srgb,var(--acc) 55%,#ffd54a));border-radius:3px;transition:width 1s}
+.avc.lvup{animation:lvup 1.6s ease}
+@keyframes lvup{0%,100%{box-shadow:none}20%{box-shadow:0 0 0 3px var(--acc),0 0 40px color-mix(in srgb,var(--acc) 60%,transparent)}}
+.roast{margin:-2px 0 8px;font-size:13px;padding:8px 10px;border-radius:10px;background:color-mix(in srgb,#ffb020 14%,transparent);color:light-dark(#8a5a00,#ffcf70)}
+.gcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}
+.gcard h3{margin:0 0 8px;font-size:17px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gcard h3 span{font-size:13px;font-weight:500;color:var(--mute)}
+.chq{font-size:18px;font-weight:700;margin:2px 0 10px}
+.chbar{height:12px;border-radius:6px;background:var(--h0);overflow:hidden}.chbar i{display:block;height:100%;background:var(--acc);border-radius:6px;transition:width 1s}
+.chmeta{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+.chdone{color:#2fbf71;font-weight:700}
+.volbig{white-space:nowrap;font-size:clamp(20px,6.4vw,28px);font-weight:700;line-height:1.15;margin:2px 0}
+.volsub{font-size:14px;color:var(--mute)}
+.volrow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.volrow>div{background:var(--bg);border-radius:12px;padding:10px 12px}
+.achg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.ach{display:grid;justify-items:center;gap:4px;text-align:center;border:0;background:none;padding:0;color:inherit}
+.ach .bd{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;background:var(--h0);color:var(--mute);border:2px dashed var(--line)}
+.ach.on .bd{background:radial-gradient(circle at 35% 30%,#ffe08a,#e2a11b 60%,#9c6a06);color:#3a2500;border:2px solid #ffd45c;box-shadow:0 3px 10px rgba(226,161,27,.35)}
+[data-style=neon] .ach.on .bd{background:radial-gradient(circle at 35% 30%,#7ff6ff,#00b8d4 60%,#004a66);color:#001018;border-color:#00e5ff;box-shadow:0 0 14px rgba(0,229,255,.6)}
+.ach small{font-size:11px;line-height:1.3;color:var(--mute)}
+.ach.on small{color:var(--ink)}
+.achd{margin-top:12px;font-size:14px;min-height:1.5em;color:var(--mute)}
+</style>
+<section class="v" id="v-game">
+ <div class="gcard" id="chc"><h3>本週挑戰 <span id="chdays"></span></h3><div class="chq" id="chq"></div><div class="chbar"><i id="chb" style="width:0"></i></div><div class="chmeta"><span id="chp"></span><span id="chr">完成 +100 XP</span></div></div>
+ <div class="gcard"><h3>你舉起了…</h3><div class="volrow"><div><div class="volsub">本月</div><div class="volbig num" id="vm"></div><div class="volsub" id="vmt"></div></div><div><div class="volsub">累積</div><div class="volbig num" id="va"></div><div class="volsub" id="vat"></div></div></div></div>
+ <div class="gcard"><h3>成就 <span id="achn"></span></h3><div class="achg" id="achg"></div><div class="achd" id="achd">點徽章看解鎖條件</div></div>
 </section>
 
 <style>
@@ -571,7 +606,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v14）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v15）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -622,7 +657,7 @@ function renderMonth(){
  $('#mpr').innerHTML=pe.length?pe.map(([n,o])=>`<div class="tl"><span>${esc(n)}</span><span class="num">${fmt(o.from)} → <b style="color:var(--acc)">${fmt(o.to)}</b> kg</span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">這個月沒有新紀錄，下個月加油。</p>';
  // 總結文字
  MS={D,P,hit,wk,top,pe,y,m};MS.av=renderMonthAvatar(y,m);
- $('#msum').innerHTML=summary(D,P,hit,wk,top,pe,cur).map(s=>`<p>${s}</p>`).join('');
+ {const sm=summary(D,P,hit,wk,top,pe,cur),mv=volOf(D.ws);if(mv>0)sm.push(`總共舉起 <b>${esc(fmt(Math.round(mv)))} kg</b>，${esc(volFun(mv))}。`);$('#msum').innerHTML=sm.map(s=>`<p>${s}</p>`).join('')}
 }
 function summary(D,P,hit,wk,top,pe,cur){
  if(!D.days)return[cur?'這個月還沒開始練。今天就是好日子，先練一次吧！':'這個月沒有訓練紀錄。'];
@@ -720,7 +755,7 @@ async function saveStory(){
 }
 function summaryText(){return`【${$('#mtitle').textContent} 健身總結】\n`+[...document.querySelectorAll('#msum p')].map(p=>p.textContent).join('\n')}
 
-function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHist();if(tab==='month')renderMonth();if(tab==='home'){renderProg();renderAvatar()}renderSet()}
+function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHist();if(tab==='month')renderMonth();if(tab==='home'){renderProg();renderAvatar();renderGame()}renderSet()}
 
 /* ---------- 事件 ---------- */
 const ORDER=['log','home','hist','month','set'];
@@ -736,7 +771,7 @@ function go(t){
  const nb=document.querySelector(`nav button[data-tab="${t}"]`);if(moved&&nb){void nb.offsetWidth;nb.classList.add('pop')}
  placeInd(moved);
  SC.style.setProperty('--dir',dir);
- document.querySelectorAll('section.v').forEach(s=>{const on=s.id==='v-'+t||(t==='home'&&(s.id==='v-prog'||s.id==='v-av'));s.classList.toggle('on',on);s.classList.remove('enter');if(on&&moved){void s.offsetWidth;s.classList.add('enter')}});
+ document.querySelectorAll('section.v').forEach(s=>{const on=s.id==='v-'+t||(t==='home'&&(s.id==='v-prog'||s.id==='v-av'||s.id==='v-game'));s.classList.toggle('on',on);s.classList.remove('enter');if(on&&moved){void s.offsetWidth;s.classList.add('enter')}});
  const hero=$('.hero');hero.classList.remove('enter');if(t==='home'&&moved){void hero.offsetWidth;hero.classList.add('enter')}
  hero.hidden=t!=='home';document.querySelector('.app').classList.toggle('home',t==='home');
  pendingDel=null;renderAll();SC.scrollTop=0;
@@ -908,6 +943,8 @@ function renderAvatar(){
  else{st.textContent=`已經 ${M.ds} 天沒練，肌肉正在流失中……`;st.className='avst bad'}
  $('#avparts').innerHTML=AVP.map(p=>`<div><span>${p}</span><i><b style="width:${Math.round(M.v[p]*100)}%"></b></i></div>`).join('');
  $('#avcal').hidden=!!M.cal;
+ {const r=roastText(M.v),el=$('#roast');el.hidden=!r;el.textContent=r}
+ try{renderLevel()}catch(e){}
  LS.set('gym-av',{v:M.v,avg:M.avg});
  if(AV3){AV3.show(from,M.v,droop,weak);countUp(fromA,M.avg);return}
  load3D().then(m=>{if(!m||AV3)return;try{AV3=m.mount($('#avfig'),{onTap:avTap});$('#avfig').classList.add('is3d');AV3.show(avShown||from,M.v,droop,weak)}catch(e){AV3=null;console.error("3D",e)}});
@@ -963,6 +1000,114 @@ $('#bsave').onclick=()=>{
  const c=calib();toast(c?`已校正：起始肌肉量 ${Math.round(c.base*100)}%`:'已儲存');
 };
 $('#avcal').onclick=()=>{go('set');setTimeout(()=>$('#bodyc').scrollIntoView({behavior:'smooth',block:'start'}),60)};
+/* ---------- 遊戲化：訓練量換算、經驗值、挑戰、成就 ---------- */
+const volOf=ws=>ws.reduce((a,w)=>a+(w.items||[]).reduce((b,it)=>it.k==='c'?b:b+it.sets.reduce((c,s)=>c+(+s.w||0)*(+s.r||0),0),0),0);
+const FUN=[[150000,'頭藍鯨'],[12000,'台公車'],[5000,'頭大象'],[1300,'台小客車'],[250,'台鋼琴'],[110,'台機車'],[10,'隻柴犬'],[.7,'杯珍奶']];
+function volFun(kg){for(const[u,n]of FUN){const x=kg/u;if(x>=1)return`相當於 ${x>=10?Math.round(x):Math.round(x*10)/10} ${n}`}return'先從一杯珍奶開始'}
+function prEvents(){const best={},ev=[];sorted().forEach(w=>(w.items||[]).forEach(it=>{if(it.k==='c'||!it.sets.length)return;const m=Math.max(...it.sets.map(s=>+s.w||0));if(best[it.n]!==undefined&&m>best[it.n])ev.push({w,n:it.n,m});if(best[it.n]===undefined||m>best[it.n])best[it.n]=m}));return ev}
+function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
+function weekWs(mon){const e=new Date(mon);e.setDate(e.getDate()+7);return W.filter(w=>{const d=pd(w.date);return d>=mon&&d<e})}
+function challengeFor(mon){
+ const key=ymd(mon),seed=hashStr(key),prev=new Date(mon);prev.setDate(prev.getDate()-7);
+ const before=new Date(mon);before.setDate(before.getDate()-1);
+ const M=muscleModel(before),weak=AVP.slice().sort((a,b)=>M.v[a]-M.v[b])[0];
+ const pv=volOf(weekWs(prev)),ws=weekWs(mon),days=new Set(ws.map(w=>w.date)).size,g=S.goal||3;
+ const prs=prEvents().filter(e=>pd(e.w.date)>=mon&&pd(e.w.date)<new Date(mon.getTime()+7*864e5)).length;
+ const partDays=new Set(ws.filter(w=>(w.items||[]).some(it=>ipart(it)===weak)).map(w=>w.date)).size;
+ const sets=ws.reduce((a,w)=>a+(w.items||[]).reduce((b,it)=>b+it.sets.length,0),0);
+ const cardio=ws.reduce((a,w)=>a+(w.items||[]).filter(it=>it.k==='c').reduce((b,it)=>b+it.sets.reduce((c,s)=>c+(+s.w||0),0),0),0);
+ const opts=[
+  {q:`練 2 次${weak}`,why:`${weak}是你目前最弱的部位`,cur:partDays,tgt:2,u:'次'},
+  {q:`練滿 ${g+1} 天`,why:'比每週目標多 1 天',cur:days,tgt:g+1,u:'天'},
+  {q:'累積 60 組',why:'',cur:sets,tgt:60,u:'組'},
+  {q:'刷新 1 項 PR',why:'任何動作的最大重量都算',cur:prs,tgt:1,u:'項'},
+  {q:'有氧累積 40 分鐘',why:'心肺也要顧',cur:Math.round(cardio),tgt:40,u:'分'}];
+ if(pv>0)opts.push({q:'訓練量比上週多 5%',why:`上週 ${fmt(Math.round(pv))} kg`,cur:Math.round(volOf(ws)),tgt:Math.ceil(pv*1.05),u:'kg'});
+ const c=opts[seed%opts.length];c.done=c.cur>=c.tgt;return c;
+}
+function xpInfo(){
+ let xp=0;const prs=prEvents().length;
+ W.forEach(w=>{const n=(w.items||[]).reduce((a,it)=>a+it.sets.length,0);xp+=20+5*Math.min(n,40)});
+ xp+=30*prs;
+ if(W.length){const now=monday(new Date());for(let m=monday(pd(sorted()[0].date));m<now;m.setDate(m.getDate()+7)){if(challengeFor(new Date(m)).done)xp+=100}
+  if(challengeFor(now).done)xp+=100}
+ let lv=1;while(50*lv*(lv+1)<=xp)lv++;
+ const lo=50*(lv-1)*lv,hi=50*lv*(lv+1);
+ return{xp,lv,pct:(xp-lo)/(hi-lo),need:hi-xp,prs};
+}
+const ACH=[
+ {id:'first',b:'1',n:'第一步',d:'完成第一次訓練',t:c=>c.n>=1},
+ {id:'w10',b:'10',n:'有在練',d:'累積 10 次訓練',t:c=>c.n>=10},
+ {id:'w50',b:'50',n:'健身房熟面孔',d:'累積 50 次訓練',t:c=>c.n>=50},
+ {id:'w100',b:'100',n:'百場戰士',d:'累積 100 次訓練',t:c=>c.n>=100},
+ {id:'s4',b:'4週',n:'穩定輸出',d:'連續 4 週達成每週目標',t:c=>c.best>=4},
+ {id:'s12',b:'12週',n:'鋼鐵意志',d:'連續 12 週達成每週目標',t:c=>c.best>=12},
+ {id:'early',b:'早',n:'早鳥',d:'早上 7 點前完成訓練',t:c=>c.early},
+ {id:'night',b:'夜',n:'夜貓',d:'晚上 10 點後完成訓練',t:c=>c.night},
+ {id:'sq',b:'蹲',n:'深蹲破體重',d:'深蹲重量超過自己體重（要先填身體資料）',t:c=>c.bw&&c.max('深蹲')>=c.bw},
+ {id:'bp',b:'推',n:'臥推破體重',d:'臥推重量超過自己體重（要先填身體資料）',t:c=>c.bw&&c.max('臥推')>=c.bw},
+ {id:'dl',b:'2x',n:'兩倍硬舉',d:'硬舉重量達到體重兩倍',t:c=>c.bw&&c.max('硬舉')>=2*c.bw},
+ {id:'ton',b:'10t',n:'十噸日',d:'單次訓練總量超過 10,000 kg',t:c=>c.maxVol>=10000},
+ {id:'six',b:'6',n:'全身都練到',d:'同一週練到六個部位',t:c=>c.sixWeek},
+ {id:'long',b:'90',n:'馬拉松訓練',d:'單次訓練超過 90 分鐘',t:c=>c.maxMin>=90},
+ {id:'back',b:'回',n:'王者回歸',d:'休息 14 天以上後重新開始',t:c=>c.comeback},
+ {id:'pr10',b:'PR',n:'破紀錄狂',d:'累積刷新 10 次 PR',t:c=>c.prs>=10},
+ {id:'leg4',b:'腿',n:'不跳腿日',d:'連續 4 週每週都練腿',t:c=>c.leg4},
+ {id:'lv10',b:'Lv10',n:'十級肌肉',d:'等級達到 Lv.10',t:c=>c.lv>=10},
+ {id:'m70',b:'70%',n:'肌肉發達',d:'肌肉人的肌肉量達到 70%',t:c=>c.mus>=.7},
+ {id:'ch5',b:'挑',n:'挑戰達人',d:'完成 5 次每週挑戰',t:c=>c.chDone>=5}];
+function achCtx(){
+ const s=sorted(),bw=S.body&&+S.body.w||0,mx={};let maxVol=0,maxMin=0,early=false,night=false,comeback=false,prev=null;
+ s.forEach(w=>{const v=volOf([w]);if(v>maxVol)maxVol=v;if((w.min||0)>maxMin)maxMin=w.min;
+  if(w.ts){const hr=new Date(w.ts).getHours();if(hr<7&&hr>=4)early=true;if(hr>=22||hr<2)night=true}
+  if(prev&&(pd(w.date)-pd(prev))/864e5>=14)comeback=true;prev=w.date;
+  (w.items||[]).forEach(it=>{if(it.k==='c')return;const m=Math.max(0,...it.sets.map(x=>+x.w||0));mx[it.n]=Math.max(mx[it.n]||0,m)})});
+ const max=k=>Math.max(0,...Object.entries(mx).filter(([n])=>n.includes(k)&&!(k==='硬舉'&&n.includes('羅馬尼亞'))).map(([,m])=>m));
+ let best=0,run=0,sixWeek=false,legRun=0,leg4=false,chDone=0;
+ if(s.length){const now=monday(new Date());for(let m=monday(pd(s[0].date));m<=now;m.setDate(m.getDate()+7)){const mm=new Date(m),ws=weekWs(mm);
+  if(weekCount(mm)>=S.goal){run++;best=Math.max(best,run)}else if(mm<now)run=0;
+  const parts=new Set(ws.flatMap(w=>(w.items||[]).map(ipart)));if(AVP.every(p=>parts.has(p)))sixWeek=true;
+  if(parts.has('腿')){legRun++;if(legRun>=4)leg4=true}else if(mm<now)legRun=0;
+  if(challengeFor(mm).done)chDone++}}
+ const X=xpInfo();
+ return{n:s.length,best,early,night,bw,max,maxVol,maxMin,comeback,sixWeek,leg4,chDone,prs:X.prs,lv:X.lv,mus:muscleModel().avg};
+}
+let achOpen=null;
+function renderGame(){
+ // 本週挑戰
+ const mon=monday(new Date()),c=challengeFor(mon),left=7-((new Date().getDay()+6)%7)-1;
+ $('#chq').textContent=c.q;$('#chdays').textContent=c.done?'':left?`剩 ${left} 天`:'今天最後一天';
+ $('#chb').style.width=Math.min(100,c.cur/c.tgt*100)+'%';
+ $('#chp').textContent=`${fmt(c.cur)} / ${fmt(c.tgt)} ${c.u}${c.why?'　'+c.why:''}`;
+ $('#chr').textContent=c.done?'已完成 +100 XP':'完成 +100 XP';$('#chr').className=c.done?'chdone':'';
+ // 換算
+ const now=new Date(),mws=W.filter(w=>{const d=pd(w.date);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()});
+ const mv=volOf(mws),av=volOf(W);
+ $('#vm').textContent=fmt(Math.round(mv))+' kg';$('#vmt').textContent=volFun(mv);
+ $('#va').textContent=av>=10000?fmt(Math.round(av/100)/10)+' 噸':fmt(Math.round(av))+' kg';$('#vat').textContent=volFun(av);
+ // 成就
+ const ctx=achCtx(),got=ACH.filter(a=>a.t(ctx));
+ $('#achn').textContent=`${got.length} / ${ACH.length}`;
+ $('#achg').innerHTML=ACH.map(a=>`<button class="ach${a.t(ctx)?' on':''}" data-a="${a.id}"><span class="bd">${esc(a.b)}</span><small>${esc(a.n)}</small></button>`).join('');
+ const seen=LS.get('gym-ach-seen',null),ids=got.map(a=>a.id);
+ if(seen){const nw=got.filter(a=>!seen.includes(a.id));if(nw.length)setTimeout(()=>toast('解鎖成就：'+nw.map(a=>a.n).join('、')),900)}
+ LS.set('gym-ach-seen',ids);
+}
+$('#achg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=ACH.find(x=>x.id===b.dataset.a);$('#achd').innerHTML=`<b>${esc(a.n)}</b>　${esc(a.d)}${b.classList.contains('on')?'　<span class="chdone">已解鎖</span>':''}`});
+function renderLevel(){
+ const X=xpInfo();$('#lvn').textContent='Lv.'+X.lv;$('#lvb').style.width=Math.round(X.pct*100)+'%';$('#lvx').textContent=`還差 ${fmt(X.need)} XP`;
+ const seen=+(LS.get('gym-lv-seen',0)||0);
+ if(seen&&X.lv>seen){const c=document.querySelector('.avc');c.classList.remove('lvup');void c.offsetWidth;c.classList.add('lvup');setTimeout(()=>toast(`升級！Lv.${X.lv}`),400)}
+ LS.set('gym-lv-seen',X.lv);
+}
+function roastText(v){
+ const up=(v['胸']+v['背']+v['肩']+v['手臂'])/4,lg=v['腿'],co=v['核心'];
+ if(up-lg>.12)return'上半身這麼壯，腿呢？今天是不是又跳過練腿日了？';
+ if(lg-up>.12)return'腿很有力，上半身也要跟上喔。';
+ if(v['手臂']-v['背']>.15)return'手臂比背還發達，小心變成只練二頭的人。';
+ if(Math.min(up,lg)-co>.15)return'核心有點落後，腹肌還藏在裡面。';
+ return'';
+}
 /* ---------- 外觀風格 ---------- */
 function setStyle(s){
  const r=document.documentElement;if(s==='neon')r.dataset.style='neon';else delete r.dataset.style;
