@@ -912,7 +912,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v44）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v45）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1506,7 +1506,7 @@ const ITEMS=[
  {id:'trophy',s:'hold',n:'健美獎盃',r:'SSR'},{id:'dumbbell',s:'hold',n:'隨身啞鈴',r:'R'},{id:'banana',s:'hold',n:'能量香蕉',r:'N'},
  {id:'drum',s:'hold',n:'大雞腿',r:'N'},{id:'potato',s:'hold',n:'烤地瓜',r:'N'},{id:'scale',s:'hold',n:'體重計',r:'R'},{id:'cone',s:'hold',n:'交通錐',r:'R'},{id:'crab',s:'hold',n:'大螃蟹',r:'SR'},
  {id:'skgreen',s:'skin',n:'綠巨人膚色',r:'SR'},{id:'skalien',s:'skin',n:'外星人膚色',r:'SR'},{id:'skchoc',s:'skin',n:'巧克力膚色',r:'R'},{id:'skchrome',s:'skin',n:'鋼鐵人膚色',r:'SSR'},{id:'skgold',s:'skin',n:'黃金肌肉',r:'SSR'},
- {id:'shblack',s:'shorts',n:'黑色短褲',r:'N'},{id:'shpink',s:'shorts',n:'粉紅短褲',r:'N'},{id:'shblue',s:'shorts',n:'海軍藍短褲',r:'N'},{id:'shgold',s:'shorts',n:'金色短褲',r:'SR'},{id:'shmosaic',s:'shorts',n:'馬賽克',r:'SR'},
+ {id:'shblack',s:'shorts',n:'黑色短褲',r:'N'},{id:'shpink',s:'shorts',n:'粉紅短褲',r:'N'},{id:'shblue',s:'shorts',n:'海軍藍短褲',r:'N'},{id:'shgold',s:'shorts',n:'金色短褲',r:'SR'},{id:'shmosaic',s:'shorts',n:'馬賽克',r:'SR'},{id:'shthong',s:'shorts',n:'丁字褲',r:'R'},{id:'shele',s:'shorts',n:'大象',r:'SSR'},
  {id:'bigtraps',s:'body',n:'斜方肌超人',r:'SSR'},
  {id:'pturtle',s:'pet',n:'啞鈴龜',r:'R'},{id:'pslime',s:'pet',n:'高蛋白史萊姆',r:'R'},{id:'pchick',s:'pet',n:'熱血雞胸雞',r:'SR'},{id:'pfrog',s:'pet',n:'八塊腹肌蛙',r:'SR'},{id:'pdragon',s:'pet',n:'斜方肌龍',r:'SSR'},
  {id:'auragold',s:'aura',n:'黃金光環',r:'SSR'},{id:'aurarain',s:'aura',n:'彩虹光環',r:'SSR'},
