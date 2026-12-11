@@ -114,7 +114,7 @@ class Body {
     G.sweat = [0, 1, 2].map(i => { const d = mesh(SPH, DROP, this.headG); d.scale.set(.05, .08, .05); d.userData.o = i; return d; });
     // 沙發
     G.sofa = grp(this.root);
-    [[3.6, .9, 1.7, 0, .55, -.35], [3.6, 2.0, .5, 0, 1.6, -1.05], [.5, 1.2, 1.7, -1.8, 1.0, -.35], [.5, 1.2, 1.7, 1.8, 1.0, -.35]].forEach(([w, h, d, x, y, z]) => { const b = mesh(new THREE.BoxGeometry(w, h, d), SOFA, G.sofa); b.position.set(x, y - .2, z); });
+    [[3.6, .9, 1.6, 0, .55, -.5], [3.6, 2.0, .5, 0, 1.6, -1.15], [.5, 1.2, 1.6, -1.8, 1.0, -.5], [.5, 1.2, 1.6, 1.8, 1.0, -.5]].forEach(([w, h, d, x, y, z]) => { const b = mesh(new THREE.BoxGeometry(w, h, d), SOFA, G.sofa); b.position.set(x, y - .2, z); });
     this.held = [G.trophy, G.shaker, G.chips];
   }
   setGear(eq = {}, mood = this.mood) {
@@ -244,7 +244,7 @@ export function mount(el, { onTap } = {}) {
     if (flexT >= 0) { const f = now - flexT; k = f < 380 ? f / 380 : f < 2000 ? 1 : Math.max(0, 1 - (f - 2000) / 380); k = inout(k); if (f > 2380) flexT = -1; }
     const base = mood === 'lazy' ? SIT : REST;
     pz = target ? mix(base, target, k) : mix(base, base, 0);
-    body.bodyG.position.y = mood === 'lazy' ? -2.15 * (1 - k) : 0; body.bodyG.position.z = mood === 'lazy' ? -.15 * (1 - k) : 0;
+    body.bodyG.position.y = mood === 'lazy' ? -2.15 * (1 - k) : 0; body.bodyG.position.z = mood === 'lazy' ? lerp(-.15, 1.35, Math.min(1, k * 1.6)) : 0;
     if (flash) flash.intensity = flashT >= 0 ? Math.max(0, 900 * (1 - (now - flashT) / 900)) : 0;
     if (flexT >= 0 && !dragging) {
       // 擺姿勢時轉向正面，像在台上對評審
