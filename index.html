@@ -397,6 +397,8 @@ textarea{width:100%;min-height:64px;resize:vertical}
   <div class="gf"><label for="bexp">訓練經歷</label><select id="bexp"><option value="">選一個</option><option value="0">沒練過</option><option value="1">半年內</option><option value="2">半年到兩年</option><option value="3">兩年以上</option></select></div>
   <button class="btn" id="bsave" style="width:100%;margin-top:8px">儲存並校正肌肉人</button>
   <div id="bres" class="bres"></div></div>
+ <div class="card"><h3>試玩模式</h3><p class="mute" style="margin:0 0 10px;font-size:14px">用假資料體驗所有功能：肌肉人、轉蛋、月報、年度回顧都能玩。試玩時的操作都不會存，也不會碰到你真正的紀錄。想給朋友看效果，可以傳網址後面加上 <code>?demo</code> 的連結。</p>
+  <div class="row"><button class="btn" data-demo="pro">認真練三個月</button><button class="btn ghost" data-demo="lazy">偷懶兩週</button><button class="btn ghost" data-demo="new">新手第一週</button><button class="btn ghost" data-demo="skipleg">從不練腿</button></div></div>
  <div class="card"><h3>外觀風格</h3><p class="mute" style="margin:0;font-size:14px">只會改變這支手機上的外觀，紀錄不受影響。</p>
   <div class="stylepick" id="stylepick">
    <button data-s="classic"><div class="sw" style="background:#161616"><i style="height:40%;background:#6b2a20"></i><i style="height:70%;background:#b0361f"></i><i style="height:100%;background:#e8402a"></i></div><b>經典槓片紅</b></button>
@@ -491,6 +493,14 @@ section.v.enter{animation:slidein .34s cubic-bezier(.2,.8,.2,1)}
 .wnav button.dim{background:rgba(255,255,255,.2);color:#fff}
 </style>
 <div class="wrap" id="wrap" hidden role="dialog" aria-label="年度回顧"><div class="wtop" id="wtop"></div><button class="wx" id="wx" aria-label="關閉">×</button><div class="wsl" id="wsl"></div><div class="wnav"><button class="dim" id="wprev">上一張</button><button id="wnext">下一張</button></div></div>
+<div class="demobar" id="demobar" hidden><b>試玩中</b><select id="demosc" aria-label="試玩情境"></select><button id="demoff">快轉 3 天</button><button id="demox">離開</button></div>
+<style>
+.demobar{position:fixed;left:50%;transform:translateX(-50%);top:calc(6px + env(safe-area-inset-top));z-index:35;display:flex;align-items:center;gap:6px;padding:5px 6px 5px 12px;border-radius:999px;background:#ffb020;color:#2a1a00;box-shadow:0 6px 20px rgba(0,0,0,.3);font-size:13px;max-width:calc(100vw - 16px);white-space:nowrap}
+.demobar[hidden]{display:none}
+.demobar select{min-height:32px;padding:2px 6px;font-size:13px;border-radius:999px;background:#fff3d6;border:0;color:#2a1a00;max-width:9.5em}
+.demobar button{min-height:32px;border:0;border-radius:999px;padding:0 10px;background:#2a1a00;color:#ffb020;font-weight:700;font-size:13px;white-space:nowrap}
+body.demo #sc main,body.demo .hero{padding-top:calc(env(safe-area-inset-top) + 56px)}
+</style>
 <div id="toast" role="status"></div>
 </div>
 
@@ -515,7 +525,37 @@ const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1
 const today=()=>ymd(new Date());
 const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
 const fmt=n=>{n=Math.round(n*10)/10;return n.toLocaleString('zh-TW')};
-const LS={get(k,f){try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* 試玩模式：網址加 ?demo（或從設定進入），資料只放在記憶體，不會碰到真正的紀錄 */
+const DEMO=(()=>{try{const q=new URLSearchParams(location.search).get('demo');if(q!==null){sessionStorage.setItem('gym-demo',q||'pro');return q||'pro'}return sessionStorage.getItem('gym-demo')}catch(e){return null}})();
+const MEM={},memKey=k=>DEMO&&k.startsWith('gym-');
+const LS={get(k,f){if(memKey(k))return k in MEM?JSON.parse(JSON.stringify(MEM[k])):f;try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){if(memKey(k)){MEM[k]=JSON.parse(JSON.stringify(v));return}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const DEMO_SC={pro:'認真練了三個月',lazy:'最近偷懶兩週',new:'剛開始第一週',skipleg:'從來不練腿'};
+function demoData(sc){
+ const out=[],t=new Date();t.setHours(0,0,0,0);
+ const P={推:[['臥推','胸',60,5],['上斜臥推','胸',45,8],['肩推','肩',35,8],['側平舉','肩',8,15],['三頭下壓','手臂',20,12]],
+  拉:[['硬舉','背',90,5],['槓鈴划船','背',55,8],['滑輪下拉','背',50,10],['二頭彎舉','手臂',20,10],['捲腹','核心',0,20]],
+  腿:[['深蹲','腿',75,5],['羅馬尼亞硬舉','腿',60,8],['腿推','腿',120,10],['臀推','腿',80,10],['棒式','核心',0,60]]};
+ const plan=sc==='skipleg'?['推','拉']:['推','拉','腿'];
+ const span=sc==='new'?7:95,stop=sc==='lazy'?14:sc==='new'?0:1;let k=0,seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let d=span;d>=stop;d--){
+  const day=new Date(t);day.setDate(t.getDate()-d);const wd=(day.getDay()+6)%7;
+  const go=sc==='new'?[6,4,2].includes(d):([0,2,4].includes(wd)||(wd===5&&rnd()<.4))&&rnd()<.9;
+  if(!go)continue;
+  const kind=plan[k%plan.length],prog=sc==='new'?0:k*.6,beg=sc==='new'?.55:1;
+  const items=P[kind].map(([n,p,w,r])=>({n,k:'w',p,sets:Array.from({length:p==='核心'?3:4},()=>({w:w?Math.round((w*beg+prog*(w>40?1:.3))/2.5)*2.5:0,r}))}));
+  if(wd===4||sc==='new')items.push({n:'跑步',k:'c',p:'有氧',sets:[{w:20,r:3}]});
+  const hr=rnd()<.15?6:rnd()<.2?12:19+Math.floor(rnd()*3);
+  out.push({id:'demo'+k,date:ymd(day),min:50+Math.round(rnd()*30),ts:new Date(day.getFullYear(),day.getMonth(),day.getDate(),hr,10).getTime(),items,note:''});k++;
+ }
+ return out;
+}
+function demoSeed(){
+ if(!DEMO)return;const sc=DEMO_SC[DEMO]?DEMO:'pro';
+ MEM['gym-w']=demoData(sc);
+ MEM['gym-s']={goal:3,templates:[{name:'推日',items:[{n:'臥推'},{n:'肩推'},{n:'三頭下壓'}]},{name:'拉日',items:[{n:'硬舉'},{n:'槓鈴划船'},{n:'二頭彎舉'}]},{name:'腿日',items:[{n:'深蹲'},{n:'腿推'}]}],
+  body:{sex:'m',h:175,w:72,bf:sc==='new'?24:18,exp:sc==='new'?'0':'2',date:ymd(new Date(Date.now()-(sc==='new'?7:95)*864e5))},game:{used:0,items:[],eq:{}}};
+}
+demoSeed();
 const COMMON=['深蹲','臥推','硬舉','肩推','槓鈴划船','引體向上','啞鈴臥推','上斜臥推','腿推','羅馬尼亞硬舉','保加利亞分腿蹲','臀推','滑輪下拉','坐姿划船','二頭彎舉','三頭下壓','側平舉','臉拉','捲腹','棒式','跑步','飛輪','划船機','跳繩','游泳','快走','橢圓機'];
 const CARDIO=new Set(['跑步','飛輪','划船機','跳繩','游泳','快走','橢圓機']);
 const WD=['一','二','三','四','五','六','日'];
@@ -681,7 +721,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v17）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v18）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -1301,6 +1341,15 @@ const wstep=d=>{const s=$('#wsl');s.scrollTo({left:Math.round(s.scrollLeft/s.cli
 $('#wprev').onclick=()=>wstep(-1);$('#wnext').onclick=()=>{const s=$('#wsl'),i=Math.round(s.scrollLeft/s.clientWidth);if(i>=s.children.length-1){$('#wrap').hidden=true}else wstep(1)};
 $('#wsl').addEventListener('scroll',()=>{const s=$('#wsl'),i=Math.round(s.scrollLeft/s.clientWidth);document.querySelectorAll('#wtop span').forEach((e,k)=>e.classList.toggle('on',k<=i));$('#wprev').style.visibility=i?'visible':'hidden';$('#wnext').textContent=i>=s.children.length-1?'完成':'下一張'},{passive:true});
 addEventListener('keydown',e=>{if($('#wrap').hidden)return;if(e.key==='ArrowRight')wstep(1);if(e.key==='ArrowLeft')wstep(-1);if(e.key==='Escape')$('#wrap').hidden=true});
+/* ---------- 試玩模式操作 ---------- */
+document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('gym-demo',b.dataset.demo)}catch(e){}location.href=location.pathname+'?demo='+b.dataset.demo});
+if(DEMO){
+ document.body.classList.add('demo');$('#demobar').hidden=false;$('#store').textContent='試玩模式：資料不會儲存';
+ $('#demosc').innerHTML=Object.entries(DEMO_SC).map(([k,n])=>`<option value="${k}"${k===DEMO?' selected':''}>${n}</option>`).join('');
+ $('#demosc').onchange=e=>{try{sessionStorage.setItem('gym-demo',e.target.value)}catch(x){}location.href=location.pathname+'?demo='+e.target.value};
+ $('#demoff').onclick=()=>{W.forEach(w=>{const d=pd(w.date);d.setDate(d.getDate()-3);w.date=ymd(d);if(w.ts)w.ts-=3*864e5});LS.set('gym-w',W);renderAll();toast('時間快轉了 3 天，看看肌肉人怎麼了');};
+ $('#demox').onclick=()=>{try{sessionStorage.removeItem('gym-demo')}catch(e){}location.href=location.pathname};
+}
 /* ---------- 外觀風格 ---------- */
 function setStyle(s){
  const r=document.documentElement;if(s==='neon')r.dataset.style='neon';else delete r.dataset.style;
@@ -1349,6 +1398,7 @@ async function gbConnect(){
 }
 function queueBackup(){if(!GB.on)return;clearTimeout(gbTimer);gbTimer=setTimeout(()=>runBackup(false),8000)}
 async function runBackup(force){
+ if(DEMO)return;
  if(gbBusy||!GB.url||!GB.key||(!GB.on&&!force))return;
  const text=JSON.stringify({app:'gym-log',exported:new Date().toISOString(),workouts:W,settings:S},null,1);
  const hash=gbHash(JSON.stringify([W,S]));
