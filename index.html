@@ -463,10 +463,10 @@ nav button svg{transition:transform .18s ease}
 nav button:active svg{transform:scale(.82)}
 nav button.pop svg{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
 @keyframes pop{0%{transform:scale(.8)}55%{transform:scale(1.18) translateY(-2px)}100%{transform:none}}
-.nind{position:absolute;top:5px;bottom:5px;left:0;width:var(--w,0);transform:translateX(var(--x,0));border-radius:999px;background:color-mix(in srgb,var(--acc) 15%,transparent);transition:transform .5s cubic-bezier(.34,1.4,.64,1),width .5s cubic-bezier(.34,1.4,.64,1);z-index:0;pointer-events:none}
+.nind{position:absolute;top:5px;bottom:5px;left:0;width:var(--w,0);transform:translateX(var(--x,0));border-radius:999px;background:color-mix(in srgb,var(--acc) 15%,transparent);transition:transform .5s cubic-bezier(.34,1.4,.64,1);z-index:0;pointer-events:none}
 .nind.stretch{animation:stretch .5s ease}
 @keyframes stretch{40%{scale:1.14 .9}100%{scale:1 1}}
-.nind.instant{transition:none}
+.nind.instant{transition:none!important}
 section.v.enter{animation:slidein .34s cubic-bezier(.2,.8,.2,1)}
 .hero.enter{animation:fadein .34s ease}
 @keyframes slidein{from{opacity:0;transform:translateX(calc(var(--dir,1)*28px))}to{opacity:1;transform:none}}
@@ -559,7 +559,7 @@ nav{background:color-mix(in srgb,var(--card) 58%,transparent)!important;-webkit-
  box-shadow:0 14px 34px -10px color-mix(in srgb,var(--glow) 55%,transparent),0 4px 22px -6px color-mix(in srgb,var(--glow) 35%,transparent),0 2px 8px rgba(0,0,0,.22),inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent)!important;
  transition:box-shadow .6s ease}
 nav::before{content:"";position:absolute;left:16%;right:16%;bottom:-20px;height:18px;border-radius:50%;background:var(--glow);filter:blur(16px);opacity:.38;z-index:-1;transition:background .6s ease;pointer-events:none}
-.nind{background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 26%,transparent),color-mix(in srgb,var(--glow) 14%,transparent))!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 18%,transparent),0 0 18px -4px color-mix(in srgb,var(--glow) 60%,transparent)!important;transition:transform .5s cubic-bezier(.34,1.4,.64,1),width .5s cubic-bezier(.34,1.4,.64,1),background .6s,box-shadow .6s!important}
+.nind{background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 26%,transparent),color-mix(in srgb,var(--glow) 14%,transparent))!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 18%,transparent),0 0 18px -4px color-mix(in srgb,var(--glow) 60%,transparent)!important;transition:transform .45s cubic-bezier(.34,1.3,.64,1)!important;will-change:transform}
 nav button.on{color:var(--glow)!important;transition:color .5s}
 .app::after{height:calc(70px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 70%,transparent) 70%)}
 
@@ -570,13 +570,14 @@ nav{background:light-dark(rgba(250,250,250,.78),rgba(22,22,24,.78))!important;bo
 .nind{background:light-dark(#e9e9ec,#2b2b2e)!important;box-shadow:inset 0 0 0 1px light-dark(rgba(0,0,0,.05),rgba(255,255,255,.05)),inset 0 1px 0 light-dark(#fff,rgba(255,255,255,.06)),0 2px 6px rgba(0,0,0,.25)!important}
 nav button{gap:3px!important}
 nav button .ic{position:relative;width:24px;height:24px;display:block}
-nav button .ic svg{position:absolute;inset:0;width:24px!important;height:24px!important;transition:opacity .2s,transform .35s cubic-bezier(.34,1.56,.64,1),filter .35s}
+nav button .ic svg{position:absolute;inset:0;width:24px!important;height:24px!important;transition:opacity .2s,transform .35s cubic-bezier(.34,1.56,.64,1)}
+nav button .ic .sol{filter:drop-shadow(3px 3px 0 var(--glow))}
 nav button .ic .sol{opacity:0;fill:light-dark(#151515,#f4f4f6);stroke:light-dark(#151515,#f4f4f6);stroke-width:0;transform:scale(.7)}
 nav button .ic .sol path[stroke-width]{stroke-width:1.6}
 nav button.on .ic>svg:not(.sol){opacity:0;transform:scale(.7)}
 nav button.on .ic .sol{opacity:1;transform:none;filter:drop-shadow(3px 3px 0 var(--glow))}
 nav button.on.pop .ic .sol{animation:stick .55s cubic-bezier(.34,1.56,.64,1)}
-@keyframes stick{0%{transform:scale(.6);filter:drop-shadow(0 0 0 var(--glow))}60%{transform:scale(1.12) translate(-1px,-1px);filter:drop-shadow(4px 4px 0 var(--glow))}100%{transform:none;filter:drop-shadow(3px 3px 0 var(--glow))}}
+@keyframes stick{0%{transform:scale(.75)}60%{transform:scale(1.1) translate(-1px,-1px)}100%{transform:none}}
 nav button.pop svg{animation:none}
 nav button.on{color:var(--ink)!important;text-shadow:none!important}
 [data-style=neon] nav button.on .ic .sol{fill:#eafcff;stroke:#eafcff}
@@ -911,7 +912,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v41）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v42）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1092,7 +1093,9 @@ function go(t){
  document.querySelectorAll('section.v').forEach(s=>{const on=s.id==='v-'+t||(t==='home'&&(s.id==='v-prog'||s.id==='v-av'||s.id==='v-game'));s.classList.toggle('on',on);s.classList.remove('enter');if(on&&moved){void s.offsetWidth;s.classList.add('enter')}});
  const hero=$('.hero');hero.classList.remove('enter');if(t==='home'&&moved){void hero.offsetWidth;hero.classList.add('enter')}
  hero.hidden=t!=='home';document.querySelector('.app').classList.toggle('home',t==='home');
- pendingDel=null;renderAll();SC.scrollTop=0;
+ pendingDel=null;SC.scrollTop=0;
+ // 先讓選單動畫開始跑，再更新頁面內容，避免切換時卡住
+ if(moved){cancelAnimationFrame(go.raf);go.raf=requestAnimationFrame(()=>{go.raf=requestAnimationFrame(()=>renderAll())})}else renderAll();
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.tab));
 addEventListener('resize',()=>placeInd(false));
