@@ -11,6 +11,17 @@ const GRAD = () => { if (!_grad) { const d = new Uint8Array([70, 160, 255]); _gr
 const MAT = (o = {}) => { if (!STICK()) return new THREE.MeshStandardMaterial(o); const { metalness, roughness, ...rest } = o; return new THREE.MeshToonMaterial({ gradientMap: GRAD(), ...rest }); };
 const SPH = new THREE.SphereGeometry(1, 32, 24);
 const lerp = (a, b, k) => a + (b - a) * k;
+// 手腳改成一整段平順的「錐形膠囊」，不再是一節一節的橢圓球（關節不會凹進去）
+function limbGeo(keys, ratio = .25) {
+  const r = t => { for (let i = 1; i < keys.length; i++) if (t <= keys[i][0]) { const [t0, a] = keys[i - 1], [t1, b] = keys[i], u = (t - t0) / (t1 - t0); return a + (b - a) * (u * u * (3 - 2 * u)); } return keys[keys.length - 1][1]; };
+  const pts = [], C = 10, N = 28, r0 = r(0), r1 = r(1), c0 = r0 * ratio, c1 = r1 * ratio;
+  for (let i = 0; i <= C; i++) { const a = i / C * Math.PI / 2; pts.push(new THREE.Vector2(r0 * Math.sin(a) + 1e-4, c0 * Math.cos(a))); }
+  for (let i = 1; i < N; i++) { const t = i / N; pts.push(new THREE.Vector2(r(t), -t)); }
+  for (let i = 0; i <= C; i++) { const a = i / C * Math.PI / 2; pts.push(new THREE.Vector2(r1 * Math.cos(a) + 1e-4, -1 - c1 * Math.sin(a))); }
+  const g = new THREE.LatheGeometry(pts.reverse(), 32); g.computeVertexNormals(); return g;
+}
+const G_UA = limbGeo([[0, 1], [.38, 1.06], [1, .74]], .26), G_FA = limbGeo([[0, .9], [.25, 1.06], [1, .64]], .19);
+const G_TH = limbGeo([[0, 1], [.3, 1.03], [1, .66]], .2), G_CA = limbGeo([[0, .9], [.3, 1.08], [1, .56]], .2);
 const ease = k => 1 - Math.pow(1 - k, 3);
 const inout = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
@@ -38,7 +49,7 @@ const poseOf = p => typeof p === 'string' ? mix(REST, POSES[p] || REST, 1) : mix
 function paletteFor(style) {
   if (style === 'neon') return { skin: 0x0f3552, mus: 0x135a80, short: 0x2a0a3a, eye: 0x00e5ff, em: 0x00e5ff, emI: 0.28, shortEm: 0xff2bd6, rough: 0.35, metal: 0.2 };
   if (style === 'red') return { skin: 0xffffff, mus: 0xffe1d9, short: 0x161616, eye: 0x161616, em: 0x000000, emI: 0, shortEm: 0x000000, rough: 0.55, metal: 0 };
-  return { skin: 0xd9573f, mus: 0xef7a60, short: 0xf1efea, eye: 0x1a1a1a, em: 0x000000, emI: 0, shortEm: 0x000000, rough: 0.5, metal: 0.02 };
+  return { skin: 0xd9573f, mus: 0xe2644b, short: 0xf1efea, eye: 0x1a1a1a, em: 0x000000, emI: 0, shortEm: 0x000000, rough: 0.5, metal: 0.02 };
 }
 
 class Body {
@@ -67,12 +78,14 @@ class Body {
     this.abs = [];
     for (let r = 0; r < 3; r++) for (const s of [-1, 1]) { const a = m(M.mus, this.torso); a.userData = { r, s }; this.abs.push(a); }
     this.arms = [-1, 1].map(s => {
-      const sh = g(this.torso), delt = m(M.mus, sh), up = m(M.skin, sh), bi = m(M.mus, sh), el = g(sh), fo = m(M.skin, el), ha = m(M.skin, el);
-      return { s, sh, delt, up, bi, el, fo, ha };
+      const sh = g(this.torso), delt = m(M.mus, sh), up = m(M.skin, sh), bi = m(M.mus, sh), el = g(sh), ej = m(M.skin, el), fo = m(M.skin, el), ha = m(M.skin, el);
+      up.geometry = G_UA; fo.geometry = G_FA;
+      return { s, sh, delt, up, bi, el, ej, fo, ha };
     });
     this.legs = [-1, 1].map(s => {
-      const hp = g(this.bodyG), th = m(M.skin, hp), quad = m(M.mus, hp), kn = g(hp), ca = m(M.skin, kn), cb = m(M.mus, kn), ft = m(M.skin, kn);
-      return { s, hp, th, quad, kn, ca, cb, ft };
+      const hp = g(this.bodyG), th = m(M.skin, hp), quad = m(M.mus, hp), kn = g(hp), kj = m(M.skin, kn), ca = m(M.skin, kn), cb = m(M.mus, kn), ft = m(M.skin, kn);
+      th.geometry = G_TH; ca.geometry = G_CA;
+      return { s, hp, th, quad, kn, kj, ca, cb, ft };
     });
     this.buildGear(style);
     this.setStyle(style, false);
@@ -297,14 +310,14 @@ class Body {
     S(this.chest, 0, 5.55 + dY, 0, Wc * (1 + .1 * q.chest), 0.95 * br, (0.58 + 0.14 * ch) * br * (1 + .06 * q.chest));
     const TR = this.eq && this.eq.body === 'bigtraps';
     S(this.traps, 0, 6.2 + dY + .08 * q.traps + (TR ? .2 : 0), TR ? -.2 : -0.08, (0.45 + 0.45 * bk) * (1 + .15 * q.traps) * (TR ? 1.8 : 1), (0.26 + 0.14 * bk) * (1 + .5 * q.traps) * (TR ? 2.2 : 1), TR ? .46 : 0.34);
-    S(this.neck, 0, 6.5 + dY, 0, (0.24 + 0.1 * bk) * (this.eq && this.eq.body === 'bigtraps' ? 1.9 : 1), 0.4, (0.24 + 0.08 * bk) * (this.eq && this.eq.body === 'bigtraps' ? 1.6 : 1));
+    S(this.neck, 0, 6.45 + dY, -0.02, (0.36 + 0.14 * bk) * (this.eq && this.eq.body === 'bigtraps' ? 1.9 : 1), 0.55, (0.32 + 0.1 * bk) * (this.eq && this.eq.body === 'bigtraps' ? 1.6 : 1));
     this.headG.position.set(0, 7.15 + dY * 1.4, 0.05 * droop);
     this.headG.rotation.x = 0.35 * droop + q.head;
     this.torso.rotation.y = q.ry * .35; this.root.userData.ry = q.ry;
-    S(this.head, 0, 0, 0, 0.46, 0.54, 0.5);
-    this.eyes.forEach((e, i) => S(e, (i ? 1 : -1) * 0.17, 0.05, 0.44, 0.06, 0.07, 0.04));
-    this.pecs.forEach((p, i) => S(p, (i ? 1 : -1) * (0.3 + 0.16 * ch), 5.68 + dY, 0.32 + 0.18 * ch, 0.36 + 0.26 * ch, 0.26 + 0.12 * ch, 0.2 + 0.16 * ch));
-    this.abs.forEach(a => { const k = (0.25 + 0.75 * co) * (1 + .25 * q.abs); S(a, a.userData.s * 0.16, 5.0 - a.userData.r * 0.34, 0.42 + 0.1 * co, 0.13 * k, 0.12 * k, 0.07 + 0.07 * co); a.visible = co > 0.15; });
+    S(this.head, 0, 0, 0, 0.5, 0.57, 0.53);
+    this.eyes.forEach((e, i) => S(e, (i ? 1 : -1) * 0.18, 0.05, 0.48, 0.065, 0.075, 0.04));
+    this.pecs.forEach((p, i) => { S(p, (i ? 1 : -1) * (0.27 + 0.16 * ch), 5.72 + dY, 0.14 + 0.17 * ch, 0.44 + 0.26 * ch, 0.32 + 0.12 * ch, 0.32 + 0.12 * ch); p.rotation.z = (i ? -1 : 1) * .18; });
+    this.abs.forEach(a => { const k = (0.6 + 0.4 * co) * (1 + .12 * q.abs); S(a, a.userData.s * 0.155, 5.0 - a.userData.r * 0.29, 0.44 + 0.09 * co, 0.165 * k, 0.13 * k, 0.07 + 0.03 * co); a.visible = co > 0.3; });
     const Ws = Wc * 0.98, tU = 0.2 + 0.24 * ar, tF = 0.16 + 0.13 * ar;
     this.arms.forEach(A => {
       const s = A.s;
@@ -312,13 +325,13 @@ class Body {
       const i = s > 0 ? 1 : 0;
       A.sh.rotation.z = s * (q.sz[i] - droop * 0.08);
       A.sh.rotation.x = q.sx[i];
-      S(A.delt, 0, -0.05, 0, 0.3 + 0.26 * sh, 0.3 + 0.2 * sh, 0.3 + 0.22 * sh);
-      S(A.up, 0, -0.78, 0, tU, 0.82, tU);
-      S(A.bi, 0, -0.72, 0.1 + 0.08 * ar, tU * 0.9 + 0.06 * ar, 0.42 + 0.06 * q.bi, tU * (0.95 + 0.5 * ar * (0.5 + q.bi)));
+      S(A.delt, 0, -0.1, 0, 0.3 + 0.24 * sh, 0.36 + 0.2 * sh, 0.3 + 0.2 * sh);
+      S(A.up, 0, -0.05, 0, tU, 1.5, tU);
+      S(A.bi, 0, -0.72, 0.06 + 0.09 * ar, tU * 0.85 + 0.05 * ar, 0.5 + 0.06 * q.bi, tU * (0.9 + 0.45 * ar * (0.5 + q.bi)));
       A.el.position.set(0, -1.55, 0);
       A.el.rotation.z = s * q.ez[i];
       A.el.rotation.x = q.ex[i];
-      S(A.fo, 0, -0.68, 0, tF, 0.72, tF);
+      S(A.fo, 0, 0, 0, tF, 1.36, tF); A.ej.visible = false;
       S(A.ha, 0, -1.45, 0, 0.17, 0.2, 0.15);
     });
     if (this.gear) {
@@ -343,14 +356,14 @@ class Body {
       const j = s > 0 ? 1 : 0;
       L.hp.rotation.z = s * q.hz[j];
       L.hp.rotation.x = q.hx[j];
-      S(L.th, 0, -0.95, 0, tT, 1.02, tT);
-      S(L.quad, 0, -0.85, 0.08 + 0.06 * lg, tT * 0.92, 0.7, tT * (0.85 + 0.25 * lg));
+      S(L.th, 0, 0.05, 0, tT, 1.95, tT);
+      S(L.quad, 0, -0.78, 0.04 + 0.06 * lg, tT * 0.86, 0.78, tT * (0.82 + 0.2 * lg));
       L.kn.position.set(0, -1.92, 0);
       L.kn.rotation.z = -s * pose * 0.06;
       L.kn.rotation.x = q.kx[j];
-      S(L.ca, 0, -0.82, -0.02, tC, 0.86, tC);
-      S(L.cb, 0, -0.55, -0.08 - 0.05 * lg, tC * 1.08, 0.42, tC * (1.1 + 0.3 * lg));
-      S(L.ft, 0, -1.68, 0.18, 0.2, 0.12, 0.38);
+      S(L.ca, 0, 0, -0.02, tC, 1.62, tC); L.kj.visible = false;
+      S(L.cb, 0, -0.5, -0.05 - 0.04 * lg, tC * 1.0, 0.45, tC * (1.0 + 0.25 * lg));
+      S(L.ft, 0, -1.66, 0.16, 0.21, 0.13, 0.38);
     });
     // 火柴人：很久沒練時，身體縮成細線、肌肉消失
     const k = this.stick || 0;
@@ -360,8 +373,8 @@ class Body {
       thin(this.chest, .09, 1.05); this.chest.position.y = lerp(this.chest.position.y, 5.5, k);
       thin(this.abd, .09, .9); thin(this.pelvis, .14, .22); thin(this.neck, .07, .45);
       gone(this.traps); this.pecs.forEach(gone); this.abs.forEach(gone);
-      this.arms.forEach(A => { thin(A.up, .07); thin(A.fo, .07); gone(A.bi); gone(A.delt); A.ha.scale.lerp(new THREE.Vector3(.12, .12, .12), k); A.sh.position.x = lerp(A.sh.position.x, A.s * .14, k); });
-      this.legs.forEach(L => { thin(L.th, .07); thin(L.ca, .07); gone(L.quad); gone(L.cb); L.hp.position.x = lerp(L.hp.position.x, L.s * .12, k); L.ft.scale.lerp(new THREE.Vector3(.14, .07, .2), k); });
+      this.arms.forEach(A => { thin(A.up, .07); thin(A.fo, .07); A.ej.scale.lerp(new THREE.Vector3(.075, .075, .075), k); gone(A.bi); gone(A.delt); A.ha.scale.lerp(new THREE.Vector3(.12, .12, .12), k); A.sh.position.x = lerp(A.sh.position.x, A.s * .14, k); });
+      this.legs.forEach(L => { thin(L.th, .07); thin(L.ca, .07); L.kj.scale.lerp(new THREE.Vector3(.075, .075, .075), k); gone(L.quad); gone(L.cb); L.hp.position.x = lerp(L.hp.position.x, L.s * .12, k); L.ft.scale.lerp(new THREE.Vector3(.14, .07, .2), k); });
       this.head.scale.lerp(new THREE.Vector3(.5, .5, .5), k);
     }
     // 手上拿的東西保持直立
