@@ -187,6 +187,7 @@ class Body {
     if (SK[eq.skin]) { const [a, b, mt, r] = SK[eq.skin]; M.skin.color.setHex(a); M.mus.color.setHex(b); M.skin.metalness = M.mus.metalness = mt; M.skin.roughness = M.mus.roughness = r; }
     if (SH[eq.shorts]) { M.short.color.setHex(SH[eq.shorts]); M.short.metalness = eq.shorts === 'shgold' ? .8 : 0; }
   }
+  setStick(k, style, weak) { const was = (this.stick || 0) > .5; this.stick = k; if ((k > .5) !== was) this.setStyle(style, weak); }
   setStyle(style, weak) {
     const p = paletteFor(style), M = this.mat, gray = new THREE.Color(0x8a8a8a);
     const col = (hex) => { const c = new THREE.Color(hex); return weak ? c.lerp(gray, 0.5) : c; };
@@ -196,6 +197,7 @@ class Body {
       M[k].emissiveIntensity = (k === 'mus' ? p.emI * 1.6 : p.emI) * (weak ? 0.5 : 1);
     }
     this.applySkin && this.gear && this.applySkin();
+    if (this.stick > .5) { const sc = new THREE.Color(style === 'neon' ? 0x7fefff : 0xb9b9be); ['skin', 'mus', 'short'].forEach(k => { M[k].color = sc.clone(); M[k].metalness = 0; M[k].roughness = .7; M[k].emissive = new THREE.Color(style === 'neon' ? 0x00e5ff : 0); M[k].emissiveIntensity = style === 'neon' ? .5 : 0; }); }
     M.eye.color = new THREE.Color(p.eye); M.eye.emissive = new THREE.Color(style === 'neon' ? p.eye : 0); M.eye.emissiveIntensity = style === 'neon' ? 1 : 0;
   }
   // v：各部位 0~1；pose：0 自然站、1 秀二頭肌；droop：0~1 沒精神；t：時間（呼吸）
@@ -259,6 +261,18 @@ class Body {
       S(L.cb, 0, -0.55, -0.08 - 0.05 * lg, tC * 1.08, 0.42, tC * (1.1 + 0.3 * lg));
       S(L.ft, 0, -1.68, 0.18, 0.2, 0.12, 0.38);
     });
+    // 火柴人：很久沒練時，身體縮成細線、肌肉消失
+    const k = this.stick || 0;
+    if (k > 0) {
+      const thin = (m, r, ys) => { m.scale.x = lerp(m.scale.x, r, k); m.scale.z = lerp(m.scale.z, r, k); if (ys !== undefined) m.scale.y = lerp(m.scale.y, ys, k); };
+      const gone = m => { m.scale.multiplyScalar(Math.max(.001, 1 - k)); };
+      thin(this.chest, .09, 1.05); this.chest.position.y = lerp(this.chest.position.y, 5.5, k);
+      thin(this.abd, .09, .9); thin(this.pelvis, .14, .22); thin(this.neck, .07, .45);
+      gone(this.traps); this.pecs.forEach(gone); this.abs.forEach(gone);
+      this.arms.forEach(A => { thin(A.up, .07); thin(A.fo, .07); gone(A.bi); gone(A.delt); A.ha.scale.lerp(new THREE.Vector3(.12, .12, .12), k); A.sh.position.x = lerp(A.sh.position.x, A.s * .14, k); });
+      this.legs.forEach(L => { thin(L.th, .07); thin(L.ca, .07); gone(L.quad); gone(L.cb); L.hp.position.x = lerp(L.hp.position.x, L.s * .12, k); L.ft.scale.lerp(new THREE.Vector3(.14, .07, .2), k); });
+      this.head.scale.lerp(new THREE.Vector3(.5, .5, .5), k);
+    }
     // 手上拿的東西保持直立
     if (this.held) { this.root.updateMatrixWorld(true); const rq = new THREE.Quaternion(), pq = new THREE.Quaternion();
       this.root.getWorldQuaternion(rq);
@@ -287,10 +301,10 @@ export function mount(el, { onTap } = {}) {
   el.prepend(renderer.domElement);
   const camera = new THREE.PerspectiveCamera(28, 2 / 3, 0.1, 100);
   camera.position.set(0, 4.1, 19.5); camera.lookAt(0, 3.75, 0);
-  let scene, body, style, weak = false, mood = 'normal', eq = {}, flash = null, flashT = -1;
+  let scene, body, style, weak = false, mood = 'normal', eq = {}, flash = null, flashT = -1, stick = 0;
   const build = () => {
     style = curStyle(); scene = new THREE.Scene(); lights(scene, style); ground(scene, style);
-    const old = body; body = new Body(style); body.setStyle(style, weak); body.setGear(eq, mood); scene.add(body.root);
+    const old = body; body = new Body(style); body.stick = stick; body.setStyle(style, weak); body.setGear(eq, mood); scene.add(body.root);
     flash = new THREE.SpotLight(0xfff2cc, 0, 40, .5, .5); flash.position.set(0, 14, 9); flash.target.position.set(0, 4, 0); scene.add(flash, flash.target);
     if (old) body.root.rotation.y = old.root.rotation.y;
   };
@@ -336,8 +350,9 @@ export function mount(el, { onTap } = {}) {
   el.style.touchAction = 'pan-y';
 
   return {
-    show(fromV, toV, droopV, weakV, moodV = 'normal', eqV = eq) {
-      from = fromV; to = toV; t0 = performance.now(); droop = moodV === 'lazy' ? 0 : droopV; mood = moodV; eq = eqV || {};
+    show(fromV, toV, droopV, weakV, moodV = 'normal', eqV = eq, stickV = 0) {
+      from = fromV; to = toV; t0 = performance.now(); droop = moodV === 'lazy' ? 0 : droopV; mood = moodV; eq = eqV || {}; stick = stickV;
+      body.setStick(stick, style, weak);
       body.setGear(eq, mood);
       if (weakV !== weak) { weak = weakV; body.setStyle(style, weak); }
       if (curStyle() !== style) build();
@@ -351,11 +366,11 @@ export function mount(el, { onTap } = {}) {
 
 let snapR = null;
 // 產生一張靜態圖（月報、IG 限動圖用）
-export function snapshot(v, { pose = 0, droop = 0, weak = false, style = curStyle(), w = 400, h = 600, angle = -0.45, gear = {} } = {}) {
+export function snapshot(v, { pose = 0, droop = 0, weak = false, style = curStyle(), w = 400, h = 600, angle = -0.45, gear = {}, stick = 0 } = {}) {
   if (!snapR) { snapR = new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); snapR.outputColorSpace = THREE.SRGBColorSpace; }
   snapR.setPixelRatio(1); snapR.setSize(w, h, false);
   const scene = new THREE.Scene(); lights(scene, style); ground(scene, style);
-  const body = new Body(style); body.setStyle(style, weak); body.setGear(gear, 'normal'); body.pose(v, pose, droop * (1 - (typeof pose === 'number' ? pose : 1)), 0); body.root.rotation.y = angle; scene.add(body.root);
+  const body = new Body(style); body.stick = stick; body.setStyle(style, weak); body.setGear(gear, 'normal'); body.pose(v, pose, droop * (1 - (typeof pose === 'number' ? pose : 1)), 0); body.root.rotation.y = angle; scene.add(body.root);
   const cam = new THREE.PerspectiveCamera(28, w / h, 0.1, 100); cam.position.set(0, 4.1, 19.5); cam.lookAt(0, 3.75, 0);
   snapR.render(scene, cam);
   return snapR.domElement.toDataURL('image/png');
