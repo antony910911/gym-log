@@ -510,29 +510,8 @@ body.demo #sc main,body.demo .hero{padding-top:calc(env(safe-area-inset-top) + 5
 </div>
 
 <style>
-/* ===== 質感升級：按鈕、輸入框、毛玻璃底部選單 ===== */
+/* ===== 底部選單 ===== */
 :root{--glow:#e8402a}
-.btn{position:relative;border-radius:14px;font-weight:700;letter-spacing:.01em;
- background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 88%,var(--bg)) 0%,var(--ink) 100%);color:var(--bg);
- box-shadow:inset 0 1px 0 color-mix(in srgb,var(--bg) 22%,transparent),0 1px 2px rgba(0,0,0,.18),0 6px 16px -8px rgba(0,0,0,.45);
- transition:transform .16s cubic-bezier(.3,.7,.4,1.4),box-shadow .2s,filter .2s;-webkit-tap-highlight-color:transparent}
-.btn:active{transform:scale(.965);filter:brightness(.96)}
-.btn:disabled{filter:saturate(.3);box-shadow:none}
-.btn.go,.banner,#gachab.has{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 78%,#fff) 0%,var(--acc) 48%,color-mix(in srgb,var(--acc) 82%,#000) 100%);color:#fff;
- box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.18),0 10px 26px -10px color-mix(in srgb,var(--acc) 80%,transparent),0 2px 6px -2px color-mix(in srgb,var(--acc) 60%,transparent)}
-.btn.go::after,.banner::after{content:"";position:absolute;inset:1px 1px 52% 1px;border-radius:13px 13px 40% 40%/13px 13px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));pointer-events:none}
-.banner{position:relative;border-radius:16px;overflow:hidden}
-.btn.ghost{background:color-mix(in srgb,var(--card) 72%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);
- box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 4px 14px -8px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
-.chip,.wopts button{transition:transform .15s,background .2s,border-color .2s;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent),0 2px 8px -4px rgba(0,0,0,.35)}
-.chip:active,.wopts button:active{transform:scale(.95)}
-.seg{border:0;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,var(--card));box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
-.seg button{border-radius:11px;background:none;transition:background .25s,color .25s,box-shadow .25s}
-.seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 90%,var(--bg)),var(--ink));color:var(--bg);box-shadow:0 2px 8px -2px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,var(--bg) 25%,transparent)}
-input,select,textarea{border-radius:12px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);background:color-mix(in srgb,var(--ink) 4%,var(--card));box-shadow:inset 0 1px 2px rgba(0,0,0,.18);transition:border-color .2s,box-shadow .2s}
-input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent),inset 0 1px 2px rgba(0,0,0,.18)}
-.card,.gcard,.ex,.wo,.kpi,.timer,.avc{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 6%,transparent),0 10px 30px -22px rgba(0,0,0,.6)}
-.add{border-radius:12px;transition:background .2s,color .2s}.add:active{background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--acc)}
 /* 底部選單：毛玻璃＋依分頁變色的光暈 */
 nav{background:color-mix(in srgb,var(--card) 58%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(185%);backdrop-filter:blur(24px) saturate(185%);
  border:1px solid color-mix(in srgb,var(--ink) 11%,transparent)!important;
@@ -780,7 +759,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v23）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v24）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
