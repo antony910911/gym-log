@@ -115,10 +115,63 @@ class Body {
     // 沙發
     G.sofa = grp(this.root);
     [[3.6, .9, 1.6, 0, .55, -.5], [3.6, 2.0, .5, 0, 1.6, -1.15], [.5, 1.2, 1.6, -1.8, 1.0, -.5], [.5, 1.2, 1.6, 1.8, 1.0, -.5]].forEach(([w, h, d, x, y, z]) => { const b = mesh(new THREE.BoxGeometry(w, h, d), SOFA, G.sofa); b.position.set(x, y - .2, z); });
-    this.held = [G.trophy, G.shaker, G.chips];
+    // ===== 擴充配件 =====
+    const YEL = MS({ color: 0xffd23f, roughness: .5 }), PINK = MS({ color: 0xffb3c7, roughness: .6 }), BLK2 = MS({ color: 0x1a1a1a, roughness: .7 }), SILV = MS({ color: 0xcfd6de, metalness: .9, roughness: .25 });
+    const HALO = MS({ color: 0xffe27a, emissive: 0xffc400, emissiveIntensity: .9, metalness: .6, roughness: .3 });
+    // 棒球帽
+    G.cap = grp(this.headG); G.cap.position.set(0, .12, 0);
+    { const d = mesh(new THREE.SphereGeometry(.52, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), RED, G.cap); d.scale.set(.95, .9, 1);
+      const b = mesh(new THREE.CylinderGeometry(.36, .36, .04, 24, 1, false, -Math.PI / 2, Math.PI), RED, G.cap); b.position.set(0, .02, .38); b.scale.set(1.1, 1, 1.2); }
+    // 聖誕帽
+    G.santa = grp(this.headG); G.santa.position.set(0, .32, 0);
+    { const c = mesh(new THREE.ConeGeometry(.46, .9, 24), MS({ color: 0xd81e2a, roughness: .7 }), G.santa); c.position.set(0, .4, -.05); c.rotation.x = -.35;
+      const r = mesh(new THREE.TorusGeometry(.45, .1, 10, 28), WHITE, G.santa); r.rotation.x = Math.PI / 2;
+      const ball = mesh(SPH, WHITE, G.santa); ball.position.set(0, .78, -.36); ball.scale.setScalar(.12); }
+    // 兔耳
+    G.bunny = grp(this.headG); G.bunny.position.set(0, .45, 0);
+    for (const sx of [-1, 1]) { const e = mesh(SPH, PINK, G.bunny); e.position.set(sx * .2, .38, 0); e.scale.set(.1, .38, .06); e.rotation.z = -sx * .2; const i = mesh(SPH, WHITE, G.bunny); i.position.set(sx * .2, .38, .04); i.scale.set(.06, .3, .03); i.rotation.z = -sx * .2; }
+    // 惡魔角
+    G.horns = grp(this.headG);
+    for (const sx of [-1, 1]) { const h = mesh(new THREE.ConeGeometry(.08, .32, 12), MS({ color: 0xb3121d, roughness: .4 }), G.horns); h.position.set(sx * .28, .5, .05); h.rotation.z = -sx * .45; }
+    // 天使光環
+    G.halo = mesh(new THREE.TorusGeometry(.34, .045, 10, 40), HALO, this.headG); G.halo.position.set(0, .82, 0); G.halo.rotation.x = Math.PI / 2 - .25;
+    // 八字鬍
+    G.mustache = grp(this.headG);
+    for (const sx of [-1, 1]) { const m = mesh(SPH, BLK2, G.mustache); m.position.set(sx * .1, -.14, .46); m.scale.set(.12, .045, .04); m.rotation.z = sx * .35; }
+    // 耳機
+    G.phones = grp(this.headG);
+    { const band = mesh(new THREE.TorusGeometry(.5, .04, 8, 30, Math.PI), BLK2, G.phones); band.position.set(0, .05, 0);
+      for (const sx of [-1, 1]) { const cup = mesh(new THREE.CylinderGeometry(.16, .16, .1, 20), RED, G.phones); cup.rotation.z = Math.PI / 2; cup.position.set(sx * .48, .0, 0); } }
+    // 金項鍊
+    G.chain = mesh(new THREE.TorusGeometry(1, .05, 8, 40), GOLD, this.torso);
+    // 金牌
+    G.medal = grp(this.torso);
+    { const r = mesh(new THREE.TorusGeometry(1, .025, 6, 30), RED, G.medal); r.rotation.x = Math.PI / 2 + .5; r.scale.set(.42, .5, 1); r.position.set(0, -.2, .12);
+      const d = mesh(new THREE.CylinderGeometry(.18, .18, .05, 24), GOLD, G.medal); d.rotation.x = Math.PI / 2; d.position.set(0, -.62, .45); }
+    // 護腕
+    G.wrist = this.arms.map(A => { const w = mesh(new THREE.TorusGeometry(.2, .07, 8, 20), WHITE, A.el); w.rotation.x = Math.PI / 2; w.position.set(0, -1.2, 0); return w; });
+    // 啞鈴、香蕉（拿在左手）
+    G.dumbbell = held(this.arms[0]);
+    { const bar = mesh(new THREE.CylinderGeometry(.05, .05, .9, 10), SILV, G.dumbbell); bar.rotation.z = Math.PI / 2; bar.position.y = .1;
+      for (const sx of [-1, 1]) { const pl = mesh(new THREE.CylinderGeometry(.2, .2, .14, 20), BLK2, G.dumbbell); pl.rotation.z = Math.PI / 2; pl.position.set(sx * .36, .1, 0); } }
+    G.banana = held(this.arms[0]);
+    { const b = mesh(new THREE.TorusGeometry(.32, .09, 10, 20, Math.PI * .75), YEL, G.banana); b.position.set(-.1, .1, 0); b.rotation.z = .5; }
+    // 光環特效（腳下旋轉）
+    G.aura = grp(this.root); G.aura.position.y = .05;
+    G.auraGold = mesh(new THREE.TorusGeometry(1.7, .05, 8, 64), HALO, G.aura); G.auraGold.rotation.x = Math.PI / 2;
+    G.auraRain = grp(G.aura);
+    [0xff5c8a, 0xffd23f, 0x3ccf8e, 0x4aa3ff, 0xb36bff].forEach((c, i) => { const r = mesh(new THREE.TorusGeometry(1.5 + i * .12, .035, 6, 64), MS({ color: c, emissive: c, emissiveIntensity: .8 }), G.auraRain); r.rotation.x = Math.PI / 2; r.position.y = i * .12; });
+    this.held = [G.trophy, G.shaker, G.chips, G.dumbbell, G.banana];
   }
   setGear(eq = {}, mood = this.mood) {
     this.eq = eq; this.mood = mood; const G = this.gear;
+    ['cap', 'santa', 'bunny', 'horns', 'halo'].forEach(k => G[k].visible = eq.head === k || (k === 'halo' && eq.head === 'halo'));
+    G.mustache.visible = eq.face === 'mustache'; G.phones.visible = eq.ears === 'phones';
+    G.chain.visible = eq.neck === 'chain'; G.medal.visible = eq.neck === 'medal';
+    G.wrist.forEach(w => w.visible = eq.hands === 'wrist');
+    G.dumbbell.visible = eq.hold === 'dumbbell' && mood !== 'fresh'; G.banana.visible = eq.hold === 'banana' && mood !== 'fresh';
+    G.aura.visible = !!eq.aura && mood !== 'lazy'; G.auraGold.visible = eq.aura === 'auragold'; G.auraRain.visible = eq.aura === 'aurarain';
+    this.applySkin();
     G.headband.visible = eq.head === 'headband'; G.crown.visible = eq.head === 'crown';
     G.glasses.visible = eq.face === 'glasses';
     G.gloves.forEach((x, i) => { x.visible = eq.hands === 'gloves'; this.arms[i].ha.visible = eq.hands !== 'gloves'; });
@@ -126,6 +179,13 @@ class Body {
     G.trophy.visible = eq.hold === 'trophy' && mood !== 'lazy';
     G.shaker.visible = mood === 'fresh'; G.chips.visible = mood === 'lazy';
     G.sweat.forEach(d => d.visible = mood === 'fresh'); G.sofa.visible = mood === 'lazy';
+  }
+  applySkin() {
+    const eq = this.eq || {}, M = this.mat;
+    const SK = { skgold: [0xe2a11b, 0xffcf4a, .85, .28], skchrome: [0xb8c2cc, 0xe6edf3, 1, .14], skgreen: [0x3f9b4a, 0x63c46f, 0, .55], skalien: [0x4a7fe0, 0x7fb0ff, .1, .4], skchoc: [0x5e3520, 0x8a5233, .1, .45] };
+    const SH = { shblack: 0x161616, shpink: 0xff6fa5, shblue: 0x2f6fd8, shgold: 0xe2a11b };
+    if (SK[eq.skin]) { const [a, b, mt, r] = SK[eq.skin]; M.skin.color.setHex(a); M.mus.color.setHex(b); M.skin.metalness = M.mus.metalness = mt; M.skin.roughness = M.mus.roughness = r; }
+    if (SH[eq.shorts]) { M.short.color.setHex(SH[eq.shorts]); M.short.metalness = eq.shorts === 'shgold' ? .8 : 0; }
   }
   setStyle(style, weak) {
     const p = paletteFor(style), M = this.mat, gray = new THREE.Color(0x8a8a8a);
@@ -135,6 +195,7 @@ class Body {
       M[k].emissive = new THREE.Color(k === 'short' ? p.shortEm : p.em);
       M[k].emissiveIntensity = (k === 'mus' ? p.emI * 1.6 : p.emI) * (weak ? 0.5 : 1);
     }
+    this.applySkin && this.gear && this.applySkin();
     M.eye.color = new THREE.Color(p.eye); M.eye.emissive = new THREE.Color(style === 'neon' ? p.eye : 0); M.eye.emissiveIntensity = style === 'neon' ? 1 : 0;
   }
   // v：各部位 0~1；pose：0 自然站、1 秀二頭肌；droop：0~1 沒精神；t：時間（呼吸）
@@ -176,6 +237,9 @@ class Body {
       const G = this.gear;
       G.belt.position.set(0, 4.22, .02); G.beltRing.scale.set(Ww * 1.04, (0.5 + 0.08 * co) * 1.1, 1); G.buckle.position.set(0, 0, (0.5 + 0.08 * co) * 1.1 + .03);
       G.cape.position.set(0, 4.55 + dY, -.05); G.cape.scale.set(Wc * 1.02, 1, .72 + .1 * bk);
+      G.chain.position.set(0, 6.25 + dY, .05); G.chain.rotation.x = Math.PI / 2 + .35; G.chain.scale.set(.42 + .25 * bk, .36 + .12 * ch, 1);
+      G.medal.position.set(0, 6.3 + dY, 0);
+      G.aura.rotation.y = t * .8; G.auraRain.position.y = Math.sin(t * 2) * .05;
       G.sweat.forEach(d => { const ph = ((t * .7 + d.userData.o / 3) % 1); d.position.set((d.userData.o - 1) * .32, .3 - ph * .9, .38 - Math.abs(d.userData.o - 1) * .12); });
     }
     const tT = 0.28 + 0.26 * lg, tC = 0.19 + 0.15 * lg;

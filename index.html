@@ -369,6 +369,15 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .gcap{opacity:0;transform:translateY(-20px) scale(.6);transition:all .5s cubic-bezier(.34,1.56,.64,1)}
 .gcap.on{opacity:1;transform:none}
 .gres{min-height:96px;margin-top:8px}
+.gres p b{display:inline;font-size:inherit;line-height:inherit;color:var(--ink)}
+.gmeta{font-size:13px;color:var(--mute);margin-top:6px}.gmeta b{color:var(--ink)}
+.shopd{text-align:left;margin-top:10px;border-top:1px solid var(--line);padding-top:8px}
+.shopd summary{cursor:pointer;font-weight:700;min-height:40px;display:flex;align-items:center}
+.shop{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:38vh;overflow:auto;padding:2px 4px 6px 2px}
+.sh-it{display:grid;gap:2px;justify-items:start;text-align:left;border:2px solid var(--ink);background:var(--card);border-radius:12px;padding:8px 10px;box-shadow:2px 2px 0 var(--glow);color:var(--ink)}
+.sh-it:active{transform:translate(2px,2px);box-shadow:none}.sh-it:disabled{opacity:.4;box-shadow:none}
+.sh-it .rr{font-size:11px;padding:1px 7px;margin:0}.sh-it b{font-size:14px}.sh-it small{font-size:12px;color:var(--mute)}
+.mbox{max-height:calc(100dvh - 32px);overflow:auto}
 .gres .rr{display:inline-block;font-weight:800;font-size:13px;padding:2px 10px;border-radius:999px;color:#fff;margin-bottom:6px}
 .rr.N{background:#7a7f8c}.rr.R{background:#2f8fd8}.rr.SR{background:#9b4bd8}.rr.SSR{background:linear-gradient(90deg,#e2a11b,#ff5c8a,#7c5cff);box-shadow:0 0 16px rgba(255,180,40,.6)}
 .gres b{display:block;font-size:24px;line-height:1.3}
@@ -462,8 +471,10 @@ section.v.enter{animation:slidein .34s cubic-bezier(.2,.8,.2,1)}
 <div class="modal" id="gacha" hidden><div class="mbox" style="position:relative"><div class="conf" id="conf"></div><div class="gbox">
  <h3 style="margin:0">肌肉轉蛋機</h3><p class="mute" style="margin:2px 0 0;font-size:13px">每練一次、每完成一次每週挑戰，都可以抽一次</p>
  <svg class="gm" id="gm" viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="78" r="66" fill="color-mix(in srgb,var(--acc) 12%,transparent)" stroke="var(--line)" stroke-width="3"/><circle cx="72" cy="70" r="14" fill="#e2a11b"/><circle cx="104" cy="54" r="14" fill="#2f8fd8"/><circle cx="128" cy="84" r="14" fill="#9b4bd8"/><circle cx="90" cy="100" r="14" fill="var(--acc)"/><circle cx="124" cy="116" r="12" fill="#7a7f8c"/><circle cx="66" cy="108" r="12" fill="#2fbf71"/><rect x="44" y="140" width="112" height="66" rx="12" fill="var(--acc)"/><circle cx="100" cy="166" r="14" fill="var(--bg)"/><rect x="94" y="160" width="12" height="12" rx="2" fill="var(--ink)" opacity=".6"/><rect x="86" y="188" width="28" height="12" rx="4" fill="var(--bg)"/><g class="gcap" id="gcap"><circle cx="100" cy="196" r="16" id="gcapc" fill="#e2a11b"/><path d="M84 196h32" stroke="#fff" stroke-width="3"/></g></svg>
+ <div class="gmeta" id="gmeta"></div>
  <div class="gres" id="gres"></div>
  <button class="btn go" id="gspin" style="margin-top:6px">轉一次</button>
+ <details class="shopd"><summary>蛋白幣兌換商店</summary><p class="mute" style="font-size:13px;margin:4px 0 8px">抽到重複的會換成蛋白幣：N 1、R 3、SR 8、SSR 20 枚。</p><div class="shop" id="shop"></div></details>
  <button class="lnk" id="gclose">關閉</button></div></div></div>
 <div class="modal" id="ward" hidden><div class="mbox" style="text-align:left"><h3 style="margin:0">衣櫃</h3><p class="mute" style="margin:2px 0 0;font-size:13px">轉蛋抽到的配件和稱號都在這裡</p><div id="wlist"></div><button class="btn go" id="wclose">好了</button></div></div>
 <style>
@@ -798,7 +809,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v28）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v29）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -1307,28 +1318,47 @@ function roastText(v){
  return'';
 }
 /* ---------- 轉蛋、衣櫃、音效 ---------- */
+const TITLES=['深蹲信徒','臥推教主','有氧逃兵','蛋白質中毒','健身房地縛靈','練腿日逃兵','鋼鐵小廢物','早起怪物','重量收藏家','組間滑手機大師',
+ '鏡子前的男人','雞胸肉吃到哭','肌肉記憶大師','PR 收割機','硬舉哲學家','核心不夠力','二頭肌優先','永遠的新手','健身房 DJ','器材霸佔者',
+ '熱身只做三秒','拉伸跳過派','高蛋白品鑑師','健身房常駐 NPC','明天再練','汗水製造機','肩膀比門寬','腹肌在冬眠','嘴巴最壯','一日不練渾身不對'];
 const ITEMS=[
- {id:'headband',s:'head',n:'熱血頭帶',r:'R'},{id:'glasses',s:'face',n:'健身房墨鏡',r:'R'},{id:'gloves',s:'hands',n:'拳擊手套',r:'R'},
+ {id:'headband',s:'head',n:'熱血頭帶',r:'R'},{id:'cap',s:'head',n:'棒球帽',r:'R'},{id:'bunny',s:'head',n:'兔兔耳朵',r:'SR'},{id:'santa',s:'head',n:'聖誕帽',r:'SR'},
+ {id:'horns',s:'head',n:'小惡魔角',r:'SR'},{id:'halo',s:'head',n:'天使光環',r:'SSR'},{id:'crown',s:'head',n:'肌肉之王皇冠',r:'SSR'},
+ {id:'glasses',s:'face',n:'健身房墨鏡',r:'R'},{id:'mustache',s:'face',n:'紳士八字鬍',r:'R'},
+ {id:'phones',s:'ears',n:'重訓耳機',r:'R'},
+ {id:'chain',s:'neck',n:'金項鍊',r:'SR'},{id:'medal',s:'neck',n:'冠軍金牌',r:'SSR'},
+ {id:'gloves',s:'hands',n:'拳擊手套',r:'R'},{id:'wrist',s:'hands',n:'運動護腕',r:'N'},
  {id:'belt',s:'waist',n:'冠軍金腰帶',r:'SR'},{id:'cape',s:'back',n:'英雄披風',r:'SR'},
- {id:'trophy',s:'hold',n:'健美獎盃',r:'SSR'},{id:'crown',s:'head',n:'肌肉之王皇冠',r:'SSR'},
- ...['深蹲信徒','臥推教主','有氧逃兵','蛋白質中毒','健身房地縛靈','練腿日逃兵','鋼鐵小廢物','早起怪物','重量收藏家','組間滑手機大師'].map((n,i)=>({id:'t'+i,s:'title',n,r:'N'}))];
-const SLOTS=[['head','頭'],['face','臉'],['hands','手'],['waist','腰'],['back','背'],['hold','手上拿'],['title','稱號']];
+ {id:'trophy',s:'hold',n:'健美獎盃',r:'SSR'},{id:'dumbbell',s:'hold',n:'隨身啞鈴',r:'R'},{id:'banana',s:'hold',n:'能量香蕉',r:'N'},
+ {id:'skgreen',s:'skin',n:'綠巨人膚色',r:'SR'},{id:'skalien',s:'skin',n:'外星人膚色',r:'SR'},{id:'skchoc',s:'skin',n:'巧克力膚色',r:'R'},{id:'skchrome',s:'skin',n:'鋼鐵人膚色',r:'SSR'},{id:'skgold',s:'skin',n:'黃金肌肉',r:'SSR'},
+ {id:'shblack',s:'shorts',n:'黑色短褲',r:'N'},{id:'shpink',s:'shorts',n:'粉紅短褲',r:'N'},{id:'shblue',s:'shorts',n:'海軍藍短褲',r:'N'},{id:'shgold',s:'shorts',n:'金色短褲',r:'SR'},
+ {id:'auragold',s:'aura',n:'黃金光環',r:'SSR'},{id:'aurarain',s:'aura',n:'彩虹光環',r:'SSR'},
+ ...TITLES.map((n,i)=>({id:'t'+i,s:'title',n,r:i<10?'N':i<24?'N':'R'}))];
+const SLOTS=[['head','頭'],['face','臉'],['ears','耳朵'],['neck','脖子'],['hands','手'],['waist','腰'],['back','背'],['hold','手上拿'],['skin','膚色'],['shorts','短褲'],['aura','特效'],['title','稱號']];
 const RW={N:55,R:28,SR:13,SSR:4},RCOL={N:'#7a7f8c',R:'#2f8fd8',SR:'#9b4bd8',SSR:'#e2a11b'};
-const game=()=>{S.game=S.game||{used:0,items:[],eq:{}};S.game.items=S.game.items||[];S.game.eq=S.game.eq||{};S.game.used=S.game.used||0;return S.game};
+const COIN={N:1,R:3,SR:8,SSR:20},PRICE={N:10,R:30,SR:80,SSR:200},PITY=30;
+const game=()=>{S.game=S.game||{used:0,items:[],eq:{}};const G=S.game;G.items=G.items||[];G.eq=G.eq||{};G.used=G.used||0;G.coins=G.coins||0;G.pity=G.pity||0;return G};
 function tokens(){let earned=W.length;if(W.length){const now=monday(new Date());for(let m=monday(pd(sorted()[0].date));m<=now;m.setDate(m.getDate()+7))if(challengeFor(new Date(m)).done)earned++}return Math.max(0,earned-game().used)}
 function gearEq(){const e={...game().eq};delete e.title;return e}
 function renderGacha(){const n=tokens();$('#gachan').textContent=n?'×'+n:'';$('#gachab').classList.toggle('has',n>0);
  const t=game().eq.title,it=ITEMS.find(x=>x.id===t);const el=$('#avtitle');el.hidden=!it;if(it)el.textContent='「'+it.n+'」'}
 function spinOnce(){
- const G=game(),own=new Set(G.items),left=ITEMS.filter(x=>!own.has(x.id));
- if(!left.length)return null;
- let roll=Math.random()*100,rar='N';for(const r of['SSR','SR','R','N']){if(roll<RW[r]){rar=r;break}roll-=RW[r]}
- let pool=left.filter(x=>x.r===rar);if(!pool.length)pool=left;
- const it=pool[Math.floor(Math.random()*pool.length)];G.used++;G.items.push(it.id);return it;
+ const G=game();G.used++;G.pity++;
+ let rar='N';
+ if(G.pity>=PITY)rar='SSR';else{let roll=Math.random()*100;for(const r of['SSR','SR','R','N']){if(roll<RW[r]){rar=r;break}roll-=RW[r]}}
+ if(rar==='SSR')G.pity=0;
+ const pool=ITEMS.filter(x=>x.r===rar),it=pool[Math.floor(Math.random()*pool.length)];
+ const dup=G.items.includes(it.id);if(dup)G.coins+=COIN[it.r];else G.items.push(it.id);
+ return{...it,dup};
 }
 function confetti(){const c=$('#conf');c.innerHTML=Array.from({length:40},(_,i)=>`<i style="left:${Math.random()*100}%;background:${['#e2a11b','#ff5c8a','#2f8fd8','#2fbf71','#9b4bd8'][i%5]};animation-delay:${Math.random()*.4}s"></i>`).join('');setTimeout(()=>c.innerHTML='',2200)}
-function gachaUI(){const n=tokens(),all=game().items.length>=ITEMS.length;$('#gspin').textContent=all?'全部收集完成！':n?`轉一次（剩 ${n} 次）`:'沒有轉蛋次數了';$('#gspin').disabled=all||!n;$('#gspin').style.opacity=all||!n?.5:1}
-$('#gachab').onclick=()=>{$('#gres').innerHTML='<p>按下按鈕轉轉看</p>';$('#gcap').classList.remove('on');gachaUI();$('#gacha').hidden=false};
+function gachaUI(){const G=game(),n=tokens();$('#gspin').textContent=n?`轉一次（剩 ${n} 次）`:'沒有轉蛋次數了';$('#gspin').disabled=!n;$('#gspin').style.opacity=n?1:.5;
+ $('#gmeta').innerHTML=`收集 <b>${G.items.length}</b> / ${ITEMS.length}　蛋白幣 <b>${G.coins}</b>　再 <b>${PITY-G.pity}</b> 抽保底 SSR`}
+function renderShop(){const G=game(),own=new Set(G.items),left=ITEMS.filter(x=>!own.has(x.id)).sort((a,b)=>PRICE[b.r]-PRICE[a.r]);
+ $('#shop').innerHTML=left.length?left.map(x=>`<button class="sh-it" data-buy="${x.id}"${G.coins<PRICE[x.r]?' disabled':''}><span class="rr ${x.r}">${x.r}</span><b>${esc(x.n)}</b><small>${SLOTS.find(s=>s[0]===x.s)[1]}・${PRICE[x.r]} 幣</small></button>`).join(''):'<p class="mute">全部收集完成了，你是轉蛋之王！</p>'}
+$('#gachab').onclick=()=>{$('#gres').innerHTML='<p>按下按鈕轉轉看</p>';$('#gcap').classList.remove('on');gachaUI();renderShop();$('#gacha').hidden=false};
+$('#shop').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const G=game(),it=ITEMS.find(x=>x.id===b.dataset.buy);if(!it||G.coins<PRICE[it.r]||G.items.includes(it.id))return;
+ G.coins-=PRICE[it.r];G.items.push(it.id);putSettings();sfx('ding');toast('兌換成功：'+it.n);gachaUI();renderShop();renderGacha()});
 $('#gclose').onclick=()=>{$('#gacha').hidden=true};$('#gacha').onclick=e=>{if(e.target.id==='gacha')$('#gacha').hidden=true};
 $('#gspin').onclick=()=>{
  if(!tokens())return;const gm=$('#gm');$('#gcap').classList.remove('on');$('#gres').innerHTML='';gm.classList.remove('shake');void gm.offsetWidth;gm.classList.add('shake');$('#gspin').disabled=true;
@@ -1336,9 +1366,10 @@ $('#gspin').onclick=()=>{
  setTimeout(()=>{const it=spinOnce();if(!it){gachaUI();return}
   $('#gcapc').setAttribute('fill',RCOL[it.r]);$('#gcap').classList.add('on');
   const slot=SLOTS.find(s=>s[0]===it.s)[1];
-  $('#gres').innerHTML=`<span class="rr ${it.r}">${it.r}</span><b>${esc(it.n)}</b><p>${it.s==='title'?'稱號，會顯示在肌肉人旁邊':'配件・'+slot}</p><button class="btn" id="gequip" style="margin-top:8px">馬上裝備</button>`;
+  $('#gres').innerHTML=`<span class="rr ${it.r}">${it.r}</span><b>${esc(it.n)}</b><p>${it.dup?`已經有了，換成 <b>${COIN[it.r]}</b> 蛋白幣`:it.s==='title'?'新稱號，會顯示在肌肉人旁邊':'新配件・'+slot}</p>${it.dup?'':'<button class="btn" id="gequip" style="margin-top:8px">馬上裝備</button>'}`;
+  if(!it.dup)
   $('#gequip').onclick=()=>{game().eq[it.s]=it.id;putSettings();applyGear();toast('已裝備：'+it.n)};
-  if(it.r==='SSR'||it.r==='SR')confetti();sfx(it.r==='SSR'?'win':'ding');
+  if(!it.dup&&(it.r==='SSR'||it.r==='SR'))confetti();sfx(it.dup?'spin':it.r==='SSR'?'win':'ding');renderShop();
   putSettings();renderGacha();gachaUI();
  },850);
 };
