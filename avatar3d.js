@@ -21,7 +21,7 @@ function limbGeo(keys, ratio = .25) {
   const g = new THREE.LatheGeometry(pts.reverse(), 32); g.computeVertexNormals(); return g;
 }
 const G_UA = limbGeo([[0, 1], [.38, 1.06], [1, .74]], .26), G_FA = limbGeo([[0, .9], [.25, 1.06], [1, .64]], .19);
-const G_TH = limbGeo([[0, 1], [.3, 1.03], [1, .66]], .2), G_CA = limbGeo([[0, .9], [.3, 1.08], [1, .56]], .2);
+const G_TH = limbGeo([[0, 1], [.3, 1.03], [1, .66]], .2), G_CA = limbGeo([[0, .9], [.3, 1.08], [1, .62]], .2);
 const ease = k => 1 - Math.pow(1 - k, 3);
 const inout = k => k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
 
@@ -78,14 +78,14 @@ class Body {
     this.abs = [];
     for (let r = 0; r < 3; r++) for (const s of [-1, 1]) { const a = m(M.mus, this.torso); a.userData = { r, s }; this.abs.push(a); }
     this.arms = [-1, 1].map(s => {
-      const sh = g(this.torso), delt = m(M.mus, sh), up = m(M.skin, sh), bi = m(M.mus, sh), el = g(sh), ej = m(M.skin, el), fo = m(M.skin, el), ha = m(M.skin, el);
+      const sh = g(this.torso), delt = m(M.mus, sh), up = m(M.skin, sh), bi = m(M.mus, sh), el = g(sh), ej = m(M.skin, el), fo = m(M.skin, el), ha = m(M.skin, el), tb = m(M.skin, el);
       up.geometry = G_UA; fo.geometry = G_FA;
-      return { s, sh, delt, up, bi, el, ej, fo, ha };
+      return { s, sh, delt, up, bi, el, ej, fo, ha, tb };
     });
     this.legs = [-1, 1].map(s => {
-      const hp = g(this.bodyG), th = m(M.skin, hp), quad = m(M.mus, hp), kn = g(hp), kj = m(M.skin, kn), ca = m(M.skin, kn), cb = m(M.mus, kn), ft = m(M.skin, kn);
+      const hp = g(this.bodyG), th = m(M.skin, hp), quad = m(M.mus, hp), kn = g(hp), kj = m(M.skin, kn), ca = m(M.skin, kn), cb = m(M.mus, kn), ft = m(M.skin, kn), hl = m(M.skin, kn);
       th.geometry = G_TH; ca.geometry = G_CA;
-      return { s, hp, th, quad, kn, kj, ca, cb, ft };
+      return { s, hp, th, quad, kn, kj, ca, cb, ft, hl };
     });
     this.buildGear(style);
     this.setStyle(style, false);
@@ -117,6 +117,25 @@ class Body {
     G.belt = grp(this.torso);
     G.beltRing = mesh(new THREE.TorusGeometry(1, .11, 12, 48), GOLD, G.belt); G.beltRing.rotation.x = Math.PI / 2;
     G.buckle = mesh(new THREE.BoxGeometry(.42, .3, .08), GOLD, G.belt);
+    // 馬賽克（不穿褲子，重點部位打碼）
+    { const cv = document.createElement('canvas'); cv.width = 6; cv.height = 5; const cx = cv.getContext('2d');
+      const tones = ['#f3b9a6', '#e07a5f', '#b8442f', '#ffd9cc', '#8f3324', '#f09a80', '#d0d0d0', '#a8a8a8'];
+      for (let y = 0; y < 5; y++) for (let x = 0; x < 6; x++) { cx.fillStyle = tones[Math.floor(Math.random() * tones.length)]; cx.fillRect(x, y, 1, 1); }
+      const tx = new THREE.CanvasTexture(cv); tx.magFilter = tx.minFilter = THREE.NearestFilter; tx.colorSpace = THREE.SRGBColorSpace;
+      G.mosaic = mesh(new THREE.BoxGeometry(.62, .52, .14), new THREE.MeshBasicMaterial({ map: tx }), this.torso); }
+    // 大象（不穿褲子，重點部位是一隻小象）
+    { const GR = MS({ color: neon ? 0x6b7cff : 0x9aa1ab, roughness: .6, emissive: neon ? 0x2a2a90 : 0, emissiveIntensity: neon ? .4 : 0 }), PK = MS({ color: 0xf2a7b5, roughness: .6 }), EY = MS({ color: 0x111111, roughness: .3 });
+      const e = G.ele = grp(this.torso);
+      const hd = mesh(SPH, GR, e); hd.scale.set(.2, .19, .17);
+      for (const sx of [-1, 1]) {
+        const ear = mesh(SPH, GR, e); ear.position.set(sx * .21, .03, -.04); ear.scale.set(.14, .16, .035); ear.rotation.y = sx * -.5;
+        const inn = mesh(SPH, PK, e); inn.position.set(sx * .215, .03, -.015); inn.scale.set(.1, .11, .02); inn.rotation.y = sx * -.5;
+        const ey = mesh(SPH, EY, e); ey.position.set(sx * .075, .07, .15); ey.scale.set(.025, .03, .02);
+      }
+      const curve = new THREE.CatmullRomCurve3([new THREE.Vector3(0, -.02, .14), new THREE.Vector3(0, -.16, .2), new THREE.Vector3(0, -.3, .2), new THREE.Vector3(0, -.38, .28), new THREE.Vector3(0, -.36, .36)]);
+      const tr = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, .055, 12, false), GR); e.add(tr); tr.userData.trunk = true; e.userData.trunk = tr;
+      const tip = mesh(SPH, GR, e); tip.position.set(0, -.36, .36); tip.scale.set(.06, .06, .06);
+      G.eleBand = mesh(new THREE.TorusGeometry(1, .025, 8, 48), GR, this.torso); G.eleBand.rotation.x = Math.PI / 2; }
     // 披風
     G.cape = mesh(new THREE.CylinderGeometry(1, 1.45, 3.4, 28, 1, true, Math.PI * .6, Math.PI * .8), RED, this.torso);
     // 拿在手上的東西（獎盃、搖搖杯、洋芋片），保持直立
@@ -273,6 +292,7 @@ class Body {
     G.headband.visible = eq.head === 'headband'; G.crown.visible = eq.head === 'crown';
     G.glasses.visible = eq.face === 'glasses';
     G.gloves.forEach((x, i) => { x.visible = eq.hands === 'gloves'; this.arms[i].ha.visible = eq.hands !== 'gloves'; });
+    { const nude = eq.shorts === 'shmosaic' || eq.shorts === 'shele'; this.pelvis.material = nude ? this.mat.skin : this.mat.short; G.mosaic.visible = eq.shorts === 'shmosaic'; G.ele.visible = G.eleBand.visible = eq.shorts === 'shele'; }
     G.belt.visible = eq.waist === 'belt'; G.cape.visible = eq.back === 'cape';
     G.trophy.visible = eq.hold === 'trophy' && mood !== 'lazy';
     G.shaker.visible = mood === 'fresh'; G.chips.visible = mood === 'lazy';
@@ -310,7 +330,7 @@ class Body {
     S(this.chest, 0, 5.55 + dY, 0, Wc * (1 + .1 * q.chest), 0.95 * br, (0.58 + 0.14 * ch) * br * (1 + .06 * q.chest));
     const TR = this.eq && this.eq.body === 'bigtraps';
     S(this.traps, 0, 6.2 + dY + .08 * q.traps + (TR ? .2 : 0), TR ? -.2 : -0.08, (0.45 + 0.45 * bk) * (1 + .15 * q.traps) * (TR ? 1.8 : 1), (0.26 + 0.14 * bk) * (1 + .5 * q.traps) * (TR ? 2.2 : 1), TR ? .46 : 0.34);
-    S(this.neck, 0, 6.45 + dY, -0.02, (0.36 + 0.14 * bk) * (this.eq && this.eq.body === 'bigtraps' ? 1.9 : 1), 0.55, (0.32 + 0.1 * bk) * (this.eq && this.eq.body === 'bigtraps' ? 1.6 : 1));
+    S(this.neck, 0, 6.45 + dY, -0.02, (0.27 + 0.1 * bk) * (this.eq && this.eq.body === 'bigtraps' ? 1.9 : 1), 0.55, (0.25 + 0.08 * bk) * (this.eq && this.eq.body === 'bigtraps' ? 1.6 : 1));
     this.headG.position.set(0, 7.15 + dY * 1.4, 0.05 * droop);
     this.headG.rotation.x = 0.35 * droop + q.head;
     this.torso.rotation.y = q.ry * .35; this.root.userData.ry = q.ry;
@@ -332,7 +352,7 @@ class Body {
       A.el.rotation.z = s * q.ez[i];
       A.el.rotation.x = q.ex[i];
       S(A.fo, 0, 0, 0, tF, 1.36, tF); A.ej.visible = false;
-      S(A.ha, 0, -1.45, 0, 0.17, 0.2, 0.15);
+      { const fw = tF * .62 + .09; S(A.ha, 0, -1.5, 0.01, fw, fw * 1.12, fw * .95); A.ha.rotation.set(0, 0, 0); S(A.tb, -s * fw * .55, -1.43, fw * .62, fw * .38, fw * .5, fw * .38); A.tb.visible = A.ha.visible; }
     });
     if (this.gear) {
       const G = this.gear;
@@ -340,6 +360,10 @@ class Body {
       G.cape.position.set(0, 4.55 + dY, -.05); G.cape.scale.set(Wc * 1.02, 1, .72 + .1 * bk);
       G.chain.position.set(0, 6.25 + dY, .05); G.chain.rotation.x = Math.PI / 2 + .35; G.chain.scale.set(.42 + .25 * bk, .36 + .12 * ch, 1);
       G.medal.position.set(0, 6.3 + dY, 0);
+      G.mosaic.position.set(0, 3.58, 0.5); G.mosaic.scale.set(Wh / .76, 1, 1);
+      G.ele.position.set(0, 3.58, 0.48); G.ele.scale.setScalar(1.45); G.ele.rotation.x = Math.sin(t * 2.4) * .06 + pose * -.25; G.ele.rotation.z = Math.sin(t * 1.7) * .05;
+      G.eleBand.position.set(0, 3.95, 0); G.eleBand.scale.set(Wh * 1.0, 0.5, 1);
+      { const kk = Math.max(.001, 1 - (this.stick || 0)); G.mosaic.scale.multiplyScalar(kk); G.ele.scale.setScalar(1.45 * kk); G.eleBand.scale.multiplyScalar(kk); }
       { const pg = this.eq && G.pets && G.pets[this.eq.pet];
         if (pg && pg.visible) { const kd = pg.userData.kind, jump = pose * .6;
           if (kd === 'fly') { pg.position.y = 1.2 + Math.sin(t * 2.2) * .15 + jump * .6; pg.rotation.y = Math.sin(t * .8) * .4 + pose * Math.PI; [-1, 1].forEach(sx => { const w = pg.userData['w' + sx]; if (w) w.rotation.z = sx * (Math.sin(t * 9) * .35); }); }
@@ -363,7 +387,7 @@ class Body {
       L.kn.rotation.x = q.kx[j];
       S(L.ca, 0, 0, -0.02, tC, 1.62, tC); L.kj.visible = false;
       S(L.cb, 0, -0.5, -0.05 - 0.04 * lg, tC * 1.0, 0.45, tC * (1.0 + 0.25 * lg));
-      S(L.ft, 0, -1.66, 0.16, 0.21, 0.13, 0.38);
+      { const fz = .2 + .1 * lg; S(L.ft, 0, -1.72, 0.2, fz + .04, 0.15, 0.42 + .06 * lg); S(L.hl, 0, -1.66, -0.02, fz, 0.17, fz * .95); }
     });
     // 火柴人：很久沒練時，身體縮成細線、肌肉消失
     const k = this.stick || 0;
@@ -373,8 +397,8 @@ class Body {
       thin(this.chest, .09, 1.05); this.chest.position.y = lerp(this.chest.position.y, 5.5, k);
       thin(this.abd, .09, .9); thin(this.pelvis, .14, .22); thin(this.neck, .07, .45);
       gone(this.traps); this.pecs.forEach(gone); this.abs.forEach(gone);
-      this.arms.forEach(A => { thin(A.up, .07); thin(A.fo, .07); A.ej.scale.lerp(new THREE.Vector3(.075, .075, .075), k); gone(A.bi); gone(A.delt); A.ha.scale.lerp(new THREE.Vector3(.12, .12, .12), k); A.sh.position.x = lerp(A.sh.position.x, A.s * .14, k); });
-      this.legs.forEach(L => { thin(L.th, .07); thin(L.ca, .07); L.kj.scale.lerp(new THREE.Vector3(.075, .075, .075), k); gone(L.quad); gone(L.cb); L.hp.position.x = lerp(L.hp.position.x, L.s * .12, k); L.ft.scale.lerp(new THREE.Vector3(.14, .07, .2), k); });
+      this.arms.forEach(A => { thin(A.up, .07); thin(A.fo, .07); A.ej.scale.lerp(new THREE.Vector3(.075, .075, .075), k); gone(A.bi); gone(A.delt); A.ha.scale.lerp(new THREE.Vector3(.12, .12, .12), k); gone(A.tb); A.sh.position.x = lerp(A.sh.position.x, A.s * .14, k); });
+      this.legs.forEach(L => { thin(L.th, .07); thin(L.ca, .07); L.kj.scale.lerp(new THREE.Vector3(.075, .075, .075), k); gone(L.quad); gone(L.cb); L.hp.position.x = lerp(L.hp.position.x, L.s * .12, k); L.ft.scale.lerp(new THREE.Vector3(.14, .07, .2), k); gone(L.hl); });
       this.head.scale.lerp(new THREE.Vector3(.5, .5, .5), k);
     }
     // 手上拿的東西保持直立
