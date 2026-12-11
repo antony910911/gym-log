@@ -577,30 +577,8 @@ nav button.on{color:var(--ink)!important;text-shadow:none!important}
 [data-style=neon] .btn.ghost{color:#eafcff!important;border-color:rgba(0,229,255,.55)!important;box-shadow:3px 3px 0 rgba(255,43,214,.45)!important}
 [data-style=neon] .seg{border-color:#00e5ff!important}[data-style=neon] .seg button.on{background:#00e5ff!important;color:#05060f!important}
 
-/* ===== v26（只套用經典風格）：按鈕和底部選單配色相反（主色底＋白色硬陰影），整個主題只用一個主色；霓虹版維持 v25 ===== */
-:root:not([data-style=neon]){--glow:var(--acc)!important;--sk:light-dark(#151515,#f4f4f6)}
-:root:not([data-style=neon]) .btn.go,
-:root:not([data-style=neon]) .banner,
-:root:not([data-style=neon]) #gachab.has,
-:root:not([data-style=neon]) .timer .btn.run,
-:root:not([data-style=neon]) .btn:not(.go):not(.has):not(.ghost),
-:root:not([data-style=neon]) .mh button,
-:root:not([data-style=neon]) .step button{
- background:var(--acc)!important;color:light-dark(#fff,#fff)!important;border:2px solid var(--acc)!important;box-shadow:3px 3px 0 var(--sk)!important}
-:root:not([data-style=neon]) .btn.go,
-:root:not([data-style=neon]) .banner,
-:root:not([data-style=neon]) #gachab.has{box-shadow:4px 4px 0 var(--sk)!important}
-:root:not([data-style=neon]) .btn.ghost{background:transparent!important;color:var(--acc)!important;border:2px solid var(--acc)!important;box-shadow:3px 3px 0 color-mix(in srgb,var(--sk) 55%,transparent)!important}
-:root:not([data-style=neon]) .chip,
-:root:not([data-style=neon]) .wopts button:not(.lock){background:transparent!important;color:var(--ink)!important;border:2px solid var(--acc)!important;box-shadow:2px 2px 0 var(--sk)!important}
-:root:not([data-style=neon]) .wopts button.on{background:var(--acc)!important;color:#fff!important}
-:root:not([data-style=neon]) .seg{border-color:var(--acc)!important;box-shadow:3px 3px 0 color-mix(in srgb,var(--sk) 55%,transparent)!important}
-:root:not([data-style=neon]) .seg button.on{background:var(--acc)!important;color:#fff!important}
-:root:not([data-style=neon]) .stylepick button.on{border-color:var(--acc)!important;box-shadow:3px 3px 0 var(--sk)!important}
-:root:not([data-style=neon]) .btn.go:active,
-:root:not([data-style=neon]) .banner:active,
-:root:not([data-style=neon]) #gachab.has:active{transform:translate(4px,4px)!important;box-shadow:0 0 0 transparent!important}
-:root:not([data-style=neon]) .lvbar i{background:var(--acc)!important}
+/* 經典風格：按鈕維持 v25 貼紙樣式，陰影與選單統一橘紅色（--glow 固定 #e8402a） */
+:root:not([data-style=neon]){--glow:#e8402a}
 @media (prefers-reduced-transparency:reduce){nav{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <script>
@@ -820,7 +798,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v27）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v28）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
