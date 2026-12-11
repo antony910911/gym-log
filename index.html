@@ -403,7 +403,10 @@ textarea{width:100%;min-height:64px;resize:vertical}
   <div class="stylepick" id="stylepick">
    <button data-s="classic"><div class="sw" style="background:#161616"><i style="height:40%;background:#6b2a20"></i><i style="height:70%;background:#b0361f"></i><i style="height:100%;background:#e8402a"></i></div><b>經典槓片紅</b></button>
    <button data-s="neon"><div class="sw" style="background:#05060f"><i style="height:40%;background:#0a4a63"></i><i style="height:70%;background:#00e5ff;box-shadow:0 0 8px #00e5ff"></i><i style="height:100%;background:#ff2bd6;box-shadow:0 0 8px #ff2bd6"></i></div><b>科幻霓虹</b></button>
-  </div><label class="tg" style="margin-top:12px"><input type="checkbox" id="sndon"> 秀肌肉時播放音效</label></div>
+  </div><label class="tg" style="margin-top:12px"><input type="checkbox" id="sndon"> 秀肌肉時播放音效</label>
+  <label class="tg"><input type="checkbox" id="sndsil"> iPhone 開靜音時也要播放</label>
+  <p class="mute" style="margin:0 0 8px;font-size:13px">iPhone 開靜音時，網頁音效預設會被靜音。打開這個選項就能聽到，但播音效時可能會暫停你正在聽的音樂。</p>
+  <button class="btn ghost" id="sndtest" style="width:100%">測試音效</button></div>
  <div class="card" id="gbc"><h3>自動備份到 GrabIt</h3>
   <p class="mute" style="margin:0 0 10px;font-size:14px">每次存訓練、改設定後，會自動把全部紀錄存一份到 GrabIt 指定的雲端空間。金鑰在 GrabIt「個人設定 → 外部連線金鑰」產生，需要編輯者以上的權限。</p>
   <div class="gf"><label for="gburl">GrabIt 網址</label><input id="gburl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://grabit.你的帳號.workers.dev"></div>
@@ -721,7 +724,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v18）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v19）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -1271,10 +1274,23 @@ $('#wclose').onclick=()=>{$('#ward').hidden=true};$('#ward').onclick=e=>{if(e.ta
 $('#wlist').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const G=game();if(b.dataset.i)G.eq[b.dataset.s]=b.dataset.i;else delete G.eq[b.dataset.s];putSettings();applyGear()});
 // 音效：用 Web Audio 現場合成，不用下載檔案
 let actx=null;
+const sndSil=()=>{try{return localStorage.getItem('gym-sound-silent')!=='off'}catch(e){return true}};
+// iPhone 要在使用者點擊時建立並喚醒音訊，否則之後播不出聲音
+function audioUnlock(){
+ try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
+  if(actx.state!=='running')actx.resume();
+  if(!audioUnlock.done){const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0);audioUnlock.done=true}
+  return true}catch(e){return false}
+}
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(sndOn()){if(navigator.audioSession&&sndSil()&&!audioUnlock.done){try{navigator.audioSession.type='auto'}catch(e){}}audioUnlock()}},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')try{actx.resume()}catch(e){}});
 const sndOn=()=>{try{return localStorage.getItem('gym-sound')!=='off'}catch(e){return true}};
 function sfx(kind){
- if(!sndOn())return;try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();if(actx.state==='suspended')actx.resume()}catch(e){return}
- const t=actx.currentTime,out=actx.createGain();out.gain.value=.22;out.connect(actx.destination);
+ if(!sndOn())return;
+ const ses=navigator.audioSession;
+ if(ses&&sndSil()){try{ses.type='playback';clearTimeout(sfx.t);sfx.t=setTimeout(()=>{try{ses.type='auto'}catch(e){}},2600)}catch(e){}}
+ if(!audioUnlock())return;
+ const t=actx.currentTime,out=actx.createGain();out.gain.value=.45;out.connect(actx.destination);
  const tone=(f,at,d,type='triangle',g=.9)=>{const o=actx.createOscillator(),v=actx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t+at);v.gain.linearRampToValueAtTime(g,t+at+.02);v.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(v);v.connect(out);o.start(t+at);o.stop(t+at+d+.05)};
  const crowd=(at,d)=>{const n=actx.sampleRate*d,b=actx.createBuffer(1,n,actx.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=actx.createBufferSource(),f=actx.createBiquadFilter(),v=actx.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=900;f.Q.value=.7;v.gain.setValueAtTime(0,t+at);v.gain.linearRampToValueAtTime(.8,t+at+.25);v.gain.exponentialRampToValueAtTime(.001,t+at+d);s.connect(f);f.connect(v);v.connect(out);s.start(t+at)};
  if(kind==='pose'){[392,523,659,784].forEach((f,i)=>tone(f,i*.09,.35,'sawtooth',.35));tone(1047,.36,.6,'square',.25);crowd(.3,1.4)}
@@ -1283,6 +1299,8 @@ function sfx(kind){
  else if(kind==='win'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.5,'triangle',.7));crowd(.4,1.6)}
 }
 $('#sndon').checked=sndOn();$('#sndon').onchange=e=>{try{localStorage.setItem('gym-sound',e.target.checked?'on':'off')}catch(x){}if(e.target.checked)sfx('ding')};
+$('#sndsil').checked=sndSil();$('#sndsil').onchange=e=>{try{localStorage.setItem('gym-sound-silent',e.target.checked?'on':'off')}catch(x){}};
+$('#sndtest').onclick=()=>{if(!sndOn()){toast('先打開「秀肌肉時播放音效」');return}sfx('pose');toast(navigator.audioSession?'有聽到號角和歡呼聲嗎？':'有聽到號角和歡呼聲嗎？聽不到的話請確認音量')};
 /* ---------- 年度回顧 ---------- */
 function wrapYear(){const y=new Date().getFullYear();if(!W.some(w=>pd(w.date).getFullYear()===y)&&W.some(w=>pd(w.date).getFullYear()===y-1))return y-1;return y}
 function wrapData(Y){
