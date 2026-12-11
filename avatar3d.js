@@ -208,8 +208,9 @@ class Body {
     S(this.pelvis, 0, 3.75, 0, Wh, 0.55, 0.52);
     S(this.abd, 0, 4.6, 0.02, Ww, 0.85, 0.5 + 0.08 * co);
     S(this.chest, 0, 5.55 + dY, 0, Wc * (1 + .1 * q.chest), 0.95 * br, (0.58 + 0.14 * ch) * br * (1 + .06 * q.chest));
-    S(this.traps, 0, 6.2 + dY + .08 * q.traps, -0.08, (0.45 + 0.45 * bk) * (1 + .15 * q.traps), (0.26 + 0.14 * bk) * (1 + .5 * q.traps), 0.34);
-    S(this.neck, 0, 6.5 + dY, 0, 0.24 + 0.1 * bk, 0.4, 0.24 + 0.08 * bk);
+    const TR = this.eq && this.eq.body === 'bigtraps';
+    S(this.traps, 0, 6.2 + dY + .08 * q.traps + (TR ? .2 : 0), TR ? -.2 : -0.08, (0.45 + 0.45 * bk) * (1 + .15 * q.traps) * (TR ? 1.8 : 1), (0.26 + 0.14 * bk) * (1 + .5 * q.traps) * (TR ? 2.2 : 1), TR ? .46 : 0.34);
+    S(this.neck, 0, 6.5 + dY, 0, (0.24 + 0.1 * bk) * (this.eq && this.eq.body === 'bigtraps' ? 1.9 : 1), 0.4, (0.24 + 0.08 * bk) * (this.eq && this.eq.body === 'bigtraps' ? 1.6 : 1));
     this.headG.position.set(0, 7.15 + dY * 1.4, 0.05 * droop);
     this.headG.rotation.x = 0.35 * droop + q.head;
     this.torso.rotation.y = q.ry * .35; this.root.userData.ry = q.ry;
