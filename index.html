@@ -540,6 +540,21 @@ nav button.pop svg{animation:none}
 nav button.on{color:var(--ink)!important;text-shadow:none!important}
 [data-style=neon] nav button.on .ic .sol{fill:#eafcff;stroke:#eafcff}
 [data-style=neon] .nind{background:#14183a!important;box-shadow:inset 0 0 0 1px rgba(0,229,255,.18),0 0 14px -4px rgba(0,229,255,.4)!important}
+
+/* ===== 主要按鈕：平面貼紙＋彩色錯位硬陰影（取代亮面漸層） ===== */
+.btn{background:var(--ink)!important;color:var(--bg)!important;border:0;box-shadow:0 1px 0 rgba(0,0,0,.2)!important}
+.btn.go,.banner,#gachab.has,[data-style=neon] .btn.go,[data-style=neon] .banner,[data-style=neon] #gachab.has,[data-style=neon] .timer .btn.run,.timer .btn.run{
+ background:light-dark(#151515,#f4f4f6)!important;color:light-dark(#fff,#111)!important;border:2px solid light-dark(#151515,#f4f4f6)!important;
+ box-shadow:4px 4px 0 var(--acc)!important;transform:translate(0,0);animation:none;
+ transition:transform .12s ease,box-shadow .12s ease!important}
+.btn.go::after,.banner::after{display:none!important}
+.btn.go:active,.banner:active,#gachab.has:active,.timer .btn.run:active{transform:translate(4px,4px)!important;box-shadow:0 0 0 var(--acc)!important;filter:none}
+.btn.go{margin-right:4px;width:calc(100% - 4px)!important}
+.banner{width:calc(100% - 4px)!important}
+[data-style=neon] .btn.go,[data-style=neon] .banner,[data-style=neon] #gachab.has{background:#eafcff!important;color:#05060f!important;border-color:#eafcff!important;box-shadow:4px 4px 0 #ff2bd6!important}
+.btn.ghost{background:transparent!important;color:var(--ink)!important;border:2px solid color-mix(in srgb,var(--ink) 22%,transparent)!important;box-shadow:none!important}
+.btn.ghost:active{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
+[data-style=neon] .btn:not(.go):not(.ghost):not(.has){background:transparent!important;color:var(--acc)!important;border:2px solid var(--acc)!important}
 @media (prefers-reduced-transparency:reduce){nav{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <script>
