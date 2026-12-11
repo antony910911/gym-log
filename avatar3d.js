@@ -161,6 +161,37 @@ class Body {
     G.auraGold = mesh(new THREE.TorusGeometry(1.7, .05, 8, 64), HALO, G.aura); G.auraGold.rotation.x = Math.PI / 2;
     G.auraRain = grp(G.aura);
     [0xff5c8a, 0xffd23f, 0x3ccf8e, 0x4aa3ff, 0xb36bff].forEach((c, i) => { const r = mesh(new THREE.TorusGeometry(1.5 + i * .12, .035, 6, 64), MS({ color: c, emissive: c, emissiveIntensity: .8 }), G.auraRain); r.rotation.x = Math.PI / 2; r.position.y = i * .12; });
+    // ===== 更多手持物（左手） =====
+    const HM = (c, o = {}) => MS({ color: c, roughness: .55, ...o });
+    G.drum = held(this.arms[0]);
+    { const meat = mesh(SPH, HM(0xb8652b, { roughness: .45 }), G.drum); meat.scale.set(.3, .4, .3); meat.position.y = .62;
+      const crisp = mesh(SPH, HM(0xd98a3d, { roughness: .4 }), G.drum); crisp.scale.set(.18, .14, .1); crisp.position.set(-.1, .78, .2);
+      const bone = mesh(new THREE.CylinderGeometry(.055, .055, .38, 10), WHITE, G.drum); bone.position.y = .2;
+      for (const sx of [-1, 1]) { const k = mesh(SPH, WHITE, G.drum); k.scale.setScalar(.08); k.position.set(sx * .06, .02, 0); } }
+    G.scale = held(this.arms[0]);
+    { const plate = mesh(new THREE.BoxGeometry(.62, .62, .09), HM(0xf2f2f2, { roughness: .3 }), G.scale); plate.position.y = .42;
+      const dial = mesh(new THREE.CylinderGeometry(.17, .17, .03, 24), HM(0x222222), G.scale); dial.rotation.x = Math.PI / 2; dial.position.set(0, .5, .06);
+      const face = mesh(new THREE.CylinderGeometry(.14, .14, .02, 24), WHITE, G.scale); face.rotation.x = Math.PI / 2; face.position.set(0, .5, .075);
+      const ndl = mesh(new THREE.BoxGeometry(.02, .12, .01), HM(0xe02a2a), G.scale); ndl.position.set(.03, .53, .09); ndl.rotation.z = -.6;
+      for (const sx of [-1, 1]) { const pad = mesh(new THREE.BoxGeometry(.18, .26, .02), HM(0xcfcfcf), G.scale); pad.position.set(sx * .17, .28, .055); } }
+    G.potato = held(this.arms[0]);
+    { const sp = mesh(SPH, HM(0x9a3b5a, { roughness: .8 }), G.potato); sp.scale.set(.17, .4, .17); sp.position.y = .45; sp.rotation.z = .25;
+      const bite = mesh(SPH, HM(0xffc94a, { roughness: .5 }), G.potato); bite.scale.set(.13, .06, .13); bite.position.set(-.09, .82, 0); bite.rotation.z = .25; }
+    G.crab = held(this.arms[0]);
+    { const red = HM(0xe2452f, { roughness: .4 }), body = mesh(SPH, red, G.crab); body.scale.set(.42, .2, .32); body.position.y = .55;
+      for (const sx of [-1, 1]) {
+        const st = mesh(new THREE.CylinderGeometry(.02, .02, .14, 6), red, G.crab); st.position.set(sx * .09, .75, .2);
+        const ey = mesh(SPH, WHITE, G.crab); ey.scale.setScalar(.05); ey.position.set(sx * .09, .83, .2); const pu = mesh(SPH, HM(0x111111), G.crab); pu.scale.setScalar(.025); pu.position.set(sx * .09, .84, .24);
+        const arm = mesh(new THREE.CylinderGeometry(.045, .045, .3, 8), red, G.crab); arm.position.set(sx * .45, .62, .1); arm.rotation.z = sx * 1.1;
+        const claw = mesh(SPH, red, G.crab); claw.scale.set(.16, .13, .1); claw.position.set(sx * .62, .76, .12);
+        const pin = mesh(new THREE.ConeGeometry(.05, .16, 8), red, G.crab); pin.position.set(sx * .68, .9, .12); pin.rotation.z = -sx * .4;
+        for (let i = 0; i < 3; i++) { const lg = mesh(new THREE.CylinderGeometry(.02, .02, .28, 6), red, G.crab); lg.position.set(sx * .36, .42, -.12 + i * .12); lg.rotation.z = sx * 2.2; } } }
+    G.cone = held(this.arms[0]);
+    { const or = HM(0xff7a1a, { roughness: .45 });
+      const base = mesh(new THREE.BoxGeometry(.56, .06, .56), HM(0xe0601a), G.cone); base.position.y = .03;
+      const c = mesh(new THREE.ConeGeometry(.24, .78, 24), or, G.cone); c.position.y = .45;
+      const band = mesh(new THREE.CylinderGeometry(.155, .19, .12, 24, 1, true), WHITE, G.cone); band.position.y = .42; }
+    G.drum.scale.setScalar(2.1); G.scale.scale.setScalar(1.7); G.potato.scale.setScalar(1.8); G.crab.scale.setScalar(2); G.cone.scale.setScalar(2);
     // ===== 原創健身小怪獸（夥伴） =====
     const PM = (c, o = {}) => MS({ color: c, roughness: .55, ...o });
     const eyes = (parent, x, y, z, r = .07, gap = .14) => { for (const sx of [-1, 1]) { const w = mesh(SPH, WHITE, parent); w.position.set(x + sx * gap, y, z); w.scale.setScalar(r * 1.5); const b = mesh(SPH, BLK2, parent); b.position.set(x + sx * gap, y, z + r * .9); b.scale.setScalar(r * .8); } };
@@ -206,7 +237,7 @@ class Body {
         const hn = mesh(new THREE.ConeGeometry(.05, .2, 8), PM(0xf3d36b), g); hn.position.set(sx * .12, .78, .08); hn.rotation.z = -sx * .3; }
       const tail = mesh(new THREE.ConeGeometry(.12, .55, 10), sk, g); tail.position.set(0, -.35, -.3); tail.rotation.x = -2.2;
       g.userData.kind = 'fly'; }
-    this.held = [G.trophy, G.shaker, G.chips, G.dumbbell, G.banana];
+    this.held = [G.trophy, G.shaker, G.chips, G.dumbbell, G.banana, G.drum, G.scale, G.potato, G.crab, G.cone];
   }
   setGear(eq = {}, mood = this.mood) {
     this.eq = eq; this.mood = mood; const G = this.gear;
@@ -217,6 +248,7 @@ class Body {
     G.dumbbell.visible = eq.hold === 'dumbbell' && mood !== 'fresh'; G.banana.visible = eq.hold === 'banana' && mood !== 'fresh';
     G.aura.visible = !!eq.aura && mood !== 'lazy'; G.auraGold.visible = eq.aura === 'auragold'; G.auraRain.visible = eq.aura === 'aurarain';
     G.pets && Object.entries(G.pets).forEach(([k, g]) => g.visible = eq.pet === k);
+    ['drum', 'scale', 'potato', 'crab', 'cone'].forEach(k => { if (G[k]) G[k].visible = eq.hold === k && mood !== 'fresh' && mood !== 'lazy'; });
     this.applySkin();
     G.headband.visible = eq.head === 'headband'; G.crown.visible = eq.head === 'crown';
     G.glasses.visible = eq.face === 'glasses';
