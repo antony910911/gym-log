@@ -911,7 +911,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v40）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v41）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1179,7 +1179,7 @@ function lockStop(){
  clearInterval(lockSync);lockSync=null;
  if(lockAudio){try{lockAudio.pause();lockAudio.currentTime=0}catch(e){}}
  if('mediaSession' in navigator){try{navigator.mediaSession.metadata=null;navigator.mediaSession.playbackState='none'}catch(e){}}
- try{if(navigator.audioSession)navigator.audioSession.type='auto'}catch(e){}
+ try{audioMode()}catch(e){}
 }
 $('#lockshow').checked=lockOn();
 document.addEventListener('pointerdown',()=>{if(draft.start&&lockOn()&&(!lockAudio||lockAudio.paused))lockStart()},{capture:true});
@@ -1558,22 +1558,34 @@ $('#wlist').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if
 // 音效：用 Web Audio 現場合成，不用下載檔案
 let actx=null;
 const sndSil=()=>{try{return localStorage.getItem('gym-sound-silent')!=='off'}catch(e){return true}};
+const sndOn=()=>{try{return localStorage.getItem('gym-sound')!=='off'}catch(e){return true}};
+// iPhone 的音訊模式只在需要時設定一次，不再每次播放都來回切換（切換會讓音訊中斷、之後就沒聲音）
+function audioMode(){
+ const ses=navigator.audioSession;if(!ses)return;
+ const want=((typeof lockAudio!=='undefined'&&lockAudio&&!lockAudio.paused)||(sndOn()&&sndSil()))?'playback':'auto';
+ try{if(ses.type!==want)ses.type=want}catch(e){}
+}
+function newCtx(){try{if(actx&&actx.state!=='closed')actx.close().catch(()=>{})}catch(e){}actx=new(window.AudioContext||window.webkitAudioContext)();audioUnlock.done=false}
 // iPhone 要在使用者點擊時建立並喚醒音訊，否則之後播不出聲音
 function audioUnlock(){
- try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();
-  if(actx.state!=='running')actx.resume();
+ try{audioMode();
+  if(!actx||actx.state==='closed')newCtx();
+  if(actx.state!=='running')actx.resume().catch(()=>{});
   if(!audioUnlock.done){const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0);audioUnlock.done=true}
   return true}catch(e){return false}
 }
-['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(sndOn()){if(navigator.audioSession&&sndSil()&&!audioUnlock.done){try{navigator.audioSession.type='auto'}catch(e){}}audioUnlock()}},{passive:true,capture:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')try{actx.resume()}catch(e){}});
-const sndOn=()=>{try{return localStorage.getItem('gym-sound')!=='off'}catch(e){return true}};
+['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(sndOn())audioUnlock()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().catch(()=>{})});
 function sfx(kind){
- if(!sndOn())return;
- const ses=navigator.audioSession;
- if(ses&&sndSil()){try{ses.type='playback';clearTimeout(sfx.t);sfx.t=setTimeout(()=>{try{ses.type='auto'}catch(e){}},2600)}catch(e){}}
- if(!audioUnlock())return;
- const t=actx.currentTime,out=actx.createGain();out.gain.value=.45;out.connect(actx.destination);
+ if(!sndOn()||!audioUnlock())return;
+ if(actx.state==='running'){playSfx(kind);return}
+ // 被來電、切 app 等打斷時：先喚醒，喚不醒就換一個新的音訊再播
+ let done=false;const go=()=>{if(done)return;done=true;playSfx(kind)};
+ actx.resume().then(go).catch(()=>{});
+ setTimeout(()=>{if(done)return;if(actx.state!=='running'){try{newCtx();audioUnlock();actx.resume().catch(()=>{})}catch(e){return}}go()},250);
+}
+function playSfx(kind){
+ const t=actx.currentTime+.03,out=actx.createGain();out.gain.value=.45;out.connect(actx.destination);
  const tone=(f,at,d,type='triangle',g=.9)=>{const o=actx.createOscillator(),v=actx.createGain();o.type=type;o.frequency.value=f;v.gain.setValueAtTime(0,t+at);v.gain.linearRampToValueAtTime(g,t+at+.02);v.gain.exponentialRampToValueAtTime(.001,t+at+d);o.connect(v);v.connect(out);o.start(t+at);o.stop(t+at+d+.05)};
  const crowd=(at,d)=>{const n=actx.sampleRate*d,b=actx.createBuffer(1,n,actx.sampleRate),c=b.getChannelData(0);for(let i=0;i<n;i++)c[i]=(Math.random()*2-1)*(1-i/n);const s=actx.createBufferSource(),f=actx.createBiquadFilter(),v=actx.createGain();s.buffer=b;f.type='bandpass';f.frequency.value=900;f.Q.value=.7;v.gain.setValueAtTime(0,t+at);v.gain.linearRampToValueAtTime(.8,t+at+.25);v.gain.exponentialRampToValueAtTime(.001,t+at+d);s.connect(f);f.connect(v);v.connect(out);s.start(t+at)};
  if(kind==='pose'){[392,523,659,784].forEach((f,i)=>tone(f,i*.09,.35,'sawtooth',.35));tone(1047,.36,.6,'square',.25);crowd(.3,1.4)}
@@ -1581,8 +1593,8 @@ function sfx(kind){
  else if(kind==='ding'){tone(880,0,.4);tone(1320,.12,.5)}
  else if(kind==='win'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.5,'triangle',.7));crowd(.4,1.6)}
 }
-$('#sndon').checked=sndOn();$('#sndon').onchange=e=>{try{localStorage.setItem('gym-sound',e.target.checked?'on':'off')}catch(x){}if(e.target.checked)sfx('ding')};
-$('#sndsil').checked=sndSil();$('#sndsil').onchange=e=>{try{localStorage.setItem('gym-sound-silent',e.target.checked?'on':'off')}catch(x){}};
+$('#sndon').checked=sndOn();$('#sndon').onchange=e=>{try{localStorage.setItem('gym-sound',e.target.checked?'on':'off')}catch(x){}audioMode();if(e.target.checked)sfx('ding')};
+$('#sndsil').checked=sndSil();$('#sndsil').onchange=e=>{try{localStorage.setItem('gym-sound-silent',e.target.checked?'on':'off')}catch(x){}audioMode()};
 $('#sndtest').onclick=()=>{if(!sndOn()){toast('先打開「秀肌肉時播放音效」');return}sfx('pose');toast(navigator.audioSession?'有聽到號角和歡呼聲嗎？':'有聽到號角和歡呼聲嗎？聽不到的話請確認音量')};
 /* ---------- 年度回顧 ---------- */
 function wrapYear(){const y=new Date().getFullYear();if(!W.some(w=>pd(w.date).getFullYear()===y)&&W.some(w=>pd(w.date).getFullYear()===y-1))return y-1;return y}
