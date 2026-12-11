@@ -12,6 +12,8 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>健身紀錄</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script>try{var lk=new URLSearchParams(location.search).get('look');if(lk!==null){if(lk&&lk!=='off')sessionStorage.setItem('gym-look',lk);else sessionStorage.removeItem('gym-look')}var L=sessionStorage.getItem('gym-look');if(L)document.documentElement.dataset.look=L}catch(e){}</script>
 <script>try{var st=localStorage.getItem('gym-style');if(st==='neon'){document.documentElement.dataset.style='neon';document.querySelector('meta[name=theme-color]')&&document.querySelector('meta[name=theme-color]').setAttribute('content','#05060f')}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Orbitron:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -544,6 +546,7 @@ body.timing #sc main,body.timing .hero{padding-top:calc(env(safe-area-inset-top)
 body.timing.demo .tpill{top:calc(56px + env(safe-area-inset-top))}
 body.timing.demo #sc main,body.timing.demo .hero{padding-top:calc(env(safe-area-inset-top) + 104px)}
 </style>
+<div class="lookbar" id="lookbar" hidden>新風格預覽<button id="lookx">切回原本</button></div>
 <div id="toast" role="status"></div>
 </div>
 
@@ -617,6 +620,51 @@ nav button.on{color:var(--ink)!important;text-shadow:none!important}
 
 /* 經典風格：按鈕維持 v25 貼紙樣式，陰影與選單統一橘紅色（--glow 固定 #e8402a） */
 :root:not([data-style=neon]){--glow:#e8402a}
+
+/* ===================================================================
+   新風格預覽 ?look=sticker：整個 app 統一成「貼紙」語言
+   粗黑邊框、平面色塊、錯位硬陰影、沒有柔和陰影或漸層
+   =================================================================== */
+html[data-look=sticker]{--sk:light-dark(#151515,#f1efea);--skb:light-dark(#fff,#1b1b1e);--sks:color-mix(in srgb,var(--sk) 30%,transparent)}
+html[data-look=sticker] body{font-feature-settings:"palt"}
+html[data-look=sticker] h2{font-weight:900;letter-spacing:.01em}
+html[data-look=sticker] .card,html[data-look=sticker] .gcard,html[data-look=sticker] .ex,html[data-look=sticker] .wo,html[data-look=sticker] .kpi,
+html[data-look=sticker] .timer,html[data-look=sticker] .avc,html[data-look=sticker] .fig,html[data-look=sticker] .empty{
+ background:var(--skb)!important;border:2px solid var(--sk)!important;border-radius:16px!important;box-shadow:4px 4px 0 var(--sks)!important;margin-right:4px}
+html[data-look=sticker] .empty{border-style:dashed!important;box-shadow:none!important}
+html[data-look=sticker] .sum{background:var(--sk)!important;color:light-dark(#fff,#111)!important;border:2px solid var(--sk);box-shadow:4px 4px 0 var(--glow)!important;border-radius:16px}
+html[data-look=sticker] .sum b{color:var(--glow)!important}
+html[data-look=sticker] input,html[data-look=sticker] select,html[data-look=sticker] textarea{background:transparent!important;border:2px solid var(--sk)!important;border-radius:12px!important;box-shadow:none!important}
+html[data-look=sticker] input:focus,html[data-look=sticker] select:focus,html[data-look=sticker] textarea:focus{outline:none;box-shadow:3px 3px 0 var(--glow)!important}
+html[data-look=sticker] .hero{border-bottom:3px solid var(--sk)}
+html[data-look=sticker] .dots span{border-radius:8px;border:2px solid #2f2f2f}
+html[data-look=sticker] .dots span.on{border-color:#fff;box-shadow:2px 2px 0 #fff}
+html[data-look=sticker] .heat i{border-radius:2px}
+html[data-look=sticker] .ach .bd{border:2px solid var(--sk)!important;box-shadow:3px 3px 0 var(--sks)!important;background:var(--skb)!important;color:var(--mute)}
+html[data-look=sticker] .ach.on .bd{background:#ffcf33!important;color:#111!important;box-shadow:3px 3px 0 var(--sk)!important}
+html[data-look=sticker] .avparts i,html[data-look=sticker] .lvbar,html[data-look=sticker] .chbar,html[data-look=sticker] .bars i.z{border:2px solid var(--sk);background:transparent!important;border-radius:6px;height:12px}
+html[data-look=sticker] .avparts i b,html[data-look=sticker] .lvbar i,html[data-look=sticker] .chbar i{border-radius:3px;background:var(--glow)!important}
+html[data-look=sticker] .bars i:not(.z){border:2px solid var(--sk);border-radius:4px;box-shadow:2px 2px 0 var(--sks)}
+html[data-look=sticker] .roast,html[data-look=sticker] .pfix,html[data-look=sticker] .editbar{border:2px solid var(--sk);background:#ffcf33!important;color:#111!important;box-shadow:3px 3px 0 var(--sk)}
+html[data-look=sticker] .avtitle{border:2px solid var(--sk);background:#ffcf33!important;color:#111!important}
+html[data-look=sticker] .pr{background:#ffcf33!important;color:#111!important;border:1.5px solid #111}
+html[data-look=sticker] #toast{border:2px solid var(--sk);box-shadow:4px 4px 0 var(--glow);border-radius:14px}
+html[data-look=sticker] .mbox{border:2px solid var(--sk);box-shadow:6px 6px 0 var(--glow);border-radius:20px}
+html[data-look=sticker] .tpill{border:2px solid #fff;box-shadow:3px 3px 0 var(--glow)}
+html[data-look=sticker] .mcal span{border:2px solid transparent;border-radius:8px}
+html[data-look=sticker] .mcal span.on{border-color:var(--sk);box-shadow:2px 2px 0 var(--sks)}
+html[data-look=sticker] .ut{border-width:2px}
+html[data-look=sticker] .ut.on{background:var(--sk)!important;color:light-dark(#fff,#111)!important}
+html[data-look=sticker] .wopts .lock{border:2px dashed var(--line)!important;box-shadow:none!important}
+html[data-look=sticker] .gm circle[r="66"]{stroke:var(--sk);stroke-width:4}
+html[data-look=sticker] .gm rect[x="44"]{stroke:var(--sk);stroke-width:4}
+html[data-look=sticker] .sh-it{box-shadow:3px 3px 0 var(--glow)}
+.lookbar{position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:36;display:flex;gap:6px;align-items:center;padding:6px 6px 6px 12px;border-radius:999px;background:#ffcf33;color:#111;border:2px solid #111;box-shadow:3px 3px 0 #111;font-size:13px;font-weight:700}
+.lookbar[hidden]{display:none}
+body.demo .lookbar{top:calc(56px + env(safe-area-inset-top))}
+html[data-look] body:not(.demo) #sc main,html[data-look] body:not(.demo) .hero{padding-top:calc(env(safe-area-inset-top) + 52px)}
+html[data-look] body.demo #sc main,html[data-look] body.demo .hero{padding-top:calc(env(safe-area-inset-top) + 100px)}
+.lookbar button{border:0;border-radius:999px;background:#111;color:#ffcf33;font-weight:700;font-size:13px;min-height:30px;padding:0 10px}
 @media (prefers-reduced-transparency:reduce){nav{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <script>
@@ -847,7 +895,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v38）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v39）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1578,6 +1626,8 @@ const wstep=d=>{const s=$('#wsl');s.scrollTo({left:Math.round(s.scrollLeft/s.cli
 $('#wprev').onclick=()=>wstep(-1);$('#wnext').onclick=()=>{const s=$('#wsl'),i=Math.round(s.scrollLeft/s.clientWidth);if(i>=s.children.length-1){$('#wrap').hidden=true}else wstep(1)};
 $('#wsl').addEventListener('scroll',()=>{const s=$('#wsl'),i=Math.round(s.scrollLeft/s.clientWidth);document.querySelectorAll('#wtop span').forEach((e,k)=>e.classList.toggle('on',k<=i));$('#wprev').style.visibility=i?'visible':'hidden';$('#wnext').textContent=i>=s.children.length-1?'完成':'下一張'},{passive:true});
 addEventListener('keydown',e=>{if($('#wrap').hidden)return;if(e.key==='ArrowRight')wstep(1);if(e.key==='ArrowLeft')wstep(-1);if(e.key==='Escape')$('#wrap').hidden=true});
+/* ---------- 新風格預覽 ---------- */
+if(document.documentElement.dataset.look){$('#lookbar').hidden=false;$('#lookx').onclick=()=>{try{sessionStorage.removeItem('gym-look')}catch(e){}const q=new URLSearchParams(location.search);q.delete('look');location.href=location.pathname+(q.toString()?'?'+q:'')}}
 /* ---------- 試玩模式操作 ---------- */
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('gym-demo',b.dataset.demo)}catch(e){}location.href=location.pathname+'?demo='+b.dataset.demo});
 if(DEMO){

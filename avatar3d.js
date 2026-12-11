@@ -2,6 +2,13 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 const PARTS = ['胸', '背', '腿', '肩', '手臂', '核心'];
+// 新風格預覽（?look=sticker）：卡通三階上色＋黑色描邊，跟貼紙風介面一致
+const STICK = () => document.documentElement.dataset.look === 'sticker';
+let OutlineEffect = null;
+if (STICK()) { try { ({ OutlineEffect } = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/effects/OutlineEffect.js')); } catch (e) { OutlineEffect = null; } }
+let _grad = null;
+const GRAD = () => { if (!_grad) { const d = new Uint8Array([70, 160, 255]); _grad = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); _grad.minFilter = _grad.magFilter = THREE.NearestFilter; _grad.needsUpdate = true; } return _grad; };
+const MAT = (o = {}) => { if (!STICK()) return new THREE.MeshStandardMaterial(o); const { metalness, roughness, ...rest } = o; return new THREE.MeshToonMaterial({ gradientMap: GRAD(), ...rest }); };
 const SPH = new THREE.SphereGeometry(1, 32, 24);
 const lerp = (a, b, k) => a + (b - a) * k;
 const ease = k => 1 - Math.pow(1 - k, 3);
@@ -38,10 +45,10 @@ class Body {
   constructor(style) {
     this.root = new THREE.Group();
     this.mat = {
-      skin: new THREE.MeshStandardMaterial(),
-      mus: new THREE.MeshStandardMaterial(),
-      short: new THREE.MeshStandardMaterial(),
-      eye: new THREE.MeshStandardMaterial({ roughness: 0.3 })
+      skin: MAT(),
+      mus: MAT(),
+      short: MAT(),
+      eye: MAT({ roughness: 0.3 })
     };
     const m = (mat, parent = this.root) => { const x = new THREE.Mesh(SPH, mat); x.castShadow = true; parent.add(x); return x; };
     const g = (parent = this.root) => { const x = new THREE.Group(); parent.add(x); return x; };
@@ -73,7 +80,7 @@ class Body {
   }
   buildGear(style) {
     const neon = style === 'neon';
-    const MS = (o) => new THREE.MeshStandardMaterial(o);
+    const MS = (o) => MAT(o);
     const GOLD = MS({ color: 0xe2a11b, metalness: .85, roughness: .28, emissive: neon ? 0x664400 : 0, emissiveIntensity: neon ? .4 : 0 });
     const BLACK = MS({ color: 0x111111, metalness: .4, roughness: .15 }), RED = MS({ color: neon ? 0xff2bd6 : 0xd81e2a, roughness: .5, emissive: neon ? 0xff2bd6 : 0, emissiveIntensity: neon ? .35 : 0, side: THREE.DoubleSide });
     const WHITE = MS({ color: 0xf4f4f4, roughness: .4 }), DROP = MS({ color: 0x8fdcff, roughness: .05, transparent: true, opacity: .85 });
@@ -382,6 +389,8 @@ export function mount(el, { onTap } = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.className = 'av3d';
+  const fx = OutlineEffect ? new OutlineEffect(renderer, { defaultThickness: .006, defaultColor: [0.07, 0.07, 0.08], defaultAlpha: 1 }) : null;
+  const draw = (sc, cam) => fx ? fx.render(sc, cam) : renderer.render(sc, cam);
   el.prepend(renderer.domElement);
   const camera = new THREE.PerspectiveCamera(28, 2 / 3, 0.1, 100);
   camera.position.set(0, 4.1, 19.5); camera.lookAt(0, 3.75, 0);
@@ -415,7 +424,7 @@ export function mount(el, { onTap } = {}) {
       body.root.rotation.y = r + (face - r) * 0.14;
     } else if (!dragging && now > idle && !reduce) body.root.rotation.y += 0.006;
     if (to) body.pose(cur(), pz, droop * (1 - k), reduce ? 0 : t);
-    renderer.render(scene, camera);
+    draw(scene, camera);
     requestAnimationFrame(frame);
   };
   const loop = () => { const want = visible && !document.hidden && el.offsetParent !== null; if (want && !running) { running = true; requestAnimationFrame(frame); } else if (!want) running = false; };
@@ -427,7 +436,7 @@ export function mount(el, { onTap } = {}) {
   const up = () => { if (!dragging) return; dragging = false; idle = performance.now() + 2500; if (moved < 6) {
       const names = Object.keys(POSES).filter(n => n !== lastPose), name = names[Math.floor(Math.random() * names.length)];
       lastPose = name; target = POSES[name]; flexT = flashT = performance.now();
-      if (reduce) { body.pose(cur(), mix(REST, target, 1), 0, 0); renderer.render(scene, camera); }
+      if (reduce) { body.pose(cur(), mix(REST, target, 1), 0, 0); draw(scene, camera); }
       onTap && onTap(name);
     } };
   el.addEventListener('pointerup', up); el.addEventListener('pointercancel', () => { dragging = false; });
@@ -443,7 +452,7 @@ export function mount(el, { onTap } = {}) {
       body.pose(fromV || toV, 0, droop, 0); loop();
     },
     setGear(e) { eq = e || {}; body.setGear(eq, mood); },
-    restyle() { build(); if (to) body.pose(to, 0, droop, 0); renderer.render(scene, camera); },
+    restyle() { build(); if (to) body.pose(to, 0, droop, 0); draw(scene, camera); },
     wake: loop
   };
 }
@@ -456,6 +465,6 @@ export function snapshot(v, { pose = 0, droop = 0, weak = false, style = curStyl
   const scene = new THREE.Scene(); lights(scene, style); ground(scene, style);
   const body = new Body(style); body.stick = stick; body.setStyle(style, weak); body.setGear(gear, 'normal'); body.pose(v, pose, droop * (1 - (typeof pose === 'number' ? pose : 1)), 0); body.root.rotation.y = angle; scene.add(body.root);
   const cam = new THREE.PerspectiveCamera(28, w / h, 0.1, 100); cam.position.set(0, 4.1, 19.5); cam.lookAt(0, 3.75, 0);
-  snapR.render(scene, cam);
+  if (OutlineEffect) { if (!snapR.fx) snapR.fx = new OutlineEffect(snapR, { defaultThickness: .006, defaultColor: [0.07, 0.07, 0.08] }); snapR.fx.render(scene, cam); } else snapR.render(scene, cam);
   return snapR.domElement.toDataURL('image/png');
 }
