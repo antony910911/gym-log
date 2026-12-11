@@ -7,11 +7,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="健身紀錄">
+<meta name="apple-mobile-web-app-title" content="練了沒">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>健身紀錄</title>
+<title>練了沒？</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
 <script>try{var lk=new URLSearchParams(location.search).get('look');if(lk!==null){if(lk&&lk!=='off')sessionStorage.setItem('gym-look',lk);else sessionStorage.removeItem('gym-look')}var L=sessionStorage.getItem('gym-look');if(L)document.documentElement.dataset.look=L}catch(e){}</script>
 <script>try{var st=localStorage.getItem('gym-style');if(st==='neon'){document.documentElement.dataset.style='neon';document.querySelector('meta[name=theme-color]')&&document.querySelector('meta[name=theme-color]').setAttribute('content','#05060f')}}catch(e){}</script>
@@ -109,10 +109,10 @@ html{overflow-anchor:none}
 </style>
 <header class="hero" hidden>
  <div class="in">
-  <div class="top"><h1>健身紀錄</h1><span id="store">連線中…</span></div>
+  <div class="top"><h1>練了沒？</h1><span id="store">連線中…</span></div>
   <div class="stats">
-   <div><div class="big num" id="streak">0<small>週</small></div><div class="lab">連續達成每週目標</div></div>
-   <div><div class="wk num" id="wk">0 / 3</div><div class="lab">本週訓練次數</div></div>
+   <div><div class="big num" id="streak">0<small>週</small></div><div class="lab">連續達標</div></div>
+   <div><div class="wk num" id="wk">0 / 3</div><div class="lab">這週</div></div>
   </div>
   <div class="dots" id="dots"></div>
   <div style="height:18px"></div>
@@ -170,12 +170,12 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <label class="tg lockt"><input type="checkbox" id="lockshow"> 鎖定畫面顯示計時 <small class="mute">（用「正在播放」的方式顯示，可能會暫停你正在聽的音樂）</small></label>
  <div id="items"></div>
  <form class="addx" id="addf">
-  <input id="exname" list="exlist" placeholder="加入動作，例如：深蹲" aria-label="動作名稱" autocomplete="off">
+  <input id="exname" list="exlist" placeholder="加動作" aria-label="動作名稱" autocomplete="off">
   <button class="btn" type="submit">加入</button>
  </form>
  <datalist id="exlist"></datalist>
- <textarea id="note" placeholder="備註（感覺、睡眠、哪裡痠…）" aria-label="備註"></textarea>
- <button class="btn go" id="save">完成訓練並儲存</button>
+ <textarea id="note" placeholder="今天感覺怎樣？" aria-label="備註"></textarea>
+ <button class="btn go" id="save">練完了</button>
  <form class="sub" id="tplf">
   <input id="tplname" placeholder="把這份菜單存成模板，例如：推日" aria-label="模板名稱">
   <button class="btn" type="submit">存模板</button>
@@ -321,7 +321,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 <section class="v" id="v-game">
  <div class="gcard" id="chc"><h3>本週挑戰 <span id="chdays"></span></h3><div class="chq" id="chq"></div><div class="chbar"><i id="chb" style="width:0"></i></div><div class="chmeta"><span id="chp"></span><span id="chr">完成 +100 XP</span></div></div>
  <div class="gcard"><h3>你舉起了…</h3><div class="volrow"><div><div class="volsub">本月</div><div class="volbig num" id="vm"></div><div class="volsub" id="vmt"></div></div><div><div class="volsub">累積</div><div class="volbig num" id="va"></div><div class="volsub" id="vat"></div></div></div></div>
- <div class="gcard"><h3>成就 <span id="achn"></span></h3><div class="achg" id="achg"></div><div class="achd" id="achd">點徽章看解鎖條件</div></div>
+ <div class="gcard"><h3>成就 <span id="achn"></span></h3><div class="achg" id="achg"></div><div class="achd" id="achd"></div></div>
 </section>
 
 <style>
@@ -411,29 +411,29 @@ textarea{width:100%;min-height:64px;resize:vertical}
 </style>
 <section class="v" id="v-set">
  <h2>設定</h2>
- <div class="card"><h3>預設重量單位</h3><p class="mute" style="margin:0 0 8px;font-size:14px">新動作預設用這個單位。每個動作也可以在記錄時單獨切換，app 會記住。</p><div class="seg" id="unitseg"><button data-v="kg">公斤 kg</button><button data-v="lb">磅 lb</button></div></div>
- <div class="card"><h3>每週目標</h3><p class="mute" style="margin:0;font-size:14px">每週練到這個次數就算達標，連續達標的週數會累積。</p>
+ <div class="card"><h3>預設重量單位</h3><p class="mute" style="margin:0 0 8px;font-size:14px">新動作預設用這個單位</p><div class="seg" id="unitseg"><button data-v="kg">公斤 kg</button><button data-v="lb">磅 lb</button></div></div>
+ <div class="card"><h3>每週目標</h3><p class="mute" style="margin:0;font-size:14px">每週練到幾次算達標</p>
   <div class="step"><button id="gm" aria-label="減少">−</button><span class="num" id="goal">3</span><span>次 / 週</span><button id="gp" aria-label="增加">＋</button></div></div>
  <div class="card"><h3>我的模板</h3><div id="tlist"></div></div>
  <div class="card" id="bodyc"><h3>身體資料（校正肌肉量）</h3>
-  <p class="mute" style="margin:0 0 8px;font-size:14px">填了體脂就用 FFMI（去脂體重指數）估算全身肌肉量；沒有體脂就用訓練經歷估算。再用你紀錄裡的臥推、深蹲、硬舉、划船、肩推、彎舉，對照體重微調各部位。之後每次量體脂都可以重新校正。</p>
+  <p class="mute" style="margin:0 0 8px;font-size:14px">填體脂最準，沒有就選經歷</p>
   <div class="seg" id="bsex" style="margin:0 0 6px"><button data-v="m" class="on">男</button><button data-v="f">女</button></div>
   <div class="bgrid"><div class="gf"><label for="bh">身高 cm</label><input id="bh" inputmode="decimal" placeholder="175"></div><div class="gf"><label for="bw">體重 kg</label><input id="bw" inputmode="decimal" placeholder="70"></div><div class="gf"><label for="bbf">體脂 %（選填）</label><input id="bbf" inputmode="decimal" placeholder="18"></div></div>
   <div class="gf"><label for="bexp">訓練經歷</label><select id="bexp"><option value="">選一個</option><option value="0">沒練過</option><option value="1">半年內</option><option value="2">半年到兩年</option><option value="3">兩年以上</option></select></div>
   <button class="btn" id="bsave" style="width:100%;margin-top:8px">儲存並校正肌肉人</button>
   <div id="bres" class="bres"></div></div>
- <div class="card"><h3>試玩模式</h3><p class="mute" style="margin:0 0 10px;font-size:14px">用假資料體驗所有功能：肌肉人、轉蛋、月報、年度回顧都能玩。試玩時的操作都不會存，也不會碰到你真正的紀錄。想給朋友看效果，可以傳網址後面加上 <code>?demo</code> 的連結。</p>
+ <div class="card"><h3>試玩模式</h3><p class="mute" style="margin:0 0 10px;font-size:14px">用假資料玩，不會存</p>
   <div class="row"><button class="btn" data-demo="pro">認真練三個月</button><button class="btn ghost" data-demo="lazy">偷懶兩週</button><button class="btn ghost" data-demo="gone">消失兩個月</button><button class="btn ghost" data-demo="new">新手第一週</button><button class="btn ghost" data-demo="skipleg">從不練腿</button></div></div>
- <div class="card"><h3>外觀風格</h3><p class="mute" style="margin:0;font-size:14px">只會改變這支手機上的外觀，紀錄不受影響。</p>
+ <div class="card"><h3>外觀風格</h3>
   <div class="stylepick" id="stylepick">
    <button data-s="classic"><div class="sw" style="background:#161616"><i style="height:40%;background:#6b2a20"></i><i style="height:70%;background:#b0361f"></i><i style="height:100%;background:#e8402a"></i></div><b>經典槓片紅</b></button>
    <button data-s="neon"><div class="sw" style="background:#05060f"><i style="height:40%;background:#0a4a63"></i><i style="height:70%;background:#00e5ff;box-shadow:0 0 8px #00e5ff"></i><i style="height:100%;background:#ff2bd6;box-shadow:0 0 8px #ff2bd6"></i></div><b>科幻霓虹</b></button>
   </div><label class="tg" style="margin-top:12px"><input type="checkbox" id="sndon"> 秀肌肉時播放音效</label>
   <label class="tg"><input type="checkbox" id="sndsil"> iPhone 開靜音時也要播放</label>
-  <p class="mute" style="margin:0 0 8px;font-size:13px">iPhone 開靜音時，網頁音效預設會被靜音。打開這個選項就能聽到，但播音效時可能會暫停你正在聽的音樂。</p>
+  <p class="mute" style="margin:0 0 8px;font-size:13px">打開後靜音也聽得到，但可能暫停音樂</p>
   <button class="btn ghost" id="sndtest" style="width:100%">測試音效</button></div>
  <div class="card" id="gbc"><h3>自動備份到 GrabIt</h3>
-  <p class="mute" style="margin:0 0 10px;font-size:14px">每次存訓練、改設定後，會自動把全部紀錄存一份到 GrabIt 指定的雲端空間。金鑰在 GrabIt「個人設定 → 外部連線金鑰」產生，需要編輯者以上的權限。</p>
+  <p class="mute" style="margin:0 0 10px;font-size:14px">存訓練後自動備份到 GrabIt</p>
   <div class="gf"><label for="gburl">GrabIt 網址</label><input id="gburl" type="url" inputmode="url" autocomplete="off" autocapitalize="off" placeholder="https://grabit.你的帳號.workers.dev"></div>
   <div class="gf"><label for="gbkey">外部連線金鑰</label><input id="gbkey" type="password" autocomplete="off" autocapitalize="off" placeholder="gbt_…"></div>
   <button class="btn" id="gbconn" style="width:100%;margin:4px 0 10px">連線並讀取雲端空間</button>
@@ -444,7 +444,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
   <p class="mute" id="gbst" style="margin:10px 0 0;font-size:14px"></p></div>
  <div class="card"><h3>備份</h3><p class="mute" style="margin:0 0 10px;font-size:14px" id="sinfo"></p>
   <div class="row"><button class="btn" id="bak">匯出備份檔</button><button class="btn ghost" id="copy">複製文字</button></div></div>
- <div class="card"><h3>匯入紀錄</h3><p class="mute" style="margin:0 0 10px;font-size:14px">從 Claude 版的「設定 → 複製全部紀錄」貼上，或選一個備份檔。相同的訓練不會重複加入。</p>
+ <div class="card"><h3>匯入紀錄</h3><p class="mute" style="margin:0 0 10px;font-size:14px">貼上備份文字，或選備份檔</p>
   <textarea id="imp" placeholder="把複製的紀錄貼在這裡" aria-label="貼上紀錄"></textarea>
   <div class="row" style="margin-top:8px"><button class="btn" id="impgo">匯入貼上的紀錄</button><label class="btn ghost" style="display:inline-flex;align-items:center">選備份檔<input type="file" id="impf" accept=".json,application/json" hidden></label></div></div>
 </section>
@@ -483,7 +483,7 @@ section.v.enter{animation:slidein .34s cubic-bezier(.2,.8,.2,1)}
  <button data-tab="set"><span class="ic"><svg class="sol" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10.3 2h3.4l.6 2.7 1.7.7 2.4-1.5 2.4 2.4-1.5 2.4.7 1.7 2.7.6v3.4l-2.7.6-.7 1.7 1.5 2.4-2.4 2.4-2.4-1.5-1.7.7-.6 2.7h-3.4l-.6-2.7-1.7-.7-2.4 1.5-2.4-2.4 1.5-2.4-.7-1.7L2 13.7v-3.4l2.7-.6.7-1.7-1.5-2.4 2.4-2.4 2.4 1.5 1.7-.7ZM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z"/></svg><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg></span>設定</button>
 </nav>
 <div class="modal" id="gacha" hidden><div class="mbox" style="position:relative"><div class="conf" id="conf"></div><div class="gbox">
- <h3 style="margin:0">肌肉轉蛋機</h3><p class="mute" style="margin:2px 0 0;font-size:13px">每練一次、每完成一次每週挑戰，都可以抽一次</p>
+ <h3 style="margin:0">肌肉轉蛋機</h3><p class="mute" style="margin:2px 0 0;font-size:13px">練一次抽一次</p>
  <svg class="gm" id="gm" viewBox="0 0 200 220" aria-hidden="true"><circle cx="100" cy="78" r="66" fill="color-mix(in srgb,var(--acc) 12%,transparent)" stroke="var(--line)" stroke-width="3"/><circle cx="72" cy="70" r="14" fill="#e2a11b"/><circle cx="104" cy="54" r="14" fill="#2f8fd8"/><circle cx="128" cy="84" r="14" fill="#9b4bd8"/><circle cx="90" cy="100" r="14" fill="var(--acc)"/><circle cx="124" cy="116" r="12" fill="#7a7f8c"/><circle cx="66" cy="108" r="12" fill="#2fbf71"/><rect x="44" y="140" width="112" height="66" rx="12" fill="var(--acc)"/><circle cx="100" cy="166" r="14" fill="var(--bg)"/><rect x="94" y="160" width="12" height="12" rx="2" fill="var(--ink)" opacity=".6"/><rect x="86" y="188" width="28" height="12" rx="4" fill="var(--bg)"/><g class="gcap" id="gcap"><circle cx="100" cy="196" r="16" id="gcapc" fill="#e2a11b"/><path d="M84 196h32" stroke="#fff" stroke-width="3"/></g></svg>
  <div class="gmeta" id="gmeta"></div>
  <div class="gres" id="gres"></div>
@@ -665,6 +665,22 @@ body.demo .lookbar{top:calc(56px + env(safe-area-inset-top))}
 html[data-look] body:not(.demo) #sc main,html[data-look] body:not(.demo) .hero{padding-top:calc(env(safe-area-inset-top) + 52px)}
 html[data-look] body.demo #sc main,html[data-look] body.demo .hero{padding-top:calc(env(safe-area-inset-top) + 100px)}
 .lookbar button{border:0;border-radius:999px;background:#111;color:#ffcf33;font-weight:700;font-size:13px;min-height:30px;padding:0 10px}
+
+/* ===== 背景色統一（經典風格）：總覽成績區、月報總結改用頁面同一組顏色 ===== */
+html:not([data-style=neon]) .hero{background:var(--bg)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)}
+html:not([data-style=neon]) .hero .big,html:not([data-style=neon]) .hero .big small,html:not([data-style=neon]) .hero .wk{color:var(--ink)!important}
+html:not([data-style=neon]) .hero .lab,html:not([data-style=neon]) #store,html:not([data-style=neon]) .legend{color:var(--mute)!important}
+html:not([data-style=neon]) .dots span{background:var(--h0)!important;color:var(--mute)!important}
+html:not([data-style=neon]) .dots span.on{background:var(--acc)!important;color:#fff!important}
+html:not([data-style=neon]) .dots span.td{box-shadow:inset 0 0 0 2px var(--ink)!important}
+html:not([data-style=neon]) .heat i:not(.l1):not(.l2):not(.l3):not(.fu),html:not([data-style=neon]) .legend i.g0{background:var(--h0)}
+html:not([data-style=neon]) .heat i.fu{background:transparent}
+html:not([data-style=neon]) .sum{background:var(--card)!important;color:var(--ink)!important;border:1px solid var(--line)}
+html:not([data-style=neon]) .sum b{color:var(--acc)!important}
+/* ===== 成就徽章：貼紙風格 ===== */
+html:not([data-style=neon]) .ach .bd{border:2px solid var(--ink)!important;box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 30%,transparent)!important;background:var(--card)!important;color:var(--mute)!important}
+html:not([data-style=neon]) .ach.on .bd{background:#ffcf33!important;color:#111!important;box-shadow:3px 3px 0 var(--ink)!important}
+html:not([data-style=neon]) .ach:active .bd{transform:translate(3px,3px);box-shadow:none!important}
 @media (prefers-reduced-transparency:reduce){nav{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <script>
@@ -806,10 +822,10 @@ function renderTop(){
 
 /* ---------- 記錄 ---------- */
 function renderLog(){
- {const ed=!!draft.editId;$('#editbar').hidden=!ed;if(ed){const d=pd(draft.date);$('#editt').textContent=`正在編輯 ${d.getMonth()+1}/${d.getDate()} 的紀錄`}$('#save').textContent=ed?'儲存修改':'完成訓練並儲存'}
- $('#tpls').innerHTML=S.templates.length?S.templates.map((x,i)=>`<button class="chip" data-tpl="${i}">${esc(x.name)}</button>`).join(''):'<span class="mute" style="font-size:14px">還沒有模板，練完可以在下面存成模板，下次一鍵帶入。</span>';
+ {const ed=!!draft.editId;$('#editbar').hidden=!ed;if(ed){const d=pd(draft.date);$('#editt').textContent=`正在編輯 ${d.getMonth()+1}/${d.getDate()} 的紀錄`}$('#save').textContent=ed?'儲存修改':'練完了'}
+ $('#tpls').innerHTML=S.templates.length?S.templates.map((x,i)=>`<button class="chip" data-tpl="${i}">${esc(x.name)}</button>`).join(''):'';
  $('#ldate').value=draft.date;
- $('#items').innerHTML=draft.items.length?draft.items.map(itemHTML).join(''):'<p class="empty">從下面加入第一個動作，或點上方的模板開始。</p>';
+ $('#items').innerHTML=draft.items.length?draft.items.map(itemHTML).join(''):'<p class="empty">先加一個動作</p>';
  $('#note').value=draft.note||'';
  $('#lmin').value=draft.min??'';
  $('#tbtn').textContent=draft.start?'停止計時':'開始計時';$('#tbtn').classList.toggle('run',!!draft.start);
@@ -840,7 +856,7 @@ function addExercise(name){
 
 /* ---------- 歷史 ---------- */
 function renderHist(){
- if(!W.length){$('#hist').innerHTML='<p class="empty">還沒有紀錄。完成第一次訓練後，會出現在這裡。</p>';return}
+ if(!W.length){$('#hist').innerHTML='<p class="empty">還沒練過</p>';return}
  const best={},pr=new Set();
  sorted().forEach(w=>(w.items||[]).forEach(it=>{if(it.k==='c')return;const m=Math.max(...it.sets.map(s=>s.w));if(best[it.n]!==undefined&&m>best[it.n])pr.add(w.id+'|'+it.n);if(best[it.n]===undefined||m>best[it.n])best[it.n]=m}));
  $('#hist').innerHTML=sorted().reverse().map(w=>{
@@ -895,7 +911,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v39）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v40）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -933,7 +949,7 @@ function renderMonth(){
  $('#mtitle').textContent=MN(mcur);
  $('#mnext').disabled=cur;$('#mnext').style.opacity=cur?.3:1;
  const last=new Date(y,m+1,0).getDate();
- $('#mnote').textContent=cur?`本月進行中，還剩 ${last-t.getDate()} 天。月底回來看完整總結。`:'整月總結';
+ $('#mnote').textContent=cur?`還剩 ${last-t.getDate()} 天`:'整月總結';
  const diff=D.days-P.days,ds=diff>0?`比上月 +${diff}`:diff<0?`比上月 ${diff}`:'和上月一樣';
  let hit=0,wk=0;for(let d=monday(new Date(y,m,1));d<=new Date(y,m,last);d.setDate(d.getDate()+7)){const th=new Date(d);th.setDate(th.getDate()+3);if(th.getMonth()!==m)continue;if(cur&&d>t)break;wk++;if(weekCount(d)>=S.goal)hit++}
  const hrs=D.min/60;
@@ -1030,7 +1046,7 @@ async function drawStory(){
  x.fillStyle=T.em;x.fillRect(L,1640,900,3);
  if(pe.length){tx(`新 PR ${pe.length} 項`,L,1712,F(700,40),T.ac);pe.slice(0,2).forEach(([n,o],i)=>tx(`${n}  ${fmt(o.from)} → ${fmt(o.to)} kg`,990,1712+i*60,F(500,40),T.ink,'right'))}
  else if(top.length){tx('最常練',L,1712,F(700,40),T.ac);tx(`${top[0][0]}  ${top[0][1]} 次`,990,1712,F(500,40),T.ink,'right')}
- tx(`健身紀錄 · ${y}.${pad(m+1)}`,L,150,F(500,30),T.mu);
+ tx(`練了沒？ · ${y}.${pad(m+1)}`,L,150,F(500,30),T.mu);
  return c;
 }
 async function openStory(){
@@ -1051,7 +1067,7 @@ async function shareOrSave(blob,name,title){
 }
 async function saveStory(){
  if(!sblob)return;
- const r=await shareOrSave(sblob,`健身月報-${MS.y}-${pad(MS.m+1)}.png`,'健身月報');
+ const r=await shareOrSave(sblob,`練了沒-月報-${MS.y}-${pad(MS.m+1)}.png`,'練了沒？月報');
  if(r==='saved')$('#stip').textContent='已下載。如果沒看到，請長按上面的圖片選「儲存影像」。';
 }
 function summaryText(){return`【${$('#mtitle').textContent} 健身總結】\n`+[...document.querySelectorAll('#msum p')].map(p=>p.textContent).join('\n')}
@@ -1107,7 +1123,7 @@ $('#save').onclick=()=>{
  if(editing){go('hist');toast('紀錄已更新');return}
  const wc=weekCount(monday(new Date()));
  go('home');
- toast((wc>=S.goal?`本週目標達成！${wc} / ${S.goal}`:`練完了！本週第 ${wc} 次，還差 ${S.goal-wc} 次`)+'　獲得 1 次轉蛋');
+ toast(wc>=S.goal?`這週達標 🎉　轉蛋 +1`:`這週 ${wc}/${S.goal}，轉蛋 +1`);
 };
 $('#tplf').onsubmit=e=>{e.preventDefault();const n=$('#tplname').value.trim();
  if(!draft.items.length){toast('先加入動作，才能存成模板');return}if(!n){toast('幫模板取個名字');return}
@@ -1149,7 +1165,7 @@ function lockStart(){
 function lockMeta(){
  if(!draft.start||!('mediaSession' in navigator))return;
  const st=new Date(draft.start),n=draft.items.length;
- try{navigator.mediaSession.metadata=new MediaMetadata({title:'訓練計時中',artist:`${pad(st.getHours())}:${pad(st.getMinutes())} 開始${n?'・'+n+' 個動作':''}`,album:'健身紀錄',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'},{src:'icon-192.png',sizes:'192x192',type:'image/png'}]});
+ try{navigator.mediaSession.metadata=new MediaMetadata({title:'訓練計時中',artist:`${pad(st.getHours())}:${pad(st.getMinutes())} 開始${n?'・'+n+' 個動作':''}`,album:'練了沒？',artwork:[{src:'icon-512.png',sizes:'512x512',type:'image/png'},{src:'icon-192.png',sizes:'192x192',type:'image/png'}]});
   navigator.mediaSession.playbackState='playing';
   const pos=Math.max(0,(Date.now()-draft.start)/1000);navigator.mediaSession.setPositionState({duration:Math.max(4*3600,pos+3600),playbackRate:1,position:pos});
   navigator.mediaSession.setActionHandler('pause',()=>{if(draft.start)$('#tbtn').click()});
@@ -1188,7 +1204,7 @@ document.querySelectorAll('.modal,#wrap').forEach(m=>document.body.appendChild(m
 $('#story').onclick=e=>{if(e.target.id==='story')$('#story').hidden=true};
 $('#sth').onclick=async e=>{const b=e.target.closest('button');if(!b)return;sth=b.dataset.t;document.querySelectorAll('#sth button').forEach(x=>x.classList.toggle('on',x===b));await setStory()};
 $('#psel').onchange=renderProg;
-$('#bak').onclick=async()=>{const b=new Blob([JSON.stringify({workouts:W,settings:S})],{type:'application/json'});const r=await shareOrSave(b,`健身紀錄備份-${today()}.json`,'健身紀錄備份');if(r!=='cancel')toast('備份完成')};
+$('#bak').onclick=async()=>{const b=new Blob([JSON.stringify({workouts:W,settings:S})],{type:'application/json'});const r=await shareOrSave(b,`練了沒-備份-${today()}.json`,'練了沒？備份');if(r!=='cancel')toast('備份完成')};
 function importData(txt){
  let o;try{o=JSON.parse(txt)}catch(e){toast('格式不對，請整段完整貼上');return}
  const ws=Array.isArray(o)?o:(o.workouts||[]);
@@ -1298,12 +1314,12 @@ function renderAvatar(){
  const d=$('#avd');d.hidden=!dA;d.className='avd '+(dA>0?'up':'dn');d.textContent=(dA>0?'+':'')+dA+'%';
  const st=$('#avst');
  if(M.ds===null){st.textContent='還沒有訓練紀錄。練一次，肌肉人就會開始長肌肉。';st.className='avst'}
- else if(M.ds===0){st.textContent='今天練過了！肌肉人正在喝高蛋白，肌肉正在長大。';st.className='avst'}
- else if(M.ds<=2){st.textContent=`休息第 ${M.ds} 天，肌肉正在修復，剛剛好。`;st.className='avst'}
- else if(M.ds===3){st.textContent='已經休息 3 天，明天再不練就要開始掉肌肉了。';st.className='avst bad'}
- else if(stickOf(M)>=.8){st.textContent=`已經 ${M.ds} 天沒練，肌肉人變成火柴人了……練一次就能慢慢長回來！`;st.className='avst bad'}
- else if(stickOf(M)>0){st.textContent=`已經 ${M.ds} 天沒練，肌肉人越來越瘦，快變成火柴人了！`;st.className='avst bad'}
- else{st.textContent=`已經 ${M.ds} 天沒練，肌肉人躺在沙發上吃洋芋片，肌肉正在流失中……`;st.className='avst bad'}
+ else if(M.ds===0){st.textContent='今天有練，在喝高蛋白';st.className='avst'}
+ else if(M.ds<=2){st.textContent='休息中，剛好';st.className='avst'}
+ else if(M.ds===3){st.textContent='明天再不練就要掉了';st.className='avst bad'}
+ else if(stickOf(M)>=.8){st.textContent=`${M.ds} 天。火柴人了。`;st.className='avst bad'}
+ else if(stickOf(M)>0){st.textContent=`${M.ds} 天沒練，快變火柴人了`;st.className='avst bad'}
+ else{st.textContent=`${M.ds} 天沒練，在沙發上爛掉了`;st.className='avst bad'}
  $('#avparts').innerHTML=AVP.map(p=>`<div><span>${p}</span><i><b style="width:${Math.round(M.v[p]*100)}%"></b></i></div>`).join('');
  $('#avcal').hidden=!!M.cal;
  {const r=roastText(M.v),el=$('#roast');el.hidden=!r;el.textContent=r}
@@ -1589,7 +1605,7 @@ async function openWrap(){
  const favLine=D.timed?`你最常在<b>${esc(D.fav[0])}</b>練，是個「${esc({清晨:'早起怪物',上午:'上午效率派',中午:'午休偷練派',下午:'下午茶健身派',晚上:'下班衝刺派',深夜:'深夜鐵人'}[D.fav[0]])}」。`:'';
  const mx=Math.max(1,...Object.values(D.sc));
  const sl=[
-  `<div class="ws w0"><p class="k">健身紀錄</p><h2>你的 ${Y}<br>年度回顧</h2><div class="avs"><figure><img id="wav0" alt=""></figure></div><p>往右滑，看看你這一年練了什麼。</p></div>`,
+  `<div class="ws w0"><p class="k">練了沒？</p><h2>你的 ${Y}<br>年度回顧</h2><div class="avs"><figure><img id="wav0" alt=""></figure></div><p>往右滑，看看你這一年練了什麼。</p></div>`,
   `<div class="ws w1"><p class="k">這一年你總共練了</p><div><span class="huge">${D.n}</span><span class="u">次</span></div><p>分布在 ${D.days} 天，累積 <b>${fmt(Math.round(D.min/60))}</b> 小時。</p><p>最長連續 <b>${D.bestRun}</b> 週達成每週目標。</p></div>`,
   `<div class="ws w2"><p class="k">你最愛的動作</p><h2>${esc(D.top[0]?D.top[0][0]:'—')}</h2><ol>${D.top.map(([n,c])=>`<li><b>${esc(n)}</b>　${c} 次</li>`).join('')}</ol>${D.topPart?`<p>練最多的部位是<b>${esc(D.topPart[0])}</b>，總共 ${fmt(Math.round(D.topPart[1]))} 組。</p>`:''}</div>`,
   `<div class="ws w3"><p class="k">你的健身時段</p><h2>${D.timed?esc(D.fav[0])+'型健身人':'時段不明'}</h2><div class="bars2">${Object.entries(D.sc).map(([k,v],i)=>`<div><span>${k}</span><i style="width:${v/mx*100}%;animation-delay:${i*.08}s"></i><span>${v}</span></div>`).join('')}</div><p>${favLine}</p></div>`,
@@ -1610,7 +1626,7 @@ async function shareWrap(D){
  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
  const g=x.createLinearGradient(0,0,1080,1920);g.addColorStop(0,'#16101f');g.addColorStop(.55,'#3a1530');g.addColorStop(1,'#e8402a');x.fillStyle=g;x.fillRect(0,0,1080,1920);
  const F=(w,s)=>`${w} ${s}px Oswald,"Noto Sans TC",sans-serif`,T=(t,X,Y,f,c,a)=>{x.font=f;x.fillStyle=c;x.textAlign=a||'left';x.fillText(t,X,Y)};
- T('健身紀錄',90,170,F(500,40),'rgba(255,255,255,.75)');T(`${D.Y} 年度回顧`,90,270,F(800,96),'#fff');
+ T('練了沒？',90,170,F(500,40),'rgba(255,255,255,.75)');T(`${D.Y} 年度回顧`,90,270,F(800,96),'#fff');
  const mod=await load3D();if(mod){try{const im=new Image();im.src=mod.snapshot(D.B.v,{pose:'前展雙二頭肌',gear:gearEq(),w:480,h:720,angle:-.25});await im.decode();x.drawImage(im,560,330,480,720)}catch(e){}}
  const rows=[[D.n+' 次','訓練次數'],[fmt(Math.round(D.min/60))+' 小時','總訓練時間'],[D.bestRun+' 週','最長連續達標'],[(D.vol>=10000?fmt(Math.round(D.vol/100)/10)+' 噸':fmt(Math.round(D.vol))+' kg'),volFun(D.vol)]];
  rows.forEach(([a,b],i)=>{T(a,90,470+i*170,F(800,84),'#fff');T(b,90,520+i*170,F(500,34),'rgba(255,255,255,.75)')});
@@ -1618,7 +1634,7 @@ async function shareWrap(D){
  if(D.prog[0]){T('進步最多',90,1540,F(500,36),'rgba(255,255,255,.75)');T(`${D.prog[0].n} +${Math.round(D.prog[0].p)}%`,90,1610,F(800,56),'#fff')}
  T(`肌肉人 ${Math.round(D.A.avg*100)}% → ${Math.round(D.B.avg*100)}%　Lv.${D.lv}　${D.ach} 個成就`,90,1740,F(700,38),'#fff');
  const blob=await new Promise(r=>c.toBlob(r,'image/png'));
- const r=await shareOrSave(blob,`健身年度回顧-${D.Y}.png`,'健身年度回顧');if(r==='saved')toast('已下載年度回顧圖');
+ const r=await shareOrSave(blob,`練了沒-年度回顧-${D.Y}.png`,'練了沒？年度回顧');if(r==='saved')toast('已下載年度回顧圖');
 }
 $('#wrapb').onclick=openWrap;
 $('#wx').onclick=()=>{$('#wrap').hidden=true};

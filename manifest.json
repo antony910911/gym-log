@@ -1,7 +1,7 @@
 {
-  "name": "健身紀錄",
-  "short_name": "健身紀錄",
-  "description": "記錄重訓與有氧、連續達標週數、每月總結與 IG 限動圖",
+  "name": "練了沒？",
+  "short_name": "練了沒",
+  "description": "練了沒？記錄訓練、養肌肉人、每月總結",
   "lang": "zh-Hant",
   "start_url": "./",
   "scope": "./",
