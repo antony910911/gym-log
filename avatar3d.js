@@ -161,6 +161,51 @@ class Body {
     G.auraGold = mesh(new THREE.TorusGeometry(1.7, .05, 8, 64), HALO, G.aura); G.auraGold.rotation.x = Math.PI / 2;
     G.auraRain = grp(G.aura);
     [0xff5c8a, 0xffd23f, 0x3ccf8e, 0x4aa3ff, 0xb36bff].forEach((c, i) => { const r = mesh(new THREE.TorusGeometry(1.5 + i * .12, .035, 6, 64), MS({ color: c, emissive: c, emissiveIntensity: .8 }), G.auraRain); r.rotation.x = Math.PI / 2; r.position.y = i * .12; });
+    // ===== 原創健身小怪獸（夥伴） =====
+    const PM = (c, o = {}) => MS({ color: c, roughness: .55, ...o });
+    const eyes = (parent, x, y, z, r = .07, gap = .14) => { for (const sx of [-1, 1]) { const w = mesh(SPH, WHITE, parent); w.position.set(x + sx * gap, y, z); w.scale.setScalar(r * 1.5); const b = mesh(SPH, BLK2, parent); b.position.set(x + sx * gap, y, z + r * .9); b.scale.setScalar(r * .8); } };
+    G.pets = {};
+    const petG = () => { const g = grp(this.root); g.position.set(1.55, -.2, .9); g.scale.setScalar(1.45); g.visible = false; return g; };
+    { const g = G.pets.pturtle = petG(), sk = PM(0x6bbf59);
+      const body = mesh(SPH, sk, g); body.scale.set(.45, .22, .55); body.position.y = .3;
+      const head = mesh(SPH, sk, g); head.scale.setScalar(.22); head.position.set(0, .42, .55); eyes(g, 0, .5, .72, .045, .09);
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => { const l = mesh(SPH, sk, g); l.scale.set(.12, .1, .12); l.position.set(x * .32, .12, z * .32); });
+      const bar = mesh(new THREE.CylinderGeometry(.05, .05, 1.1, 10), SILV, g); bar.rotation.z = Math.PI / 2; bar.position.y = .6;
+      for (const sx of [-1, 1]) { const pl = mesh(new THREE.CylinderGeometry(.28, .28, .14, 22), BLK2, g); pl.rotation.z = Math.PI / 2; pl.position.set(sx * .42, .6, 0); }
+      g.userData.kind = 'hop'; }
+    { const g = G.pets.pslime = petG();
+      const b = mesh(SPH, PM(0x9b6b43, { roughness: .2, transparent: true, opacity: .92 }), g); b.scale.set(.5, .42, .5); b.position.y = .42; g.userData.blob = b;
+      const hi = mesh(SPH, MS({ color: 0xffffff, transparent: true, opacity: .5 }), g); hi.scale.set(.1, .06, .05); hi.position.set(-.2, .7, .32);
+      eyes(g, 0, .5, .42, .06, .13);
+      const scoop = mesh(new THREE.CylinderGeometry(.08, .1, .12, 12), WHITE, g); scoop.position.set(.1, .9, 0); scoop.rotation.z = .4;
+      g.userData.kind = 'squash'; }
+    { const g = G.pets.pchick = petG();
+      const b = mesh(SPH, WHITE, g); b.scale.set(.4, .45, .4); b.position.y = .5;
+      const h2 = mesh(SPH, WHITE, g); h2.scale.setScalar(.27); h2.position.set(0, 1.0, .05);
+      eyes(g, 0, 1.05, .25, .045, .1);
+      const beak = mesh(new THREE.ConeGeometry(.07, .18, 10), PM(0xffa21f), g); beak.rotation.x = Math.PI / 2; beak.position.set(0, .97, .33);
+      for (let i = 0; i < 3; i++) { const c = mesh(SPH, PM(0xe02a2a), g); c.scale.setScalar(.08); c.position.set(0, 1.3 + (i === 1 ? .05 : 0), (i - 1) * .1); }
+      const band = mesh(new THREE.TorusGeometry(.27, .04, 8, 24), PM(0xe02a2a), g); band.rotation.x = Math.PI / 2; band.position.set(0, 1.13, .05);
+      for (const sx of [-1, 1]) { const w = mesh(SPH, WHITE, g); w.scale.set(.08, .25, .2); w.position.set(sx * .4, .55, 0); w.rotation.z = sx * .4; g.userData['w' + sx] = w; }
+      for (const sx of [-1, 1]) { const l = mesh(new THREE.CylinderGeometry(.03, .03, .2, 6), PM(0xffa21f), g); l.position.set(sx * .12, .08, 0); }
+      g.userData.kind = 'hop'; }
+    { const g = G.pets.pfrog = petG(), sk = PM(0x3fae5a);
+      const b = mesh(SPH, sk, g); b.scale.set(.5, .38, .42); b.position.y = .38;
+      for (const sx of [-1, 1]) { const e = mesh(SPH, sk, g); e.scale.setScalar(.15); e.position.set(sx * .2, .75, .15); }
+      eyes(g, 0, .78, .28, .06, .2);
+      const belly = mesh(SPH, PM(0xd9f0b8), g); belly.scale.set(.32, .26, .12); belly.position.set(0, .34, .34);
+      for (let r = 0; r < 4; r++) for (const sx of [-1, 1]) { const a = mesh(SPH, PM(0xbfe39a), g); a.scale.set(.07, .045, .04); a.position.set(sx * .07, .48 - r * .085, .45); }
+      for (const sx of [-1, 1]) { const l = mesh(SPH, sk, g); l.scale.set(.18, .1, .26); l.position.set(sx * .38, .1, .1); }
+      g.userData.kind = 'hop'; }
+    { const g = G.pets.pdragon = petG(), sk = PM(0x8a5cf0, { emissive: neon ? 0x4a20a0 : 0, emissiveIntensity: neon ? .4 : 0 });
+      g.position.set(1.6, 1.2, .6);
+      const b = mesh(SPH, sk, g); b.scale.set(.35, .42, .35);
+      const hd = mesh(SPH, sk, g); hd.scale.setScalar(.26); hd.position.set(0, .5, .12); eyes(g, 0, .55, .34, .05, .1);
+      const belly = mesh(SPH, PM(0xf3d36b), g); belly.scale.set(.22, .3, .1); belly.position.set(0, -.02, .28);
+      for (const sx of [-1, 1]) { const tr = mesh(SPH, PM(0xb08cff), g); tr.scale.set(.42, .32, .18); tr.position.set(sx * .42, .25, -.15); g.userData['w' + sx] = tr;
+        const hn = mesh(new THREE.ConeGeometry(.05, .2, 8), PM(0xf3d36b), g); hn.position.set(sx * .12, .78, .08); hn.rotation.z = -sx * .3; }
+      const tail = mesh(new THREE.ConeGeometry(.12, .55, 10), sk, g); tail.position.set(0, -.35, -.3); tail.rotation.x = -2.2;
+      g.userData.kind = 'fly'; }
     this.held = [G.trophy, G.shaker, G.chips, G.dumbbell, G.banana];
   }
   setGear(eq = {}, mood = this.mood) {
@@ -171,6 +216,7 @@ class Body {
     G.wrist.forEach(w => w.visible = eq.hands === 'wrist');
     G.dumbbell.visible = eq.hold === 'dumbbell' && mood !== 'fresh'; G.banana.visible = eq.hold === 'banana' && mood !== 'fresh';
     G.aura.visible = !!eq.aura && mood !== 'lazy'; G.auraGold.visible = eq.aura === 'auragold'; G.auraRain.visible = eq.aura === 'aurarain';
+    G.pets && Object.entries(G.pets).forEach(([k, g]) => g.visible = eq.pet === k);
     this.applySkin();
     G.headband.visible = eq.head === 'headband'; G.crown.visible = eq.head === 'crown';
     G.glasses.visible = eq.face === 'glasses';
@@ -242,6 +288,12 @@ class Body {
       G.cape.position.set(0, 4.55 + dY, -.05); G.cape.scale.set(Wc * 1.02, 1, .72 + .1 * bk);
       G.chain.position.set(0, 6.25 + dY, .05); G.chain.rotation.x = Math.PI / 2 + .35; G.chain.scale.set(.42 + .25 * bk, .36 + .12 * ch, 1);
       G.medal.position.set(0, 6.3 + dY, 0);
+      { const pg = this.eq && G.pets && G.pets[this.eq.pet];
+        if (pg && pg.visible) { const kd = pg.userData.kind, jump = pose * .6;
+          if (kd === 'fly') { pg.position.y = 1.2 + Math.sin(t * 2.2) * .15 + jump * .6; pg.rotation.y = Math.sin(t * .8) * .4 + pose * Math.PI; [-1, 1].forEach(sx => { const w = pg.userData['w' + sx]; if (w) w.rotation.z = sx * (Math.sin(t * 9) * .35); }); }
+          else if (kd === 'squash') { const ph = Math.abs(Math.sin(t * 3)); pg.position.y = -.2 + ph * .25 + jump; const bl = pg.userData.blob; if (bl) bl.scale.set(.5 * (1 + .12 * (1 - ph)), .42 * (1 - .12 * (1 - ph)), .5 * (1 + .12 * (1 - ph))); }
+          else { pg.position.y = -.2 + Math.abs(Math.sin(t * 3.2)) * .18 + jump; pg.rotation.y = -.25 + Math.sin(t * .7) * .25; [-1, 1].forEach(sx => { const w = pg.userData['w' + sx]; if (w) w.rotation.z = sx * (.4 + Math.abs(Math.sin(t * 8)) * .5 * pose); }); }
+        } }
       G.aura.rotation.y = t * .8; G.auraRain.position.y = Math.sin(t * 2) * .05;
       G.sweat.forEach(d => { const ph = ((t * .7 + d.userData.o / 3) % 1); d.position.set((d.userData.o - 1) * .32, .3 - ph * .9, .38 - Math.abs(d.userData.o - 1) * .12); });
     }

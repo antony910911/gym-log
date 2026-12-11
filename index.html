@@ -846,7 +846,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v35）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v36）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1439,9 +1439,10 @@ const ITEMS=[
  {id:'skgreen',s:'skin',n:'綠巨人膚色',r:'SR'},{id:'skalien',s:'skin',n:'外星人膚色',r:'SR'},{id:'skchoc',s:'skin',n:'巧克力膚色',r:'R'},{id:'skchrome',s:'skin',n:'鋼鐵人膚色',r:'SSR'},{id:'skgold',s:'skin',n:'黃金肌肉',r:'SSR'},
  {id:'shblack',s:'shorts',n:'黑色短褲',r:'N'},{id:'shpink',s:'shorts',n:'粉紅短褲',r:'N'},{id:'shblue',s:'shorts',n:'海軍藍短褲',r:'N'},{id:'shgold',s:'shorts',n:'金色短褲',r:'SR'},
  {id:'bigtraps',s:'body',n:'斜方肌超人',r:'SSR'},
+ {id:'pturtle',s:'pet',n:'啞鈴龜',r:'R'},{id:'pslime',s:'pet',n:'高蛋白史萊姆',r:'R'},{id:'pchick',s:'pet',n:'熱血雞胸雞',r:'SR'},{id:'pfrog',s:'pet',n:'八塊腹肌蛙',r:'SR'},{id:'pdragon',s:'pet',n:'斜方肌龍',r:'SSR'},
  {id:'auragold',s:'aura',n:'黃金光環',r:'SSR'},{id:'aurarain',s:'aura',n:'彩虹光環',r:'SSR'},
  ...TITLES.map((n,i)=>({id:'t'+i,s:'title',n,r:i<10?'N':i<24?'N':'R'}))];
-const SLOTS=[['head','頭'],['face','臉'],['ears','耳朵'],['neck','脖子'],['hands','手'],['waist','腰'],['back','背'],['hold','手上拿'],['skin','膚色'],['shorts','短褲'],['body','體型'],['aura','特效'],['title','稱號']];
+const SLOTS=[['head','頭'],['face','臉'],['ears','耳朵'],['neck','脖子'],['hands','手'],['waist','腰'],['back','背'],['hold','手上拿'],['skin','膚色'],['shorts','短褲'],['body','體型'],['aura','特效'],['pet','小怪獸夥伴'],['title','稱號']];
 const RW={N:55,R:28,SR:13,SSR:4},RCOL={N:'#7a7f8c',R:'#2f8fd8',SR:'#9b4bd8',SSR:'#e2a11b'};
 const COIN={N:1,R:3,SR:8,SSR:20},PRICE={N:10,R:30,SR:80,SSR:200},PITY=30;
 const game=()=>{S.game=S.game||{used:0,items:[],eq:{}};const G=S.game;G.items=G.items||[];G.eq=G.eq||{};G.used=G.used||0;G.coins=G.coins||0;G.pity=G.pity||0;return G};
@@ -1473,7 +1474,7 @@ $('#gspin').onclick=()=>{
  setTimeout(()=>{const it=spinOnce();if(!it){gachaUI();return}
   $('#gcapc').setAttribute('fill',RCOL[it.r]);$('#gcap').classList.add('on');
   const slot=SLOTS.find(s=>s[0]===it.s)[1];
-  $('#gres').innerHTML=`<span class="rr ${it.r}">${it.r}</span><b>${esc(it.n)}</b><p>${it.dup?`已經有了，換成 <b>${COIN[it.r]}</b> 蛋白幣`:it.s==='title'?'新稱號，會顯示在肌肉人旁邊':'新配件・'+slot}</p>${it.dup?'':'<button class="btn" id="gequip" style="margin-top:8px">馬上裝備</button>'}`;
+  $('#gres').innerHTML=`<span class="rr ${it.r}">${it.r}</span><b>${esc(it.n)}</b><p>${it.dup?`已經有了，換成 <b>${COIN[it.r]}</b> 蛋白幣`:it.s==='pet'?'新夥伴從蛋白膠囊裡蹦出來了！':it.s==='title'?'新稱號，會顯示在肌肉人旁邊':'新配件・'+slot}</p>${it.dup?'':'<button class="btn" id="gequip" style="margin-top:8px">馬上裝備</button>'}`;
   if(!it.dup)
   $('#gequip').onclick=()=>{game().eq[it.s]=it.id;putSettings();applyGear();toast('已裝備：'+it.n)};
   if(!it.dup&&(it.r==='SSR'||it.r==='SR'))confetti();sfx(it.dup?'spin':it.r==='SSR'?'win':'ding');renderShop();
