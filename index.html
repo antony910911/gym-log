@@ -555,6 +555,27 @@ nav button.on{color:var(--ink)!important;text-shadow:none!important}
 .btn.ghost{background:transparent!important;color:var(--ink)!important;border:2px solid color-mix(in srgb,var(--ink) 22%,transparent)!important;box-shadow:none!important}
 .btn.ghost:active{background:color-mix(in srgb,var(--ink) 8%,transparent)!important}
 [data-style=neon] .btn:not(.go):not(.ghost):not(.has){background:transparent!important;color:var(--acc)!important;border:2px solid var(--acc)!important}
+
+/* ===== 其他按鈕也改成貼紙風格：實心邊框＋錯位硬陰影，按下去壓進陰影 ===== */
+.btn:not(.go):not(.has):not(.ghost),.btn.ghost,.chip,.wopts button:not(.lock),.add,.lnk[data-redo],.lnk[data-askdel],.lnk[data-delw],.lnk[data-cancel],.mh button,.step button,.ach,.stylepick button,.demobar button{
+ transition:transform .12s ease,box-shadow .12s ease,background .2s,color .2s!important}
+.btn:not(.go):not(.has):not(.ghost){background:light-dark(#fff,#1d1d20)!important;color:var(--ink)!important;border:2px solid var(--ink)!important;box-shadow:3px 3px 0 var(--glow)!important;margin-right:3px}
+.btn.ghost{background:transparent!important;color:var(--ink)!important;border:2px solid color-mix(in srgb,var(--ink) 55%,transparent)!important;box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 28%,transparent)!important;margin-right:3px}
+.chip,.wopts button:not(.lock){border:2px solid var(--ink)!important;background:light-dark(#fff,#1d1d20)!important;box-shadow:2px 2px 0 var(--glow)!important}
+.wopts button.on{background:var(--ink)!important;color:var(--bg)!important}
+.add{border:2px dashed color-mix(in srgb,var(--ink) 40%,transparent)!important}
+.mh button,.step button{border:2px solid var(--ink)!important;background:light-dark(#fff,#1d1d20)!important;box-shadow:3px 3px 0 var(--glow)!important}
+.stylepick button{box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 25%,transparent)}
+.stylepick button.on{border-color:var(--ink)!important;box-shadow:3px 3px 0 var(--glow)}
+.btn:not(.go):not(.has):active,.chip:active,.wopts button:not(.lock):active,.mh button:active,.step button:active,.stylepick button:active{transform:translate(3px,3px)!important;box-shadow:0 0 0 transparent!important}
+.btn:disabled{opacity:.45;box-shadow:none!important}
+.seg{background:transparent!important;border:2px solid var(--ink)!important;padding:2px!important;box-shadow:3px 3px 0 color-mix(in srgb,var(--ink) 25%,transparent)!important;border-radius:14px}
+.seg button.on{background:var(--ink)!important;color:var(--bg)!important;box-shadow:none!important}
+.demobar button{box-shadow:2px 2px 0 #fff3d6}
+.demobar button:active{transform:translate(2px,2px);box-shadow:none}
+[data-style=neon] .btn:not(.go):not(.has):not(.ghost),[data-style=neon] .chip,[data-style=neon] .mh button,[data-style=neon] .step button{background:#0b1026!important;color:#eafcff!important;border-color:#00e5ff!important;box-shadow:3px 3px 0 #ff2bd6!important}
+[data-style=neon] .btn.ghost{color:#eafcff!important;border-color:rgba(0,229,255,.55)!important;box-shadow:3px 3px 0 rgba(255,43,214,.45)!important}
+[data-style=neon] .seg{border-color:#00e5ff!important}[data-style=neon] .seg button.on{background:#00e5ff!important;color:#05060f!important}
 @media (prefers-reduced-transparency:reduce){nav{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style>
 <script>
@@ -774,7 +795,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v24）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v25）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
