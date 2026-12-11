@@ -417,13 +417,13 @@ textarea{width:100%;min-height:64px;resize:vertical}
   <div class="gf"><label for="gbsto">存到哪個空間</label><select id="gbsto"><option value="">先按上面的連線</option></select></div>
   <div class="gf"><label for="gbdir">資料夾</label><input id="gbdir" autocomplete="off" placeholder="健身紀錄/備份"></div>
   <label class="tg"><input type="checkbox" id="gbon"> 開啟自動備份</label>
-  <div class="row" style="margin-top:10px"><button class="btn" id="gbsave">儲存設定</button><button class="btn" id="gbnow" style="background:none;color:var(--ink);border:1px solid var(--line)">立即備份</button></div>
+  <div class="row" style="margin-top:10px"><button class="btn" id="gbsave">儲存設定</button><button class="btn ghost" id="gbnow">立即備份</button></div>
   <p class="mute" id="gbst" style="margin:10px 0 0;font-size:14px"></p></div>
  <div class="card"><h3>備份</h3><p class="mute" style="margin:0 0 10px;font-size:14px" id="sinfo"></p>
-  <div class="row"><button class="btn" id="bak">匯出備份檔</button><button class="btn" id="copy" style="background:none;color:var(--ink);border:1px solid var(--line)">複製文字</button></div></div>
+  <div class="row"><button class="btn" id="bak">匯出備份檔</button><button class="btn ghost" id="copy">複製文字</button></div></div>
  <div class="card"><h3>匯入紀錄</h3><p class="mute" style="margin:0 0 10px;font-size:14px">從 Claude 版的「設定 → 複製全部紀錄」貼上，或選一個備份檔。相同的訓練不會重複加入。</p>
   <textarea id="imp" placeholder="把複製的紀錄貼在這裡" aria-label="貼上紀錄"></textarea>
-  <div class="row" style="margin-top:8px"><button class="btn" id="impgo">匯入貼上的紀錄</button><label class="btn" style="display:inline-flex;align-items:center;background:none;color:var(--ink);border:1px solid var(--line)">選備份檔<input type="file" id="impf" accept=".json,application/json" hidden></label></div></div>
+  <div class="row" style="margin-top:8px"><button class="btn" id="impgo">匯入貼上的紀錄</button><label class="btn ghost" style="display:inline-flex;align-items:center">選備份檔<input type="file" id="impf" accept=".json,application/json" hidden></label></div></div>
 </section>
 </main>
 
@@ -509,6 +509,41 @@ body.demo #sc main,body.demo .hero{padding-top:calc(env(safe-area-inset-top) + 5
 <div id="toast" role="status"></div>
 </div>
 
+<style>
+/* ===== 質感升級：按鈕、輸入框、毛玻璃底部選單 ===== */
+:root{--glow:#e8402a}
+.btn{position:relative;border-radius:14px;font-weight:700;letter-spacing:.01em;
+ background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 88%,var(--bg)) 0%,var(--ink) 100%);color:var(--bg);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,var(--bg) 22%,transparent),0 1px 2px rgba(0,0,0,.18),0 6px 16px -8px rgba(0,0,0,.45);
+ transition:transform .16s cubic-bezier(.3,.7,.4,1.4),box-shadow .2s,filter .2s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.965);filter:brightness(.96)}
+.btn:disabled{filter:saturate(.3);box-shadow:none}
+.btn.go,.banner,#gachab.has{background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 78%,#fff) 0%,var(--acc) 48%,color-mix(in srgb,var(--acc) 82%,#000) 100%);color:#fff;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(0,0,0,.18),0 10px 26px -10px color-mix(in srgb,var(--acc) 80%,transparent),0 2px 6px -2px color-mix(in srgb,var(--acc) 60%,transparent)}
+.btn.go::after,.banner::after{content:"";position:absolute;inset:1px 1px 52% 1px;border-radius:13px 13px 40% 40%/13px 13px 12px 12px;background:linear-gradient(180deg,rgba(255,255,255,.28),rgba(255,255,255,0));pointer-events:none}
+.banner{position:relative;border-radius:16px;overflow:hidden}
+.btn.ghost{background:color-mix(in srgb,var(--card) 72%,transparent);color:var(--ink);border:1px solid color-mix(in srgb,var(--ink) 13%,transparent);
+ box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 10%,transparent),0 4px 14px -8px rgba(0,0,0,.4);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.chip,.wopts button{transition:transform .15s,background .2s,border-color .2s;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 8%,transparent),0 2px 8px -4px rgba(0,0,0,.35)}
+.chip:active,.wopts button:active{transform:scale(.95)}
+.seg{border:0;padding:3px;border-radius:14px;background:color-mix(in srgb,var(--ink) 7%,var(--card));box-shadow:inset 0 1px 3px rgba(0,0,0,.25)}
+.seg button{border-radius:11px;background:none;transition:background .25s,color .25s,box-shadow .25s}
+.seg button.on{background:linear-gradient(180deg,color-mix(in srgb,var(--ink) 90%,var(--bg)),var(--ink));color:var(--bg);box-shadow:0 2px 8px -2px rgba(0,0,0,.45),inset 0 1px 0 color-mix(in srgb,var(--bg) 25%,transparent)}
+input,select,textarea{border-radius:12px;border:1px solid color-mix(in srgb,var(--ink) 12%,transparent);background:color-mix(in srgb,var(--ink) 4%,var(--card));box-shadow:inset 0 1px 2px rgba(0,0,0,.18);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--acc);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent),inset 0 1px 2px rgba(0,0,0,.18)}
+.card,.gcard,.ex,.wo,.kpi,.timer,.avc{box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 6%,transparent),0 10px 30px -22px rgba(0,0,0,.6)}
+.add{border-radius:12px;transition:background .2s,color .2s}.add:active{background:color-mix(in srgb,var(--acc) 10%,transparent);color:var(--acc)}
+/* 底部選單：毛玻璃＋依分頁變色的光暈 */
+nav{background:color-mix(in srgb,var(--card) 58%,transparent)!important;-webkit-backdrop-filter:blur(24px) saturate(185%);backdrop-filter:blur(24px) saturate(185%);
+ border:1px solid color-mix(in srgb,var(--ink) 11%,transparent)!important;
+ box-shadow:0 14px 34px -10px color-mix(in srgb,var(--glow) 55%,transparent),0 4px 22px -6px color-mix(in srgb,var(--glow) 35%,transparent),0 2px 8px rgba(0,0,0,.22),inset 0 1px 0 color-mix(in srgb,#fff 16%,transparent)!important;
+ transition:box-shadow .6s ease}
+nav::before{content:"";position:absolute;left:16%;right:16%;bottom:-20px;height:18px;border-radius:50%;background:var(--glow);filter:blur(16px);opacity:.38;z-index:-1;transition:background .6s ease;pointer-events:none}
+.nind{background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 26%,transparent),color-mix(in srgb,var(--glow) 14%,transparent))!important;box-shadow:inset 0 1px 0 color-mix(in srgb,#fff 18%,transparent),0 0 18px -4px color-mix(in srgb,var(--glow) 60%,transparent)!important;transition:transform .5s cubic-bezier(.34,1.4,.64,1),width .5s cubic-bezier(.34,1.4,.64,1),background .6s,box-shadow .6s!important}
+nav button.on{color:var(--glow)!important;transition:color .5s}
+.app::after{height:calc(70px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,color-mix(in srgb,var(--bg) 70%,transparent) 70%)}
+@media (prefers-reduced-transparency:reduce){nav{background:var(--card)!important;-webkit-backdrop-filter:none;backdrop-filter:none}}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -726,7 +761,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v21）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v22）紀錄只存在這支手機裡。刪除 app 或清除 Safari 資料會遺失，建議每個月匯出一次備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 function runTick(){
@@ -891,6 +926,7 @@ function go(t){
  tab=t;document.querySelectorAll('nav button').forEach(x=>{x.classList.toggle('on',x.dataset.tab===t);x.classList.remove('pop')});
  const nb=document.querySelector(`nav button[data-tab="${t}"]`);if(moved&&nb){void nb.offsetWidth;nb.classList.add('pop')}
  placeInd(moved);
+ {const neonOn=document.documentElement.dataset.style==='neon',C=neonOn?{log:'#00e5ff',home:'#ff2bd6',hist:'#7c5cff',month:'#00e5ff',set:'#ff2bd6'}:{log:'#e8402a',home:'#ff8a1f',hist:'#2f8fd8',month:'#9b4bd8',set:'#2fbf71'};document.documentElement.style.setProperty('--glow',C[t]||C.log)}
  SC.style.setProperty('--dir',dir);
  document.querySelectorAll('section.v').forEach(s=>{const on=s.id==='v-'+t||(t==='home'&&(s.id==='v-prog'||s.id==='v-av'||s.id==='v-game'));s.classList.toggle('on',on);s.classList.remove('enter');if(on&&moved){void s.offsetWidth;s.classList.add('enter')}});
  const hero=$('.hero');hero.classList.remove('enter');if(t==='home'&&moved){void hero.offsetWidth;hero.classList.add('enter')}
@@ -1379,6 +1415,7 @@ function setStyle(s){
  try{localStorage.setItem('gym-style',s)}catch(e){}
  const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',s==='neon'?'#05060f':'#161616');
  document.querySelectorAll('#stylepick button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
+ document.documentElement.style.setProperty('--glow',s==='neon'?'#00e5ff':'#e8402a');
  drawChart();
  if(typeof AV3!=='undefined'&&AV3)AV3.restyle();
 }
