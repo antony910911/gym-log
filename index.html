@@ -430,7 +430,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
    <button data-s="neon"><div class="sw" style="background:#05060f"><i style="height:40%;background:#0a4a63"></i><i style="height:70%;background:#00e5ff;box-shadow:0 0 8px #00e5ff"></i><i style="height:100%;background:#ff2bd6;box-shadow:0 0 8px #ff2bd6"></i></div><b>科幻霓虹</b></button>
   </div><label class="tg" style="margin-top:12px"><input type="checkbox" id="sndon"> 秀肌肉時播放音效</label>
   <label class="tg"><input type="checkbox" id="sndsil"> iPhone 開靜音時也要播放</label>
-  <p class="mute" style="margin:0 0 8px;font-size:13px">打開後靜音也聽得到，但可能暫停音樂</p>
+  <p class="mute" style="margin:0 0 8px;font-size:13px">打開後靜音也聽得到，但會讓正在播的音樂停掉。關著的話音效會跟音樂一起播，靜音時沒有音效。</p>
   <button class="btn ghost" id="sndtest" style="width:100%">測試音效</button></div>
  <div class="card" id="gbc"><h3>自動備份到 GrabIt</h3>
   <p class="mute" style="margin:0 0 10px;font-size:14px">存訓練後自動備份到 GrabIt</p>
@@ -912,7 +912,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v45）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v46）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1560,12 +1560,13 @@ $('#wclose').onclick=()=>{$('#ward').hidden=true};$('#ward').onclick=e=>{if(e.ta
 $('#wlist').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;const G=game();if(b.dataset.i)G.eq[b.dataset.s]=b.dataset.i;else delete G.eq[b.dataset.s];putSettings();applyGear()});
 // 音效：用 Web Audio 現場合成，不用下載檔案
 let actx=null;
-const sndSil=()=>{try{return localStorage.getItem('gym-sound-silent')!=='off'}catch(e){return true}};
+// 預設關閉：iPhone 的「靜音也播放」模式會把背景音樂停掉，只有使用者自己打開才用
+const sndSil=()=>{try{return localStorage.getItem('gym-sound-silent2')==='on'}catch(e){return false}};
 const sndOn=()=>{try{return localStorage.getItem('gym-sound')!=='off'}catch(e){return true}};
 // iPhone 的音訊模式只在需要時設定一次，不再每次播放都來回切換（切換會讓音訊中斷、之後就沒聲音）
 function audioMode(){
  const ses=navigator.audioSession;if(!ses)return;
- const want=((typeof lockAudio!=='undefined'&&lockAudio&&!lockAudio.paused)||(sndOn()&&sndSil()))?'playback':'auto';
+ const want=((typeof lockAudio!=='undefined'&&lockAudio&&!lockAudio.paused)||(sndOn()&&sndSil()))?'playback':'ambient';
  try{if(ses.type!==want)ses.type=want}catch(e){}
 }
 function newCtx(){try{if(actx&&actx.state!=='closed')actx.close().catch(()=>{})}catch(e){}actx=new(window.AudioContext||window.webkitAudioContext)();audioUnlock.done=false}
@@ -1597,7 +1598,7 @@ function playSfx(kind){
  else if(kind==='win'){[523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.1,.5,'triangle',.7));crowd(.4,1.6)}
 }
 $('#sndon').checked=sndOn();$('#sndon').onchange=e=>{try{localStorage.setItem('gym-sound',e.target.checked?'on':'off')}catch(x){}audioMode();if(e.target.checked)sfx('ding')};
-$('#sndsil').checked=sndSil();$('#sndsil').onchange=e=>{try{localStorage.setItem('gym-sound-silent',e.target.checked?'on':'off')}catch(x){}audioMode()};
+$('#sndsil').checked=sndSil();$('#sndsil').onchange=e=>{try{localStorage.setItem('gym-sound-silent2',e.target.checked?'on':'off')}catch(x){}audioMode()};
 $('#sndtest').onclick=()=>{if(!sndOn()){toast('先打開「秀肌肉時播放音效」');return}sfx('pose');toast(navigator.audioSession?'有聽到號角和歡呼聲嗎？':'有聽到號角和歡呼聲嗎？聽不到的話請確認音量')};
 /* ---------- 年度回顧 ---------- */
 function wrapYear(){const y=new Date().getFullYear();if(!W.some(w=>pd(w.date).getFullYear()===y)&&W.some(w=>pd(w.date).getFullYear()===y-1))return y-1;return y}
