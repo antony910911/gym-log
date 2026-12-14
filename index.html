@@ -135,6 +135,8 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .prev{font-size:13px;color:var(--mute);margin:2px 0 8px}
 .set{display:grid;grid-template-columns:22px minmax(0,1fr) 26px minmax(0,1fr) 26px 40px;gap:6px;align-items:center;margin:6px 0}
 .set input{width:100%;text-align:right;padding:8px 10px}
+.set.c3{grid-template-columns:22px repeat(3,minmax(0,1fr)) 32px;gap:6px}
+.set.chd{margin:2px 0 -2px;font-size:12px;color:var(--mute);text-align:center;white-space:nowrap}
 .sn{color:var(--mute);font-size:14px;text-align:center}
 .x{font-size:13px;color:var(--mute)}
 .del{border:0;background:none;font-size:22px;color:var(--mute);min-height:44px}
@@ -800,7 +802,8 @@ function lastFor(name){
 }
 const LB=0.45359237,r5=x=>Math.round(x*2)/2;
 const lbOf=s=>s.lb!==undefined&&s.lb!==''?+s.lb:r5((+s.w||0)/LB);
-const setTxt=(it,s)=>it.k==='c'?`${fmt(s.w)} 分${s.r?' · '+fmt(s.r)+' km':''}`:it.u==='lb'?`${fmt(lbOf(s))}磅 × ${s.r}`:`${fmt(s.w)}kg × ${s.r}`;
+const cTxt=s=>[s.w?fmt(s.w)+' 分':'',s.spd?fmt(s.spd)+' km/h':'',s.inc?'坡度 '+fmt(s.inc)+'%':'',s.r?fmt(s.r)+' km':''].filter(Boolean).join(' · ')||'—';
+const setTxt=(it,s)=>it.k==='c'?cTxt(s):it.u==='lb'?`${fmt(lbOf(s))}磅 × ${s.r}`:`${fmt(s.w)}kg × ${s.r}`;
 const eachF=it=>it&&it.each?2:1;
 function unitOf(name){for(const w of sorted().reverse()){const it=(w.items||[]).find(i=>i.n===name);if(it)return it.u==='lb'?'lb':'kg'}return S.unit==='lb'?'lb':'kg'}
 function bestSet(it){return it.sets.reduce((b,s)=>!b||s.w>b.w||(s.w===b.w&&s.r>b.r)?s:b,null)}
@@ -823,6 +826,8 @@ function renderTop(){
 
 /* ---------- 記錄 ---------- */
 function renderLog(){
+ // 部位是有氧但還是重量欄位、而且還沒填的，自動換成有氧欄位
+ draft.items.forEach(it=>{if(it.p==='有氧'&&it.k!=='c'&&it.sets.every(x=>!x.w&&!x.r)){it.k='c';delete it.each;it.sets=it.sets.map(()=>({w:'',r:'',spd:'',inc:''}))}});
  {const ed=!!draft.editId;$('#editbar').hidden=!ed;if(ed){const d=pd(draft.date);$('#editt').textContent=`正在編輯 ${d.getMonth()+1}/${d.getDate()} 的紀錄`}$('#save').textContent=ed?'儲存修改':'練完了'}
  $('#tpls').innerHTML=S.templates.length?S.templates.map((x,i)=>`<button class="chip" data-tpl="${i}">${esc(x.name)}</button>`).join(''):'';
  $('#ldate').value=draft.date;
@@ -843,15 +848,15 @@ function itemHTML(it,i){
  const c=it.k==='c',L=lastFor(it.n);
  const prev=L?`上次 ${L.w.date.slice(5).replace('-','/')}：${L.it.sets.map(s=>setTxt(L.it,s)).join('、')}`:'第一次練這個動作';
  const ul=it.u==='lb'?'磅':'kg';
- const rows=it.sets.map((s,j)=>`<div class="set"><span class="sn num">${j+1}</span><input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="w" value="${esc(s.w)}" placeholder="${c?'分鐘':it.each?'單手重量':'重量'}" aria-label="${c?'分鐘':'重量'}"><span class="x">${c?'分':ul}</span><input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${c?'公里':'次數'}" aria-label="${c?'公里':'次數'}"><span class="x">${c?'km':'次'}</span><button class="del" data-dels="${i},${j}" aria-label="刪除第 ${j+1} 組">×</button></div>`).join('');
+ const rows=c?`<div class="set c3 chd"><span></span><span>時間（分）</span><span>速度（km/h）</span><span>坡度（%）</span><span></span></div>`+it.sets.map((s,j)=>`<div class="set c3"><span class="sn num">${j+1}</span>${[['w','時間'],['spd','速度'],['inc','坡度']].map(([f,ph])=>`<input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="${f}" value="${esc(s[f]??'')}" placeholder="${ph}" aria-label="${ph}">`).join('')}<button class="del" data-dels="${i},${j}" aria-label="刪除第 ${j+1} 段">×</button></div>`).join(''):it.sets.map((s,j)=>`<div class="set"><span class="sn num">${j+1}</span><input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="w" value="${esc(s.w)}" placeholder="${c?'分鐘':it.each?'單手重量':'重量'}" aria-label="${c?'分鐘':'重量'}"><span class="x">${c?'分':ul}</span><input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${c?'公里':'次數'}" aria-label="${c?'公里':'次數'}"><span class="x">${c?'km':'次'}</span><button class="del" data-dels="${i},${j}" aria-label="刪除第 ${j+1} 組">×</button></div>`).join('');
  const ps=PARTS.map(p=>`<option${p===ipart(it)?' selected':''}>${p}</option>`).join('');
- return`<div class="ex"><div class="exh"><span><b>${esc(it.n)}</b><select class="pp" data-pi="${i}" aria-label="訓練部位">${ps}</select></span><button class="lnk" data-delx="${i}">移除</button></div>${c?'':`<div class="uopt"><button class="ut${it.u!=='lb'?' on':''}" data-u="${i}" data-v="kg">kg</button><button class="ut${it.u==='lb'?' on':''}" data-u="${i}" data-v="lb">磅</button><button class="ut eh${it.each?' on':''}" data-each="${i}">${it.each?'✓ ':''}單手（左右各一）</button></div>`}<div class="prev">${esc(prev)}</div>${rows}<button class="add" data-adds="${i}">＋ 加一組</button></div>`;
+ return`<div class="ex"><div class="exh"><span><b>${esc(it.n)}</b><select class="pp" data-pi="${i}" aria-label="訓練部位">${ps}</select></span><button class="lnk" data-delx="${i}">移除</button></div>${c?'':`<div class="uopt"><button class="ut${it.u!=='lb'?' on':''}" data-u="${i}" data-v="kg">kg</button><button class="ut${it.u==='lb'?' on':''}" data-u="${i}" data-v="lb">磅</button><button class="ut eh${it.each?' on':''}" data-each="${i}">${it.each?'✓ ':''}單手（左右各一）</button></div>`}<div class="prev">${esc(prev)}</div>${rows}<button class="add" data-adds="${i}">${c?'＋ 加一段':'＋ 加一組'}</button></div>`;
 }
 function addExercise(name){
  name=name.trim();if(!name)return;
- const k=CARDIO.has(name)?'c':'w',L=lastFor(name);
+ const k=CARDIO.has(name)||partOf(name)==='有氧'?'c':'w',L=lastFor(name);
  const u=L?(L.it.u==='lb'?'lb':'kg'):(S.unit==='lb'?'lb':'kg'),each=L?!!L.it.each:/啞鈴|dumbbell|\bDB\b/i.test(name);
- const sets=L?L.it.sets.map(s=>({w:k==='c'?s.w:(u==='lb'?lbOf(s):s.w),r:s.r})):[{w:'',r:''}];
+ const sets=L?L.it.sets.map(s=>k==='c'?{w:s.w,r:s.r,spd:s.spd??'',inc:s.inc??''}:{w:u==='lb'?lbOf(s):s.w,r:s.r}):[{w:'',r:''}];
  draft.items.push({n:name,k,p:partOf(name),u,each,sets});keepDraft();renderLog();
 }
 
@@ -862,7 +867,7 @@ function renderHist(){
  sorted().forEach(w=>(w.items||[]).forEach(it=>{if(it.k==='c')return;const m=Math.max(...it.sets.map(s=>s.w));if(best[it.n]!==undefined&&m>best[it.n])pr.add(w.id+'|'+it.n);if(best[it.n]===undefined||m>best[it.n])best[it.n]=m}));
  $('#hist').innerHTML=sorted().reverse().map(w=>{
   const d=pd(w.date);
-  const li=(w.items||[]).map(it=>{const b=bestSet(it);return`<li><span>${esc(it.n)}${it.each?'<small class="mute">（單手）</small>':''}${pr.has(w.id+'|'+it.n)?'<span class="pr">PR</span>':''}</span><span class="num">${it.sets.length} 組 · ${esc(it.k==='c'?setTxt(it,b):'最重 '+setTxt(it,b))}</span></li>`}).join('');
+  const li=(w.items||[]).map(it=>{const b=bestSet(it);return`<li><span>${esc(it.n)}${it.each?'<small class="mute">（單手）</small>':''}${pr.has(w.id+'|'+it.n)?'<span class="pr">PR</span>':''}</span><span class="num">${it.sets.length} ${it.k==='c'?'段':'組'} · ${esc(it.k==='c'?setTxt(it,b):'最重 '+setTxt(it,b))}</span></li>`}).join('');
   const del=pendingDel===w.id?`<button class="lnk" data-cancel="1">取消</button><button class="lnk" style="color:var(--acc);font-weight:700" data-delw="${esc(w.id)}">確定刪除</button>`:pendingTpl===w.id?`<form class="htpl" data-tplw="${esc(w.id)}"><input placeholder="模板名稱，例如：推日" aria-label="模板名稱" required><button class="btn" type="submit">存</button><button class="lnk" type="button" data-cancel="1">取消</button></form>`:`<button class="lnk" data-edit="${esc(w.id)}">編輯</button><button class="lnk" data-mktpl="${esc(w.id)}">存成模板</button><button class="lnk" data-redo="${esc(w.id)}">再練一次</button><button class="lnk" data-askdel="${esc(w.id)}">刪除</button>`;
   return`<div class="wo"><div class="woh"><b class="num">${d.getMonth()+1}/${d.getDate()} <span class="mute" style="font-family:'Noto Sans TC';font-size:14px;font-weight:400">星期${WD[(d.getDay()+6)%7]}</span></b><span class="mute" style="font-size:14px;text-align:right">${esc([...new Set((w.items||[]).map(ipart))].join('・'))}${w.min?` · <span class="num">${w.min}</span> 分鐘`:''}</span></div><ul>${li}</ul>${w.note?`<p class="wnote">${esc(w.note)}</p>`:''}<div class="acts">${del}</div></div>`}).join('');
 }
@@ -912,7 +917,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v47）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v48）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1102,7 +1107,7 @@ addEventListener('resize',()=>placeInd(false));
 requestAnimationFrame(()=>placeInd(false));document.fonts&&document.fonts.ready.then(()=>placeInd(false));
 $('#items').addEventListener('input',e=>{const t=e.target;if(!t.dataset.f)return;draft.items[t.dataset.i].sets[t.dataset.j][t.dataset.f]=t.value;keepDraft()});
 $('#items').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
- if(t.dataset.adds){const it=draft.items[t.dataset.adds],l=it.sets[it.sets.length-1]||{w:'',r:''};it.sets.push({w:l.w,r:l.r})}
+ if(t.dataset.adds){const it=draft.items[t.dataset.adds],l=it.sets[it.sets.length-1]||{w:'',r:''};it.sets.push(it.k==='c'?{w:l.w,r:'',spd:l.spd??'',inc:l.inc??''}:{w:l.w,r:l.r})}
  if(t.dataset.dels){const[i,j]=t.dataset.dels.split(',').map(Number);draft.items[i].sets.splice(j,1);if(!draft.items[i].sets.length)draft.items.splice(i,1)}
  if(t.dataset.delx)draft.items.splice(+t.dataset.delx,1);
  if(t.dataset.u!==undefined){const it=draft.items[+t.dataset.u],nu=t.dataset.v;if((it.u||'kg')!==nu){it.sets.forEach(s=>{const v=parseFloat(s.w);if(isFinite(v))s.w=nu==='lb'?r5(v/LB):Math.round(v*LB*10)/10});it.u=nu}}
@@ -1117,7 +1122,7 @@ $('#ldate').onchange=e=>{draft.date=e.target.value||today();keepDraft()};
 $('#note').oninput=e=>{draft.note=e.target.value;keepDraft()};
 $('#editx').onclick=()=>{draft=newDraft();keepDraft();renderLog();go('hist');toast('已取消編輯')};
 $('#save').onclick=()=>{
- const items=draft.items.map(it=>{const lb=it.k!=='c'&&it.u==='lb';const o={n:it.n,k:it.k,p:ipart(it),sets:it.sets.map(s=>{const v=Number(s.w)||0,r=Number(s.r)||0;return lb?{w:Math.round(v*LB*100)/100,lb:v,r}:{w:v,r}}).filter(s=>s.w>0||s.r>0)};if(lb)o.u='lb';if(it.each&&it.k!=='c')o.each=true;return o}).filter(it=>it.sets.length);
+ const items=draft.items.map(it=>{const lb=it.k!=='c'&&it.u==='lb';const o={n:it.n,k:it.k,p:ipart(it),sets:it.sets.map(s=>{const v=Number(s.w)||0,r=Number(s.r)||0;if(it.k==='c'){const sp=Number(s.spd)||0,ic=Number(s.inc)||0,o2={w:v,r:sp&&v?Math.round(sp*v/60*100)/100:r};if(sp)o2.spd=sp;if(ic)o2.inc=ic;return o2}return lb?{w:Math.round(v*LB*100)/100,lb:v,r}:{w:v,r}}).filter(s=>s.w>0||s.r>0)};if(lb)o.u='lb';if(it.each&&it.k!=='c')o.each=true;return o}).filter(it=>it.sets.length);
  if(!items.length){toast('先加入動作並填入至少一組');return}
  const min=Number(draft.min)||(draft.start?Math.round((Date.now()-draft.start)/60000):0);
  const editing=draft.editId;
@@ -1144,7 +1149,9 @@ $('#hist').addEventListener('click',e=>{const t=e.target.closest('button');if(!t
  if(t.dataset.delw){pendingDel=null;dropWorkout(t.dataset.delw);toast('已刪除')}
  if(t.dataset.redo){const w=W.find(x=>x.id===t.dataset.redo);draft={date:today(),note:'',items:JSON.parse(JSON.stringify(w.items)).map(it=>(it.u==='lb'&&it.k!=='c'?{...it,sets:it.sets.map(s=>({w:lbOf(s),r:s.r}))}:it))};keepDraft();document.querySelector('nav [data-tab=log]').click();toast('已帶入上次的菜單')}
 });
-$('#items').addEventListener('change',e=>{const t=e.target;if(t.dataset.pi===undefined)return;const it=draft.items[+t.dataset.pi];it.p=t.value;keepDraft();
+$('#items').addEventListener('change',e=>{let t=e.target;if(t.dataset.pi===undefined)return;const pi=+t.dataset.pi,it=draft.items[pi];it.p=t.value;
+ const nk=it.p==='有氧'?'c':'w';if(it.k!==nk){it.k=nk;if(nk==='c'){it.sets=it.sets.map(()=>({w:'',r:'',spd:'',inc:''}));delete it.each}else it.sets=it.sets.map(()=>({w:'',r:''}));keepDraft();renderLog();t=document.querySelector(`[data-pi="${pi}"]`);if(!t)return}
+ keepDraft();
  const n=W.reduce((a,w)=>a+(w.items||[]).filter(x=>x.n===it.n&&ipart(x)!==it.p&&w.id!==draft.editId).length,0);
  const box=t.closest('.ex').querySelector('.pfix');if(box)box.remove();
  if(n){const d=document.createElement('div');d.className='pfix';d.innerHTML=`過去有 ${n} 筆「${esc(it.n)}」記成別的部位，要一起改成<b>${esc(it.p)}</b>嗎？<button class="lnk" data-pfix="${esc(it.n)}" data-pv="${esc(it.p)}">一起改</button>`;t.closest('.exh').after(d)}});
