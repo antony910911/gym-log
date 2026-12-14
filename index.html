@@ -754,6 +754,8 @@ let W=[],S={goal:3,templates:[]},mode='loading',db=null,uid=null,tab='log',metri
 const newDraft=()=>({date:today(),items:[],note:''});
 let draft=LS.get('gym-draft',null)||newDraft();
 const keepDraft=()=>LS.set('gym-draft',draft);
+// 新的一筆沒有手動改過日期時，日期跟著「今天」走，不會停在上次存檔那天
+function freshDate(force){if(draft.editId||draft.dateManual)return;const t=today();if(draft.date!==t&&(force||(!draft.items.length&&!draft.start))){draft.date=t;keepDraft()}}
 const wPath=()=>'data/users/'+uid+'/lists/workouts';
 
 function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2200)}
@@ -826,6 +828,7 @@ function renderTop(){
 
 /* ---------- 記錄 ---------- */
 function renderLog(){
+ freshDate();
  // 部位是有氧但還是重量欄位、而且還沒填的，自動換成有氧欄位
  draft.items.forEach(it=>{if(it.p==='有氧'&&it.k!=='c'&&it.sets.every(x=>!x.w&&!x.r)){it.k='c';delete it.each;it.sets=it.sets.map(()=>({w:'',r:'',spd:'',inc:''}))}});
  {const ed=!!draft.editId;$('#editbar').hidden=!ed;if(ed){const d=pd(draft.date);$('#editt').textContent=`正在編輯 ${d.getMonth()+1}/${d.getDate()} 的紀錄`}$('#save').textContent=ed?'儲存修改':'練完了'}
@@ -854,6 +857,7 @@ function itemHTML(it,i){
 }
 function addExercise(name){
  name=name.trim();if(!name)return;
+ if(!draft.items.length&&!draft.start)freshDate(true);
  const k=CARDIO.has(name)||partOf(name)==='有氧'?'c':'w',L=lastFor(name);
  const u=L?(L.it.u==='lb'?'lb':'kg'):(S.unit==='lb'?'lb':'kg'),each=L?!!L.it.each:/啞鈴|dumbbell|\bDB\b/i.test(name);
  const sets=L?L.it.sets.map(s=>k==='c'?{w:s.w,r:s.r,spd:s.spd??'',inc:s.inc??''}:{w:u==='lb'?lbOf(s):s.w,r:s.r}):[{w:'',r:''}];
@@ -917,7 +921,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v48）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v49）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1118,7 +1122,7 @@ $('#tpls').addEventListener('click',e=>{const t=e.target.closest('[data-tpl]');i
  const tp=S.templates[+t.dataset.tpl];tp.items.forEach(x=>{if(!draft.items.some(i=>i.n===x.n))addExercise(x.n)});toast('已帶入「'+tp.name+'」');
 });
 $('#addf').onsubmit=e=>{e.preventDefault();addExercise($('#exname').value);$('#exname').value=''};
-$('#ldate').onchange=e=>{draft.date=e.target.value||today();keepDraft()};
+$('#ldate').onchange=e=>{draft.date=e.target.value||today();draft.dateManual=draft.date!==today();keepDraft()};
 $('#note').oninput=e=>{draft.note=e.target.value;keepDraft()};
 $('#editx').onclick=()=>{draft=newDraft();keepDraft();renderLog();go('hist');toast('已取消編輯')};
 $('#save').onclick=()=>{
@@ -1197,7 +1201,7 @@ $('#lockshow').onchange=e=>{try{localStorage.setItem('gym-lockshow',e.target.che
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&draft.start&&lockOn()&&lockAudio&&!lockAudio.paused)lockMeta()});
 $('#tbtn').onclick=()=>{
  if(draft.start){draft.min=draft.manual?draft.min:Math.max(1,Math.round((Date.now()-draft.start)/60000));draft.start=null;toast(`已停止，記為 ${draft.min} 分鐘`)}
- else{draft.start=Date.now()-(draft.manual?0:(Number(draft.min)||0)*60000);draft.manual=false;toast(lockOn()?'開始計時，點亮螢幕就能看到時間':'開始計時，可以放心切到別的 app')}
+ else{if(!draft.items.length)freshDate(true);draft.start=Date.now()-(draft.manual?0:(Number(draft.min)||0)*60000);draft.manual=false;toast(lockOn()?'開始計時，點亮螢幕就能看到時間':'開始計時，可以放心切到別的 app')}
  keepDraft();renderLog();
  if(draft.start)lockStart();else lockStop();
 };
