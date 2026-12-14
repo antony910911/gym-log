@@ -912,7 +912,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v46）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v47）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1570,20 +1570,23 @@ function audioMode(){
  try{if(ses.type!==want)ses.type=want}catch(e){}
 }
 function newCtx(){try{if(actx&&actx.state!=='closed')actx.close().catch(()=>{})}catch(e){}actx=new(window.AudioContext||window.webkitAudioContext)();audioUnlock.done=false}
-// iPhone 要在使用者點擊時建立並喚醒音訊，否則之後播不出聲音
+// iPhone 要在使用者點擊時先建立音訊（之後才播得出聲音），建立完就讓它睡著；
+// 只有真的要播音效時才喚醒，播完幾秒後再睡，這樣切出去再回來、平常點畫面都不會打斷正在播的音樂
+function audioIdle(){clearTimeout(audioIdle.t);audioIdle.t=setTimeout(()=>{try{if(actx&&actx.state==='running')actx.suspend().catch(()=>{})}catch(e){}},4000)}
 function audioUnlock(){
- try{audioMode();
-  if(!actx||actx.state==='closed')newCtx();
-  if(actx.state!=='running')actx.resume().catch(()=>{});
-  if(!audioUnlock.done){const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0);audioUnlock.done=true}
+ try{if(actx&&actx.state!=='closed'&&audioUnlock.done)return true;
+  audioMode();if(!actx||actx.state==='closed')newCtx();
+  actx.resume().catch(()=>{});
+  const b=actx.createBuffer(1,1,22050),s=actx.createBufferSource();s.buffer=b;s.connect(actx.destination);s.start(0);audioUnlock.done=true;audioIdle();
   return true}catch(e){return false}
 }
-['pointerdown','touchend','click'].forEach(ev=>document.addEventListener(ev,()=>{if(sndOn())audioUnlock()},{passive:true,capture:true}));
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&actx&&actx.state!=='running')actx.resume().catch(()=>{})});
+['pointerdown','touchend'].forEach(ev=>document.addEventListener(ev,function f(){if(sndOn()&&audioUnlock()){document.removeEventListener('pointerdown',f,true);document.removeEventListener('touchend',f,true)}},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&actx&&actx.state==='running'){clearTimeout(audioIdle.t);actx.suspend().catch(()=>{})}});
 function sfx(kind){
  if(!sndOn()||!audioUnlock())return;
+ audioMode();audioIdle();
  if(actx.state==='running'){playSfx(kind);return}
- // 被來電、切 app 等打斷時：先喚醒，喚不醒就換一個新的音訊再播
+ // 睡著或被來電、切 app 打斷時：先喚醒，喚不醒就換一個新的音訊再播
  let done=false;const go=()=>{if(done)return;done=true;playSfx(kind)};
  actx.resume().then(go).catch(()=>{});
  setTimeout(()=>{if(done)return;if(actx.state!=='running'){try{newCtx();audioUnlock();actx.resume().catch(()=>{})}catch(e){return}}go()},250);
