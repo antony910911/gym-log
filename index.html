@@ -345,6 +345,8 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .set .ck{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:none;color:var(--mute);font-size:13px;padding:0;display:grid;place-items:center}
 .set .ck.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
 .set.done input{opacity:.55}
+.nsum{font-size:14px;color:var(--mute);margin:0 0 8px}.nsg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nsg .btn{min-height:36px;padding:0 14px}
+#nq{width:100%;margin:8px 0 2px}#nq[hidden]{display:none}.nall{display:block;margin:8px 0 0;padding:0}
 .ted{border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0}.tedn{width:100%;font-weight:700;margin-bottom:6px}.tedr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
 .tadd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0}.tedb{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .exa{display:flex;gap:2px;align-items:center}.exa .mv{min-width:34px;font-size:17px}
@@ -419,7 +421,8 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <div class="card"><h3>每週目標</h3><p class="mute" style="margin:0;font-size:14px">每週練到幾次算達標</p>
   <div class="step"><button id="gm" aria-label="減少">−</button><span class="num" id="goal">3</span><span>次 / 週</span><button id="gp" aria-label="增加">＋</button></div></div>
  <div class="card"><h3>我的模板</h3><div id="tlist"></div></div>
- <div class="card"><h3>動作名稱</h3><p class="mute" style="margin:0 0 8px;font-size:13px">同一個動作打成兩個名字，改成一樣就會合併，紀錄和 PR 一起算。</p><div id="nlist"></div></div>
+ <div class="card"><h3>動作名稱</h3><div id="nsum" class="nsum"></div><div id="nsug"></div>
+  <input id="nq" type="search" placeholder="搜尋動作來改名" aria-label="搜尋動作" autocomplete="off"><div id="nlist"></div></div>
  <div class="card" id="bodyc"><h3>身體資料（校正肌肉量）</h3>
   <p class="mute" style="margin:0 0 8px;font-size:14px">填體脂最準，沒有就選經歷</p>
   <div class="seg" id="bsex" style="margin:0 0 6px"><button data-v="m" class="on">男</button><button data-v="f">女</button></div>
@@ -1004,11 +1007,9 @@ function renderSet(){
   <form class="tadd" data-tadd="${i}"><input list="exlist" placeholder="加一個動作" aria-label="加一個動作"><button class="btn" type="submit">加</button></form>
   <div class="tedb"><button class="lnk" data-deltpl="${i}">刪除這個模板</button><button class="btn" data-tdone="1">完成</button></div></div>`
   :`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><span class="exa"><button class="lnk" data-edtpl="${i}">編輯</button><button class="lnk" data-deltpl="${i}">刪除</button></span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。到歷史裡按「存成模板」就會出現在這裡。</p>';
- // 動作名稱：同一個動作打成不同名字時，可以改名合併
- {const cnt={};W.forEach(w=>(w.items||[]).forEach(it=>{cnt[it.n]=(cnt[it.n]||0)+1}));const ns=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
-  $('#nlist').innerHTML=ns.length?ns.map(([n,c])=>n===renm?`<form class="tadd" data-ren="${esc(n)}"><input value="${esc(n)}" list="exlist" aria-label="新名字"><button class="btn" type="submit">改</button><button class="lnk" type="button" data-rencx="1">取消</button></form>`
-   :`<div class="tl"><span>${esc(n)} <span class="mute" style="font-size:13px">${c} 次</span></span><button class="lnk" data-renm="${esc(n)}">改名</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有紀錄。</p>'}
- $('#sinfo').textContent='（版本 v62）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ // 動作名稱：先列「可能是同一個動作」讓你一鍵合併；其他的要搜尋才出現，清單不會變很長
+ renderNames();
+ $('#sinfo').textContent='（版本 v63）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1391,13 +1392,36 @@ $('#tlist').addEventListener('click',e=>{const t=e.target.closest('button');if(!
 $('#tlist').addEventListener('change',e=>{const i=e.target.dataset.tname;if(i===undefined)return;const v=e.target.value.trim();if(v){S.templates[+i].name=v;putSettings()}});
 $('#tlist').addEventListener('submit',e=>{const f=e.target.closest('[data-tadd]');if(!f)return;e.preventDefault();const v=f.querySelector('input').value.trim(),it=S.templates[+f.dataset.tadd].items;
  if(v&&!it.some(x=>x.n===v)){it.push({n:v});putSettings()}});
+function exNorm(n){return n.toLowerCase().replace(/[\s\-_（）()·．.]/g,'').replace(/槓鈴|啞鈴|機械式|器械|史密斯|坐姿|站姿|bb|db/g,'')}
+function dupPairs(cnt){const ns=Object.keys(cnt),out=[],seen=new Set();
+ for(let i=0;i<ns.length;i++)for(let j=i+1;j<ns.length;j++){const a=ns[i],b=ns[j],na=exNorm(a),nb=exNorm(b);
+  const same=na&&na===nb,inc=(a.length>=2&&b.includes(a))||(b.length>=2&&a.includes(b));
+  if(!(same||inc))continue;const key=[a,b].sort().join('|');if(seen.has(key)||(S.nodup||[]).includes(key))continue;seen.add(key);
+  const[from,to]=cnt[a]>cnt[b]||(cnt[a]===cnt[b]&&a.length<b.length)?[b,a]:[a,b];out.push({from,to,key})}
+ return out.slice(0,6)}
+let nshow=false;
+function renderNames(){const cnt={};W.forEach(w=>(w.items||[]).forEach(it=>{cnt[it.n]=(cnt[it.n]||0)+1}));const ns=Object.entries(cnt).sort((a,b)=>b[1]-a[1]);
+ const dp=dupPairs(cnt),q=($('#nq').value||'').trim();
+ $('#nsum').textContent=ns.length?`共 ${ns.length} 個動作${dp.length?`，有 ${dp.length} 組可能是同一個`:''}`:'還沒有紀錄。';
+ $('#nq').hidden=!ns.length;
+ $('#nsug').innerHTML=dp.map(d=>`<div class="nsg"><div><b>${esc(d.from)}</b> <span class="mute">${cnt[d.from]} 次</span> → <b>${esc(d.to)}</b> <span class="mute">${cnt[d.to]} 次</span></div><div class="exa"><button class="lnk" data-nok="${esc(d.key)}">不是</button><button class="btn" data-mg="${esc(d.from)}" data-to="${esc(d.to)}">合併</button></div></div>`).join('');
+ const list=q?ns.filter(([n])=>n.toLowerCase().includes(q.toLowerCase())):nshow?ns:[];
+ $('#nlist').innerHTML=list.map(([n,c])=>n===renm?`<form class="tadd" data-ren="${esc(n)}"><input value="${esc(n)}" list="exlist" aria-label="新名字"><button class="btn" type="submit">改</button><button class="lnk" type="button" data-rencx="1">取消</button></form>`
+  :`<div class="tl"><span>${esc(n)} <span class="mute" style="font-size:13px">${c} 次</span></span><button class="lnk" data-renm="${esc(n)}">改名</button></div>`).join('')
+  +(q&&!list.length?'<p class="mute" style="margin:6px 0 0;font-size:14px">找不到這個動作。</p>':'')
+  +(!q&&ns.length?`<button class="lnk nall" data-nall="1">${nshow?'收起':`看全部 ${ns.length} 個`}</button>`:'');
+}
 function renameEx(a,b){
  W.forEach(w=>(w.items||[]).forEach(it=>{if(it.n===a)it.n=b}));LS.set('gym-w',W);queueBackup();
  S.templates.forEach(t=>{t.items.forEach(x=>{if(x.n===a)x.n=b});t.items=t.items.filter((x,i,ar)=>ar.findIndex(y=>y.n===x.n)===i)});
  draft.items.forEach(it=>{if(it.n===a)it.n=b});keepDraft();putSettings();renderAll()}
-$('#nlist').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.renm!==undefined){renm=t.dataset.renm;renderSet();const i=$('#nlist input');if(i){i.focus();i.select()}}if(t.dataset.rencx){renm=null;renderSet()}});
+$('#nq').addEventListener('input',()=>{renm=null;renderNames()});
+$('#nsug').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.mg){const a=t.dataset.mg,b=t.dataset.to;renameEx(a,b);toast(`已把「${a}」合併到「${b}」`)}
+ if(t.dataset.nok){S.nodup=(S.nodup||[]).concat(t.dataset.nok);putSettings()}});
+$('#nlist').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.nall){nshow=!nshow;renderNames();return}if(t.dataset.renm!==undefined){renm=t.dataset.renm;renderNames();const i=$('#nlist input');if(i){i.focus();i.select()}}if(t.dataset.rencx){renm=null;renderNames()}});
 $('#nlist').addEventListener('submit',e=>{const f=e.target.closest('[data-ren]');if(!f)return;e.preventDefault();const a=f.dataset.ren,b=f.querySelector('input').value.trim();renm=null;
- if(!b||b===a){renderSet();return}const merge=W.some(w=>(w.items||[]).some(it=>it.n===b));renameEx(a,b);toast(merge?`已把「${a}」合併到「${b}」`:`已改名為「${b}」`)});
+ if(!b||b===a){renderNames();return}const merge=W.some(w=>(w.items||[]).some(it=>it.n===b));renameEx(a,b);toast(merge?`已把「${a}」合併到「${b}」`:`已改名為「${b}」`)});
 /* ---------- 肌肉人 ---------- */
 const AVP=['胸','背','腿','肩','手臂','核心'];
 /* 起始肌肉量校正：FFMI 決定全身起點，主要動作的力量微調各部位 */
