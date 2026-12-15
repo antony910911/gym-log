@@ -2,13 +2,7 @@
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
 
 const PARTS = ['胸', '背', '腿', '肩', '手臂', '核心'];
-// 新風格預覽（?look=sticker）：卡通三階上色＋黑色描邊，跟貼紙風介面一致
-const STICK = () => document.documentElement.dataset.look === 'sticker';
-let OutlineEffect = null;
-if (STICK()) { try { ({ OutlineEffect } = await import('https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/effects/OutlineEffect.js')); } catch (e) { OutlineEffect = null; } }
-let _grad = null;
-const GRAD = () => { if (!_grad) { const d = new Uint8Array([70, 160, 255]); _grad = new THREE.DataTexture(d, 3, 1, THREE.RedFormat); _grad.minFilter = _grad.magFilter = THREE.NearestFilter; _grad.needsUpdate = true; } return _grad; };
-const MAT = (o = {}) => { if (!STICK()) return new THREE.MeshStandardMaterial(o); const { metalness, roughness, ...rest } = o; return new THREE.MeshToonMaterial({ gradientMap: GRAD(), ...rest }); };
+const MAT = (o = {}) => new THREE.MeshStandardMaterial(o);
 const SPH = new THREE.SphereGeometry(1, 32, 24);
 const lerp = (a, b, k) => a + (b - a) * k;
 // 手腳改成一整段平順的「錐形膠囊」，不再是一節一節的橢圓球（關節不會凹進去）
@@ -451,8 +445,7 @@ export function mount(el, { onTap } = {}) {
   renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.domElement.className = 'av3d';
-  const fx = OutlineEffect ? new OutlineEffect(renderer, { defaultThickness: .006, defaultColor: [0.07, 0.07, 0.08], defaultAlpha: 1 }) : null;
-  const draw = (sc, cam) => fx ? fx.render(sc, cam) : renderer.render(sc, cam);
+  const draw = (sc, cam) => renderer.render(sc, cam);
   el.prepend(renderer.domElement);
   const camera = new THREE.PerspectiveCamera(28, 2 / 3, 0.1, 100);
   camera.position.set(0, 4.1, 19.5); camera.lookAt(0, 3.75, 0);
@@ -527,6 +520,6 @@ export function snapshot(v, { pose = 0, droop = 0, weak = false, style = curStyl
   const scene = new THREE.Scene(); lights(scene, style); ground(scene, style);
   const body = new Body(style); body.stick = stick; body.setStyle(style, weak); body.setGear(gear, 'normal'); body.pose(v, pose, droop * (1 - (typeof pose === 'number' ? pose : 1)), 0); body.root.rotation.y = angle; scene.add(body.root);
   const cam = new THREE.PerspectiveCamera(28, w / h, 0.1, 100); cam.position.set(0, 4.1, 19.5); cam.lookAt(0, 3.75, 0);
-  if (OutlineEffect) { if (!snapR.fx) snapR.fx = new OutlineEffect(snapR, { defaultThickness: .006, defaultColor: [0.07, 0.07, 0.08] }); snapR.fx.render(scene, cam); } else snapR.render(scene, cam);
+  snapR.render(scene, cam);
   return snapR.domElement.toDataURL('image/png');
 }

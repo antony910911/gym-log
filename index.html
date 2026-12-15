@@ -13,7 +13,7 @@
 <link rel="icon" href="icon-192.png">
 <title>練了沒？</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
-<script>try{var lk=new URLSearchParams(location.search).get('look');if(lk!==null){if(lk&&lk!=='off')sessionStorage.setItem('gym-look',lk);else sessionStorage.removeItem('gym-look')}var L=sessionStorage.getItem('gym-look');if(L==='clean'){sessionStorage.removeItem('gym-look');L=null}if(L)document.documentElement.dataset.look=L}catch(e){}</script>
+<script>try{sessionStorage.removeItem('gym-look')}catch(e){}</script>
 <script>try{var st=localStorage.getItem('gym-style');if(st==='neon'){document.documentElement.dataset.style='neon';document.querySelector('meta[name=theme-color]')&&document.querySelector('meta[name=theme-color]').setAttribute('content','#05060f')}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Orbitron:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
@@ -178,10 +178,6 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <datalist id="exlist"></datalist>
  <textarea id="note" placeholder="今天感覺怎樣？" aria-label="備註"></textarea>
  <button class="btn go" id="save">練完了</button>
- <form class="sub" id="tplf">
-  <input id="tplname" placeholder="把這份菜單存成模板，例如：推日" aria-label="模板名稱">
-  <button class="btn" type="submit">存模板</button>
- </form>
 </section>
 
 <style>
@@ -237,11 +233,8 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <div class="card"><h3>肌肉人這個月的變化</h3>
   <div class="mvs"><div><div class="avfig"><svg id="mav0" viewBox="0 0 200 300" aria-hidden="true"></svg></div><b class="num" id="mp0"></b><span>月初</span></div><div class="arr">→</div><div><div class="avfig"><svg id="mav1" viewBox="0 0 200 300" aria-hidden="true"></svg></div><b class="num" id="mp1"></b><span id="mp1l">月底</span></div></div>
   <p class="mvq" id="mvq"></p></div>
- <div class="card"><h3>這個月練了哪幾天</h3><div class="mcal" id="mcal"></div></div>
- <div class="card"><h3>部位分布（組數）</h3><div class="bars" id="mbars"></div></div>
- <div class="card"><h3>最常練的動作</h3><ol class="tops" id="mtop"></ol><h3 style="margin-top:14px">本月新 PR</h3><div id="mpr"></div></div>
+ <div class="card"><h3>本月新 PR</h3><div id="mpr"></div></div>
  <button class="btn go" id="mstory" style="margin-top:0">做成 IG 限動圖</button>
- <button class="btn" id="mcopy" style="width:100%;margin-top:10px">複製這份總結</button>
 </section>
 <style>
 .avc{display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.05fr);gap:14px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 14px 30px;margin-top:4px}
@@ -551,75 +544,74 @@ body.timing.demo #sc main,body.timing.demo .hero{padding-top:calc(env(safe-area-
 
 <style>
 /* ===== 經典風格：去 AI 味（霓虹不動） ===== */
-html:not([data-look=sticker]):not([data-style=neon]) #store,html:not([data-look=sticker]):not([data-style=neon]) .lockt small,html:not([data-look=sticker]):not([data-style=neon]) #mkpi{display:none!important}
-html:not([data-look=sticker]):not([data-style=neon]) #tplf[hidden]{display:none!important}
+html:not([data-style=neon]) #store,html:not([data-style=neon]) .lockt small,html:not([data-style=neon]) #mkpi{display:none!important}
+html:not([data-style=neon]) #tplf[hidden]{display:none!important}
 /* 設定頁：不要一塊塊卡片，改成 iPhone 設定那種分段列表 */
-html:not([data-look=sticker]):not([data-style=neon]) #v-set .card{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:18px 2px!important;margin:0!important}
-html:not([data-look=sticker]):not([data-style=neon]) #v-set .card>h3{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute);margin:0 0 10px}
-html:not([data-look=sticker]):not([data-style=neon]) #v-set .card>h3+p.mute:not(#sinfo){display:none}
+html:not([data-style=neon]) #v-set .card{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:18px 2px!important;margin:0!important}
+html:not([data-style=neon]) #v-set .card>h3{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute);margin:0 0 10px}
+html:not([data-style=neon]) #v-set .card>h3+p.mute:not(#sinfo){display:none}
 /* 按鈕：只有每頁最主要的那顆（白底「練完了」那種）保留貼紙陰影，其他回到平面 */
-html:not([data-look=sticker]):not([data-style=neon]) .btn:not(.go):not(.has):not(.ghost),html:not([data-look=sticker]):not([data-style=neon]) .btn.ghost,html:not([data-look=sticker]):not([data-style=neon]) .chip,html:not([data-look=sticker]):not([data-style=neon]) .wopts button:not(.lock),html:not([data-look=sticker]):not([data-style=neon]) .mh button,html:not([data-look=sticker]):not([data-style=neon]) .step button,html:not([data-look=sticker]):not([data-style=neon]) .stylepick button,html:not([data-look=sticker]):not([data-style=neon]) .stylepick button.on{box-shadow:none!important;border-width:1px!important;margin-right:0!important}
-html:not([data-look=sticker]):not([data-style=neon]) .btn:not(.go):not(.has):not(.ghost){border-color:color-mix(in srgb,var(--ink) 35%,transparent)!important}
-html:not([data-look=sticker]):not([data-style=neon]) .btn.ghost,html:not([data-look=sticker]):not([data-style=neon]) .chip{border-color:var(--line)!important}
-html:not([data-look=sticker]):not([data-style=neon]) .btn:not(.go):active,html:not([data-look=sticker]):not([data-style=neon]) .chip:active{transform:scale(.97)!important}
+html:not([data-style=neon]) .btn:not(.go):not(.has):not(.ghost),html:not([data-style=neon]) .btn.ghost,html:not([data-style=neon]) .chip,html:not([data-style=neon]) .wopts button:not(.lock),html:not([data-style=neon]) .mh button,html:not([data-style=neon]) .step button,html:not([data-style=neon]) .stylepick button,html:not([data-style=neon]) .stylepick button.on{box-shadow:none!important;border-width:1px!important;margin-right:0!important}
+html:not([data-style=neon]) .btn:not(.go):not(.has):not(.ghost){border-color:color-mix(in srgb,var(--ink) 35%,transparent)!important}
+html:not([data-style=neon]) .btn.ghost,html:not([data-style=neon]) .chip{border-color:var(--line)!important}
+html:not([data-style=neon]) .btn:not(.go):active,html:not([data-style=neon]) .chip:active{transform:scale(.97)!important}
 /* 肌肉量：不用六條紅色進度條，改成數字格，格子顏色深淺代表練得多不多 */
-html:not([data-look=sticker]):not([data-style=neon]) .avparts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:4px}
-html:not([data-look=sticker]):not([data-style=neon]) .avparts .pg{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;padding:5px 8px;border-radius:8px;font-size:12px;color:var(--ink);background:color-mix(in srgb,var(--acc) var(--lv),var(--h0))}
-html:not([data-look=sticker]):not([data-style=neon]) .avparts .pg b{font-size:15px;font-family:inherit}
+html:not([data-style=neon]) .avparts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:4px}
+html:not([data-style=neon]) .avparts .pg{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;padding:5px 8px;border-radius:8px;font-size:12px;color:var(--ink);background:color-mix(in srgb,var(--acc) var(--lv),var(--h0))}
+html:not([data-style=neon]) .avparts .pg b{font-size:15px;font-family:inherit}
 /* 部位分布：長條改中性灰，只留最高的那條是紅色 */
-html:not([data-look=sticker]):not([data-style=neon]) .bars i:not(.z){background:color-mix(in srgb,var(--ink) 30%,transparent)}
-html:not([data-look=sticker]):not([data-style=neon]) .bars div.top i{background:var(--acc)}
+html:not([data-style=neon]) .bars i:not(.z){background:color-mix(in srgb,var(--ink) 30%,transparent)}
+html:not([data-style=neon]) .bars div.top i{background:var(--acc)}
 /* 方格：左邊標星期幾 */
-html:not([data-look=sticker]):not([data-style=neon]) .heat{grid-template-columns:1.1em repeat(18,minmax(0,1fr))}
-html:not([data-look=sticker]):not([data-style=neon]) .heat b{font-size:9px;line-height:1;color:var(--mute);font-weight:400;display:grid;place-items:center}
+html:not([data-style=neon]) .heat{grid-template-columns:1.1em repeat(18,minmax(0,1fr))}
+html:not([data-style=neon]) .heat b{font-size:9px;line-height:1;color:var(--mute);font-weight:400;display:grid;place-items:center}
 </style>
 
 <style>
 /* ===== 經典風格：版面結構 ===== */
 /* 卡片 → 分隔線分段（記錄頁的動作框保留） */
-html:not([data-look=sticker]):not([data-style=neon]) .card,html:not([data-look=sticker]):not([data-style=neon]) .gcard,html:not([data-look=sticker]):not([data-style=neon]) .wo{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:18px 2px 14px!important;margin:0!important}
-html:not([data-look=sticker]):not([data-style=neon]) .card h3,html:not([data-look=sticker]):not([data-style=neon]) .gcard h3{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
-html:not([data-look=sticker]):not([data-style=neon]) .gcard h3 span{font-size:13px}
-html:not([data-look=sticker]):not([data-style=neon]) .volrow>div{background:none;padding:0}
+html:not([data-style=neon]) .card,html:not([data-style=neon]) .gcard,html:not([data-style=neon]) .wo{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:18px 2px 14px!important;margin:0!important}
+html:not([data-style=neon]) .card h3,html:not([data-style=neon]) .gcard h3{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
+html:not([data-style=neon]) .gcard h3 span{font-size:13px}
+html:not([data-style=neon]) .volrow>div{background:none;padding:0}
 /* 歷史：像訓練筆記本，日期放大 */
-html:not([data-look=sticker]):not([data-style=neon]) .woh b{font-size:24px;letter-spacing:-.01em}
-html:not([data-look=sticker]):not([data-style=neon]) .wo li{border-top:0;padding:4px 0}
+html:not([data-style=neon]) .woh b{font-size:24px;letter-spacing:-.01em}
+html:not([data-style=neon]) .wo li{border-top:0;padding:4px 0}
 /* 總覽：數字收成一行，讓肌肉人當主角 */
-html:not([data-look=sticker]):not([data-style=neon]) .hero .stats{display:flex;gap:22px;align-items:baseline;margin:6px 0 10px}
-html:not([data-look=sticker]):not([data-style=neon]) .hero .stats>div{display:flex;align-items:baseline;gap:6px}
-html:not([data-look=sticker]):not([data-style=neon]) .hero .big,html:not([data-look=sticker]):not([data-style=neon]) .hero .wk{font-size:34px!important;line-height:1}
-html:not([data-look=sticker]):not([data-style=neon]) .hero .big small{font-size:15px}
-html:not([data-look=sticker]):not([data-style=neon]) .hero .lab{font-size:14px;margin:0}
-html:not([data-look=sticker]):not([data-style=neon]) .avc{background:none!important;border:0!important;box-shadow:none!important;grid-template-columns:1fr;padding:0 0 10px;gap:26px}
-html:not([data-look=sticker]):not([data-style=neon]) .avc .avfig{width:min(64%,250px);margin:0 auto}
-html:not([data-look=sticker]):not([data-style=neon]) #v-av{padding-top:8px}
-html:not([data-look=sticker]):not([data-style=neon]) .seg{border:1px solid var(--line)!important;box-shadow:none!important;border-radius:12px}
-html:not([data-look=sticker]):not([data-style=neon]) .kpi,html:not([data-look=sticker]):not([data-style=neon]) .fig{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
-html:not([data-look=sticker]):not([data-style=neon]) .kpi{padding:10px 2px!important}
-html:not([data-look=sticker]):not([data-style=neon]) .bars i.z{visibility:hidden}
+html:not([data-style=neon]) .hero .stats{display:flex;gap:22px;align-items:baseline;margin:6px 0 10px}
+html:not([data-style=neon]) .hero .stats>div{display:flex;align-items:baseline;gap:6px}
+html:not([data-style=neon]) .hero .big,html:not([data-style=neon]) .hero .wk{font-size:34px!important;line-height:1}
+html:not([data-style=neon]) .hero .big small{font-size:15px}
+html:not([data-style=neon]) .hero .lab{font-size:14px;margin:0}
+html:not([data-style=neon]) .avc{background:none!important;border:0!important;box-shadow:none!important;grid-template-columns:1fr;padding:0 0 10px;gap:26px}
+html:not([data-style=neon]) .avc .avfig{width:min(64%,250px);margin:0 auto}
+html:not([data-style=neon]) #v-av{padding-top:8px}
+html:not([data-style=neon]) .seg{border:1px solid var(--line)!important;box-shadow:none!important;border-radius:12px}
+html:not([data-style=neon]) .kpi,html:not([data-style=neon]) .fig{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
+html:not([data-style=neon]) .kpi{padding:10px 2px!important}
+html:not([data-style=neon]) .bars i.z{visibility:hidden}
 /* 往下滑時內容不要跑到時間、電量那一排底下 */
 .app::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:5;pointer-events:none}
 [data-style=neon] .app::before{background:#05060f}
-html:not([data-look=sticker]):not([data-style=neon]) .avpct{font-size:56px}
-html:not([data-look=sticker]):not([data-style=neon]) .avparts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px}
+html:not([data-style=neon]) .avpct{font-size:56px}
+html:not([data-style=neon]) .avparts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px}
 /* 月報：收據 */
-html:not([data-look=sticker]):not([data-style=neon]) #msum.rc{background:#f3efe6!important;color:#1b1a17!important;border:0;border-radius:4px 4px 0 0;padding:20px 18px 26px;line-height:1.5;font-variant-numeric:tabular-nums;position:relative;margin:12px 0 22px;
+html:not([data-style=neon]) #msum.rc{background:#f3efe6!important;color:#1b1a17!important;border:0;border-radius:4px 4px 0 0;padding:20px 18px 26px;line-height:1.5;font-variant-numeric:tabular-nums;position:relative;margin:12px 0 22px;
  -webkit-mask:radial-gradient(circle 7px at 7px 100%,transparent 6.5px,#000 7px) bottom/14px 100% repeat-x;mask:radial-gradient(circle 7px at 7px 100%,transparent 6.5px,#000 7px) bottom/14px 100% repeat-x}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .rh{text-align:center;font-weight:900;font-size:20px;letter-spacing:.08em}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .rs{text-align:center;font-size:12px;color:#77726a;margin:2px 0 12px}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .rl{display:flex;gap:6px;font-size:15px;margin:5px 0}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .rl i{flex:1;border-bottom:2px dotted #b9b2a5;transform:translateY(-5px)}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .rl b{color:#1b1a17!important;font-weight:700}
-html:not([data-look=sticker]):not([data-style=neon]) .rc hr{border:0;border-top:2px dashed #b9b2a5;margin:12px 0}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .rt{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:17px}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .rt b{font-size:26px;color:#1b1a17!important}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .rn{font-size:14px;margin:10px 0 0;text-align:center}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .bc{display:flex;align-items:stretch;justify-content:center;gap:2px;height:46px;margin:16px 0 4px}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .bc i{width:3px;background:#1b1a17;opacity:.18}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .bc i.on{opacity:1;width:6px}
-html:not([data-look=sticker]):not([data-style=neon]) .rc .bcl{text-align:center;font-size:11px;color:#77726a;letter-spacing:.2em}
+html:not([data-style=neon]) .rc .rh{text-align:center;font-weight:900;font-size:20px;letter-spacing:.08em}
+html:not([data-style=neon]) .rc .rs{text-align:center;font-size:12px;color:#77726a;margin:2px 0 12px}
+html:not([data-style=neon]) .rc .rl{display:flex;gap:6px;font-size:15px;margin:5px 0}
+html:not([data-style=neon]) .rc .rl i{flex:1;border-bottom:2px dotted #b9b2a5;transform:translateY(-5px)}
+html:not([data-style=neon]) .rc .rl b{color:#1b1a17!important;font-weight:700}
+html:not([data-style=neon]) .rc hr{border:0;border-top:2px dashed #b9b2a5;margin:12px 0}
+html:not([data-style=neon]) .rc .rt{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:17px}
+html:not([data-style=neon]) .rc .rt b{font-size:26px;color:#1b1a17!important}
+html:not([data-style=neon]) .rc .rn{font-size:14px;margin:10px 0 0;text-align:center}
+html:not([data-style=neon]) .rc .bc{display:flex;align-items:stretch;justify-content:center;gap:2px;height:46px;margin:16px 0 4px}
+html:not([data-style=neon]) .rc .bc i{width:3px;background:#1b1a17;opacity:.18}
+html:not([data-style=neon]) .rc .bc i.on{opacity:1;width:6px}
+html:not([data-style=neon]) .rc .bcl{text-align:center;font-size:11px;color:#77726a;letter-spacing:.2em}
 </style>
-<div class="lookbar" id="lookbar" hidden>新風格預覽<button id="lookx">切回原本</button></div>
 <div id="toast" role="status"></div>
 </div>
 
@@ -695,50 +687,6 @@ nav button.on{color:var(--ink)!important;text-shadow:none!important}
 /* 經典風格：按鈕維持 v25 貼紙樣式，陰影與選單統一橘紅色（--glow 固定 #e8402a） */
 :root:not([data-style=neon]){--glow:#e8402a}
 
-/* ===================================================================
-   新風格預覽 ?look=sticker：整個 app 統一成「貼紙」語言
-   粗黑邊框、平面色塊、錯位硬陰影、沒有柔和陰影或漸層
-   =================================================================== */
-html[data-look=sticker]{--sk:light-dark(#151515,#f1efea);--skb:light-dark(#fff,#1b1b1e);--sks:color-mix(in srgb,var(--sk) 30%,transparent)}
-html[data-look=sticker] body{font-feature-settings:"palt"}
-html[data-look=sticker] h2{font-weight:900;letter-spacing:.01em}
-html[data-look=sticker] .card,html[data-look=sticker] .gcard,html[data-look=sticker] .ex,html[data-look=sticker] .wo,html[data-look=sticker] .kpi,
-html[data-look=sticker] .timer,html[data-look=sticker] .avc,html[data-look=sticker] .fig,html[data-look=sticker] .empty{
- background:var(--skb)!important;border:2px solid var(--sk)!important;border-radius:16px!important;box-shadow:4px 4px 0 var(--sks)!important;margin-right:4px}
-html[data-look=sticker] .empty{border-style:dashed!important;box-shadow:none!important}
-html[data-look=sticker] .sum{background:var(--sk)!important;color:light-dark(#fff,#111)!important;border:2px solid var(--sk);box-shadow:4px 4px 0 var(--glow)!important;border-radius:16px}
-html[data-look=sticker] .sum b{color:var(--glow)!important}
-html[data-look=sticker] input,html[data-look=sticker] select,html[data-look=sticker] textarea{background:transparent!important;border:2px solid var(--sk)!important;border-radius:12px!important;box-shadow:none!important}
-html[data-look=sticker] input:focus,html[data-look=sticker] select:focus,html[data-look=sticker] textarea:focus{outline:none;box-shadow:3px 3px 0 var(--glow)!important}
-html[data-look=sticker] .hero{border-bottom:3px solid var(--sk)}
-html[data-look=sticker] .dots span{border-radius:8px;border:2px solid #2f2f2f}
-html[data-look=sticker] .dots span.on{border-color:#fff;box-shadow:2px 2px 0 #fff}
-html[data-look=sticker] .heat i{border-radius:2px}
-html[data-look=sticker] .ach .bd{border:2px solid var(--sk)!important;box-shadow:3px 3px 0 var(--sks)!important;background:var(--skb)!important;color:var(--mute)}
-html[data-look=sticker] .ach.on .bd{background:#ffcf33!important;color:#111!important;box-shadow:3px 3px 0 var(--sk)!important}
-html[data-look=sticker] .avparts i,html[data-look=sticker] .lvbar,html[data-look=sticker] .chbar,html[data-look=sticker] .bars i.z{border:2px solid var(--sk);background:transparent!important;border-radius:6px;height:12px}
-html[data-look=sticker] .avparts i b,html[data-look=sticker] .lvbar i,html[data-look=sticker] .chbar i{border-radius:3px;background:var(--glow)!important}
-html[data-look=sticker] .bars i:not(.z){border:2px solid var(--sk);border-radius:4px;box-shadow:2px 2px 0 var(--sks)}
-html[data-look=sticker] .roast,html[data-look=sticker] .pfix,html[data-look=sticker] .editbar{border:2px solid var(--sk);background:#ffcf33!important;color:#111!important;box-shadow:3px 3px 0 var(--sk)}
-html[data-look=sticker] .avtitle{border:2px solid var(--sk);background:#ffcf33!important;color:#111!important}
-html[data-look=sticker] .pr{background:#ffcf33!important;color:#111!important;border:1.5px solid #111}
-html[data-look=sticker] #toast{border:2px solid var(--sk);box-shadow:4px 4px 0 var(--glow);border-radius:14px}
-html[data-look=sticker] .mbox{border:2px solid var(--sk);box-shadow:6px 6px 0 var(--glow);border-radius:20px}
-html[data-look=sticker] .tpill{border:2px solid #fff;box-shadow:3px 3px 0 var(--glow)}
-html[data-look=sticker] .mcal span{border:2px solid transparent;border-radius:8px}
-html[data-look=sticker] .mcal span.on{border-color:var(--sk);box-shadow:2px 2px 0 var(--sks)}
-html[data-look=sticker] .ut{border-width:2px}
-html[data-look=sticker] .ut.on{background:var(--sk)!important;color:light-dark(#fff,#111)!important}
-html[data-look=sticker] .wopts .lock{border:2px dashed var(--line)!important;box-shadow:none!important}
-html[data-look=sticker] .gm circle[r="66"]{stroke:var(--sk);stroke-width:4}
-html[data-look=sticker] .gm rect[x="44"]{stroke:var(--sk);stroke-width:4}
-html[data-look=sticker] .sh-it{box-shadow:3px 3px 0 var(--glow)}
-.lookbar{position:fixed;right:8px;top:calc(8px + env(safe-area-inset-top));z-index:36;display:flex;gap:6px;align-items:center;padding:6px 6px 6px 12px;border-radius:999px;background:#ffcf33;color:#111;border:2px solid #111;box-shadow:3px 3px 0 #111;font-size:13px;font-weight:700}
-.lookbar[hidden]{display:none}
-body.demo .lookbar{top:calc(56px + env(safe-area-inset-top))}
-html[data-look] body:not(.demo) #sc main,html[data-look] body:not(.demo) .hero{padding-top:calc(env(safe-area-inset-top) + 52px)}
-html[data-look] body.demo #sc main,html[data-look] body.demo .hero{padding-top:calc(env(safe-area-inset-top) + 100px)}
-.lookbar button{border:0;border-radius:999px;background:#111;color:#ffcf33;font-weight:700;font-size:13px;min-height:30px;padding:0 10px}
 
 /* ===== 背景色統一（經典風格）：總覽成績區、月報總結改用頁面同一組顏色 ===== */
 html:not([data-style=neon]) .hero{background:var(--bg)!important;color:var(--ink)!important;border-bottom:1px solid var(--line)}
@@ -773,8 +721,8 @@ fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitApp,100)});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
-// 經典風格預設就是「去 AI 味」版本；霓虹和 ?look=sticker 預覽不套用
-const CLEAN=()=>document.documentElement.dataset.look!=='sticker'&&document.documentElement.dataset.style!=='neon';
+// 經典風格用「去 AI 味」版面；霓虹維持原樣
+const CLEAN=()=>document.documentElement.dataset.style!=='neon';
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
 const today=()=>ymd(new Date());
@@ -910,7 +858,6 @@ function renderLog(){
  $('#ldate').value=draft.date;
  $('#items').innerHTML=draft.items.length?draft.items.map(itemHTML).join(''):'<p class="empty">先加一個動作</p>';
  $('#note').value=draft.note||'';
- $('#tplf').hidden=CLEAN()&&!draft.items.length;
  $('#lmin').value=draft.min??'';
  $('#tbtn').textContent=draft.start?'停止計時':'開始計時';$('#tbtn').classList.toggle('run',!!draft.start);
  runTick();
@@ -996,7 +943,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v55）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v56）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1042,13 +989,13 @@ function renderMonth(){
  // 日曆
  const off=(new Date(y,m,1).getDay()+6)%7,ts=ymd(t);let c=WD.map(d=>`<span class="wd">${d}</span>`).join('')+'<span class="e"></span>'.repeat(off);
  for(let i=1;i<=last;i++){const k=`${y}-${pad(m+1)}-${pad(i)}`;c+=`<span class="${D.dset.has(k)?'on':''}" ${k===ts?'style="box-shadow:inset 0 0 0 2px var(--ink)"':''}>${i}</span>`}
- $('#mcal').innerHTML=c;
+ if($('#mcal'))$('#mcal').innerHTML=c;
  // 部位
  const mx=Math.max(1,...Object.values(D.parts));
- $('#mbars').innerHTML=PARTS.filter(p=>p!=='其他'||D.parts[p]).map(p=>{const v=D.parts[p]||0;return`<div class="${v&&v===mx?'top':''}"><span>${p}</span><i class="${v?'':'z'}" style="width:${v?v/mx*100:100}%"></i><span>${v?`${v} 組 · ${D.pdays[p].size} 天`:'沒練'}</span></div>`}).join('');
+ if($('#mbars'))$('#mbars').innerHTML=PARTS.filter(p=>p!=='其他'||D.parts[p]).map(p=>{const v=D.parts[p]||0;return`<div class="${v&&v===mx?'top':''}"><span>${p}</span><i class="${v?'':'z'}" style="width:${v?v/mx*100:100}%"></i><span>${v?`${v} 組 · ${D.pdays[p].size} 天`:'沒練'}</span></div>`}).join('');
  // 動作
  const top=Object.entries(D.ex).sort((a,b)=>b[1]-a[1]).slice(0,3);
- $('#mtop').innerHTML=top.length?top.map(([n,v])=>`<li>${esc(n)} <span class="mute">${v} 次</span></li>`).join(''):'<li class="mute" style="list-style:none;margin-left:-1.2em">這個月還沒有紀錄</li>';
+ if($('#mtop'))$('#mtop').innerHTML=top.length?top.map(([n,v])=>`<li>${esc(n)} <span class="mute">${v} 次</span></li>`).join(''):'<li class="mute" style="list-style:none;margin-left:-1.2em">這個月還沒有紀錄</li>';
  // PR
  const before={},prs={};
  sorted().forEach(w=>{const d=pd(w.date),inM=d.getFullYear()===y&&d.getMonth()===m;(w.items||[]).forEach(it=>{if(it.k==='c')return;const mxw=Math.max(...it.sets.map(s=>s.w));
@@ -1069,17 +1016,17 @@ function renderMonth(){
    (tp?L('最常練部位',esc(tp[0])):'')+(top[0]?L('最常練動作',esc(top[0][0])):'')+L('新紀錄',pe.length+' 項')+
    `<hr><div class="rt"><span>總重量</span><b>${esc(fmt(Math.round(mv)))} kg</b></div>`+(mv>=100?`<div class="rn" style="margin-top:4px;color:#77726a">${esc(volFun(mv))}</div>`:'')+
    (cmp?`<div class="rn">${cmp}</div>`:'')+`<div class="bc">${bc}</div><div class="bcl">一條一天 · 粗的是有練</div>`
-   :`<div class="rh">練了沒？</div><div class="rs">${y} 年 ${m+1} 月</div><div class="rn">${cur?'這個月還沒開始練，今天就是好日子。':'這個月沒有訓練紀錄。'}</div>`;
+   :`<div class="rh">練了沒？</div><div class="rs">${y} 年 ${m+1} 月</div><div class="rn">${cur?'這個月還是 0 次，肌肉人在看你。':'這個月沒有訓練紀錄。'}</div>`;
  }else
  {const sm=summary(D,P,hit,wk,top,pe,cur),mv=volOf(D.ws);if(mv>0)sm.push(`總共舉起 <b>${esc(fmt(Math.round(mv)))} kg</b>，${esc(volFun(mv))}。`);$('#msum').innerHTML=sm.map(s=>`<p>${s}</p>`).join('')}
 }
 function summary(D,P,hit,wk,top,pe,cur){
- if(!D.days)return[cur?'這個月還沒開始練。今天就是好日子，先練一次吧！':'這個月沒有訓練紀錄。'];
+ if(!D.days)return[cur?'這個月還是 0 次，肌肉人在看你。':'這個月沒有訓練紀錄。'];
  const out=[];
  const avg=D.timed?Math.round(D.min/D.timed):0;
  out.push(`${cur?'目前':'這個月'}練了 <b>${D.days} 天</b>${D.min?`、共 <b>${fmt(D.min/60)} 小時</b>，平均每次 ${avg} 分鐘`:''}。`);
- if(P.days)out.push(D.days>P.days?`比上個月多練 ${D.days-P.days} 天，很棒！`:D.days<P.days?`比上個月少 ${P.days-D.days} 天，下個月拉回來。`:'和上個月一樣穩定。');
- out.push(`每週目標 ${S.goal} 次，達成 <b>${hit} / ${wk} 週</b>${hit===wk&&wk?'，全勤！':'。'}`);
+ if(P.days)out.push(D.days>P.days?`比上個月多練 ${D.days-P.days} 天。`:D.days<P.days?`比上個月少 ${P.days-D.days} 天，下個月拉回來。`:'和上個月一樣穩定。');
+ out.push(`每週目標 ${S.goal} 次，達成 <b>${hit} / ${wk} 週</b>${hit===wk&&wk?'，全勤。':'。'}`);
  const ps=Object.entries(D.parts).filter(([p])=>p!=='其他').sort((a,b)=>b[1]-a[1]);
  if(ps.length)out.push(`練最多的部位是 <b>${ps[0][0]}</b>${top.length?`，最常練的動作是${esc(top[0][0])}`:''}。`);
  const miss=['胸','背','腿','肩'].filter(p=>!D.parts[p]);
@@ -1275,9 +1222,9 @@ $('#save').onclick=()=>{
  if(editing){go('hist');toast('紀錄已更新');return}
  const wc=weekCount(monday(new Date()));
  go('home');
- toast(wc>=S.goal?`這週達標 🎉　轉蛋 +1`:`這週 ${wc}/${S.goal}，轉蛋 +1`);
+ toast(wc>=S.goal?`這週達標　轉蛋 +1`:`這週 ${wc}/${S.goal}，轉蛋 +1`);
 };
-$('#tplf').onsubmit=e=>{e.preventDefault();const n=$('#tplname').value.trim();
+if($('#tplf'))$('#tplf').onsubmit=e=>{e.preventDefault();const n=$('#tplname').value.trim();
  if(!draft.items.length){toast('先加入動作，才能存成模板');return}if(!n){toast('幫模板取個名字');return}
  S.templates=S.templates.filter(t=>t.name!==n).concat({name:n,items:draft.items.map(i=>({n:i.n}))});$('#tplname').value='';putSettings();toast('已存成模板「'+n+'」');
 };
@@ -1348,7 +1295,7 @@ $('#tbtn').onclick=()=>{
 $('#banner').onclick=e=>{const b=e.target.closest('[data-gom]');if(!b)return;const t=new Date();mcur=new Date(t.getFullYear(),t.getMonth()+Number(b.dataset.gom),1);document.querySelector('nav [data-tab=month]').click()};
 $('#mprev').onclick=()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()-1,1);renderMonth()};
 $('#mnext').onclick=()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()+1,1);renderMonth()};
-$('#mcopy').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());toast('已複製，可以貼給朋友或存起來')}catch(e){toast('這個環境不允許複製')}};
+if($('#mcopy'))$('#mcopy').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());toast('已複製，可以貼給朋友或存起來')}catch(e){toast('這個環境不允許複製')}};
 $('#mstory').onclick=openStory;
 $('#ssave').onclick=saveStory;
 $('#sclose').onclick=()=>{$('#story').hidden=true};
@@ -1457,14 +1404,14 @@ function avatarSVG(v,pose,droop){
 }
 let avShown=null,avPose=0,avAnim=0,AV3=null;
 function load3D(){if(!load3D.p)load3D.p=import("./avatar3d.js").catch(e=>{console.error("3D load",e);return null});return load3D.p}
-function avTap(name){sfx('pose');{const f=$('#avfig');f.classList.remove('spot');void f.offsetWidth;f.classList.add('spot')}const M=muscleModel(),c=M.avg>=.55?'帥！':M.avg>=.3?'有在練喔':'……還需要再練練';toast(name?`${name}　${c}`:(M.avg>=.55?'看這二頭肌！':c))}
+function avTap(name){sfx('pose');{const f=$('#avfig');f.classList.remove('spot');void f.offsetWidth;f.classList.add('spot')}const M=muscleModel(),c=M.avg>=.55?'自己都看呆了':M.avg>=.3?'有在練喔':'……還需要再練練';toast(name?`${name}　${c}`:(M.avg>=.55?'看這二頭肌':c))}
 function avDraw(svg,v,pose,droop,weak){svg.innerHTML=`<g class="av${weak?' weak':''}">${avatarSVG(v,pose,droop)}</g>`}
 function renderAvatar(){
  const M=muscleModel(),svg=$('#avsvg');if(!svg)return;
  const prev=LS.get('gym-av',null),from=prev&&prev.v?prev.v:M.v,fromA=prev?prev.avg:M.avg;
  const droop=M.ds!==null&&M.ds>3?Math.min(1,(M.ds-3)/4):0,weak=droop>.3;
  const dA=Math.round(M.avg*100)-Math.round(fromA*100);
- $('#avlv').textContent=avLevel(M.avg,M);
+ $('#avlv').hidden=true;
  const d=$('#avd');d.hidden=!dA;d.className='avd '+(dA>0?'up':'dn');d.textContent=(dA>0?'+':'')+dA+'%';
  const st=$('#avst');
  if(M.ds===null){st.textContent='還沒有訓練紀錄。練一次，肌肉人就會開始長肌肉。';st.className='avst'}
@@ -1504,7 +1451,7 @@ function renderMonthAvatar(y,m){
  $('#mp0').textContent=Math.round(A.avg*100)+'%';$('#mp1').textContent=Math.round(B.avg*100)+'%';
  $('#mp1l').textContent=e0>t?'今天':'月底';
  const d=Math.round(B.avg*100)-Math.round(A.avg*100);
- $('#mvq').textContent=d>=8?`肌肉量 +${d}%，整個人壯了一圈！`:d>=3?`肌肉量 +${d}%，有在長喔。`:d>-3?'肌肉量差不多，穩穩維持。':d>-8?`肌肉量 ${d}%，有點縮水了……`:`肌肉量 ${d}%，肌肉人快消失了！`;
+ $('#mvq').textContent=d>=8?`肌肉量 +${d}%，衣服該換大一號了。`:d>=3?`肌肉量 +${d}%，有在長喔。`:d>-3?'肌肉量差不多，穩穩維持。':d>-8?`肌肉量 ${d}%，有點縮水了……`:`肌肉量 ${d}%，肌肉人快剩骨頭了。`;
  return{A,B};
 }
 /* ---------- 身體資料 ---------- */
@@ -1552,7 +1499,6 @@ function challengeFor(mon){
  const cardio=ws.reduce((a,w)=>a+(w.items||[]).filter(it=>it.k==='c').reduce((b,it)=>b+it.sets.reduce((c,s)=>c+(+s.w||0),0),0),0);
  const opts=[
   {q:`練 2 次${weak}`,why:`${weak}是你目前最弱的部位`,cur:partDays,tgt:2,u:'次'},
-  {q:`練滿 ${g+1} 天`,why:'比每週目標多 1 天',cur:days,tgt:g+1,u:'天'},
   {q:'累積 60 組',why:'',cur:sets,tgt:60,u:'組'},
   {q:'刷新 1 項 PR',why:'任何動作的最大重量都算',cur:prs,tgt:1,u:'項'},
   {q:'有氧累積 40 分鐘',why:'心肺也要顧',cur:Math.round(cardio),tgt:40,u:'分'}];
@@ -1570,26 +1516,26 @@ function xpInfo(){
  return{xp,lv,pct:(xp-lo)/(hi-lo),need:hi-xp,prs};
 }
 const ACH=[
- {id:'first',b:'1',n:'第一步',d:'完成第一次訓練',t:c=>c.n>=1},
+ {id:'first',b:'1',n:'踏進健身房',d:'完成第一次訓練',t:c=>c.n>=1},
  {id:'w10',b:'10',n:'有在練',d:'累積 10 次訓練',t:c=>c.n>=10},
- {id:'w50',b:'50',n:'健身房熟面孔',d:'累積 50 次訓練',t:c=>c.n>=50},
- {id:'w100',b:'100',n:'百場戰士',d:'累積 100 次訓練',t:c=>c.n>=100},
- {id:'s4',b:'4週',n:'穩定輸出',d:'連續 4 週達成每週目標',t:c=>c.best>=4},
- {id:'s12',b:'12週',n:'鋼鐵意志',d:'連續 12 週達成每週目標',t:c=>c.best>=12},
- {id:'early',b:'早',n:'早鳥',d:'早上 7 點前完成訓練',t:c=>c.early},
- {id:'night',b:'夜',n:'夜貓',d:'晚上 10 點後完成訓練',t:c=>c.night},
- {id:'sq',b:'蹲',n:'深蹲破體重',d:'深蹲重量超過自己體重（要先填身體資料）',t:c=>c.bw&&c.max('深蹲')>=c.bw},
- {id:'bp',b:'推',n:'臥推破體重',d:'臥推重量超過自己體重（要先填身體資料）',t:c=>c.bw&&c.max('臥推')>=c.bw},
- {id:'dl',b:'2x',n:'兩倍硬舉',d:'硬舉重量達到體重兩倍',t:c=>c.bw&&c.max('硬舉')>=2*c.bw},
- {id:'ton',b:'10t',n:'十噸日',d:'單次訓練總量超過 10,000 kg',t:c=>c.maxVol>=10000},
- {id:'six',b:'6',n:'全身都練到',d:'同一週練到六個部位',t:c=>c.sixWeek},
- {id:'long',b:'90',n:'馬拉松訓練',d:'單次訓練超過 90 分鐘',t:c=>c.maxMin>=90},
- {id:'back',b:'回',n:'王者回歸',d:'休息 14 天以上後重新開始',t:c=>c.comeback},
- {id:'pr10',b:'PR',n:'破紀錄狂',d:'累積刷新 10 次 PR',t:c=>c.prs>=10},
- {id:'leg4',b:'腿',n:'不跳腿日',d:'連續 4 週每週都練腿',t:c=>c.leg4},
- {id:'lv10',b:'Lv10',n:'十級肌肉',d:'等級達到 Lv.10',t:c=>c.lv>=10},
- {id:'m70',b:'70%',n:'肌肉發達',d:'肌肉人的肌肉量達到 70%',t:c=>c.mus>=.7},
- {id:'ch5',b:'挑',n:'挑戰達人',d:'完成 5 次每週挑戰',t:c=>c.chDone>=5}];
+ {id:'w50',b:'50',n:'櫃台認得你',d:'累積 50 次訓練',t:c=>c.n>=50},
+ {id:'w100',b:'100',n:'健身房比家熟',d:'累積 100 次訓練',t:c=>c.n>=100},
+ {id:'s4',b:'4週',n:'一個月沒偷懶',d:'連續 4 週達成每週目標',t:c=>c.best>=4},
+ {id:'s12',b:'12週',n:'三個月沒偷懶',d:'連續 12 週達成每週目標',t:c=>c.best>=12},
+ {id:'early',b:'早',n:'比太陽早',d:'早上 7 點前完成訓練',t:c=>c.early},
+ {id:'night',b:'夜',n:'關燈前還在',d:'晚上 10 點後完成訓練',t:c=>c.night},
+ {id:'sq',b:'蹲',n:'蹲得起自己',d:'深蹲重量超過自己體重（要先填身體資料）',t:c=>c.bw&&c.max('深蹲')>=c.bw},
+ {id:'bp',b:'推',n:'推得起自己',d:'臥推重量超過自己體重（要先填身體資料）',t:c=>c.bw&&c.max('臥推')>=c.bw},
+ {id:'dl',b:'2x',n:'拉起兩個你',d:'硬舉重量達到體重兩倍',t:c=>c.bw&&c.max('硬舉')>=2*c.bw},
+ {id:'ton',b:'10t',n:'一天十噸',d:'單次訓練總量超過 10,000 kg',t:c=>c.maxVol>=10000},
+ {id:'six',b:'6',n:'一週練滿六塊',d:'同一週練到六個部位',t:c=>c.sixWeek},
+ {id:'long',b:'90',n:'練到忘記回家',d:'單次訓練超過 90 分鐘',t:c=>c.maxMin>=90},
+ {id:'back',b:'回',n:'終於回來了',d:'休息 14 天以上後重新開始',t:c=>c.comeback},
+ {id:'pr10',b:'PR',n:'PR 停不下來',d:'累積刷新 10 次 PR',t:c=>c.prs>=10},
+ {id:'leg4',b:'腿',n:'腿日沒逃',d:'連續 4 週每週都練腿',t:c=>c.leg4},
+ {id:'lv10',b:'Lv10',n:'Lv.10',d:'等級達到 Lv.10',t:c=>c.lv>=10},
+ {id:'m70',b:'70%',n:'衣服開始變緊',d:'肌肉人的肌肉量達到 70%',t:c=>c.mus>=.7},
+ {id:'ch5',b:'挑',n:'挑戰收藏家',d:'完成 5 次每週挑戰',t:c=>c.chDone>=5}];
 function achCtx(){
  const s=sorted(),bw=S.body&&+S.body.w||0,mx={};let maxVol=0,maxMin=0,early=false,night=false,comeback=false,prev=null;
  s.forEach(w=>{const v=volOf([w]);if(v>maxVol)maxVol=v;if((w.min||0)>maxMin)maxMin=w.min;
@@ -1631,7 +1577,7 @@ $('#achg').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(
 function renderLevel(){
  const X=xpInfo();$('#lvn').textContent='Lv.'+X.lv;$('#lvb').style.width=Math.round(X.pct*100)+'%';$('#lvx').textContent=`還差 ${fmt(X.need)} XP`;
  const seen=+(LS.get('gym-lv-seen',0)||0);
- if(seen&&X.lv>seen){const c=document.querySelector('.avc');c.classList.remove('lvup');void c.offsetWidth;c.classList.add('lvup');setTimeout(()=>toast(`升級！Lv.${X.lv}`),400)}
+ if(seen&&X.lv>seen){const c=document.querySelector('.avc');c.classList.remove('lvup');void c.offsetWidth;c.classList.add('lvup');setTimeout(()=>toast(`升到 Lv.${X.lv}`),400)}
  LS.set('gym-lv-seen',X.lv);
 }
 function roastText(v){
@@ -1683,7 +1629,7 @@ function confetti(){const c=$('#conf');c.innerHTML=Array.from({length:40},(_,i)=
 function gachaUI(){const G=game(),n=tokens();$('#gspin').textContent=n?`轉一次（剩 ${n} 次）`:'沒有轉蛋次數了';$('#gspin').disabled=!n;$('#gspin').style.opacity=n?1:.5;
  $('#gmeta').innerHTML=`收集 <b>${G.items.length}</b> / ${ITEMS.length}　蛋白幣 <b>${G.coins}</b>　再 <b>${PITY-G.pity}</b> 抽保底 SSR`}
 function renderShop(){const G=game(),own=new Set(G.items),left=ITEMS.filter(x=>!own.has(x.id)).sort((a,b)=>PRICE[b.r]-PRICE[a.r]);
- $('#shop').innerHTML=left.length?left.map(x=>`<button class="sh-it" data-buy="${x.id}"${G.coins<PRICE[x.r]?' disabled':''}><span class="rr ${x.r}">${x.r}</span><b>${esc(x.n)}</b><small>${SLOTS.find(s=>s[0]===x.s)[1]}・${PRICE[x.r]} 幣</small></button>`).join(''):'<p class="mute">全部收集完成了，你是轉蛋之王！</p>'}
+ $('#shop').innerHTML=left.length?left.map(x=>`<button class="sh-it" data-buy="${x.id}"${G.coins<PRICE[x.r]?' disabled':''}><span class="rr ${x.r}">${x.r}</span><b>${esc(x.n)}</b><small>${SLOTS.find(s=>s[0]===x.s)[1]}・${PRICE[x.r]} 幣</small></button>`).join(''):'<p class="mute">全部收集完了，沒東西可以換了。</p>'}
 $('#gachab').onclick=()=>{$('#gres').innerHTML='<p>按下按鈕轉轉看</p>';$('#gcap').classList.remove('on');gachaUI();renderShop();$('#gacha').hidden=false};
 $('#shop').addEventListener('click',e=>{const b=e.target.closest('[data-buy]');if(!b)return;const G=game(),it=ITEMS.find(x=>x.id===b.dataset.buy);if(!it||G.coins<PRICE[it.r]||G.items.includes(it.id))return;
  G.coins-=PRICE[it.r];G.items.push(it.id);putSettings();sfx('ding');toast('兌換成功：'+it.n);gachaUI();renderShop();renderGacha()});
@@ -1694,7 +1640,7 @@ $('#gspin').onclick=()=>{
  setTimeout(()=>{const it=spinOnce();if(!it){gachaUI();return}
   $('#gcapc').setAttribute('fill',RCOL[it.r]);$('#gcap').classList.add('on');
   const slot=SLOTS.find(s=>s[0]===it.s)[1];
-  $('#gres').innerHTML=`<span class="rr ${it.r}">${it.r}</span><b>${esc(it.n)}</b><p>${it.dup?`已經有了，換成 <b>${COIN[it.r]}</b> 蛋白幣`:it.s==='pet'?'新夥伴從蛋白膠囊裡蹦出來了！':it.s==='title'?'新稱號，會顯示在肌肉人旁邊':'新配件・'+slot}</p>${it.dup?'':'<button class="btn" id="gequip" style="margin-top:8px">馬上裝備</button>'}`;
+  $('#gres').innerHTML=`<span class="rr ${it.r}">${it.r}</span><b>${esc(it.n)}</b><p>${it.dup?`已經有了，換成 <b>${COIN[it.r]}</b> 蛋白幣`:it.s==='pet'?'蛋白膠囊裡爬出一隻新夥伴。':it.s==='title'?'新稱號，會顯示在肌肉人旁邊':'新配件・'+slot}</p>${it.dup?'':'<button class="btn" id="gequip" style="margin-top:8px">馬上裝備</button>'}`;
   if(!it.dup)
   $('#gequip').onclick=()=>{game().eq[it.s]=it.id;putSettings();applyGear();toast('已裝備：'+it.n)};
   if(!it.dup&&(it.r==='SSR'||it.r==='SR'))confetti();sfx(it.dup?'spin':it.r==='SSR'?'win':'ding');renderShop();
@@ -1780,9 +1726,9 @@ async function openWrap(){
   `<div class="ws w2"><p class="k">你最愛的動作</p><h2>${esc(D.top[0]?D.top[0][0]:'—')}</h2><ol>${D.top.map(([n,c])=>`<li><b>${esc(n)}</b>　${c} 次</li>`).join('')}</ol>${D.topPart?`<p>練最多的部位是<b>${esc(D.topPart[0])}</b>，總共 ${fmt(Math.round(D.topPart[1]))} 組。</p>`:''}</div>`,
   `<div class="ws w3"><p class="k">你的健身時段</p><h2>${D.timed?esc(D.fav[0])+'型健身人':'時段不明'}</h2><div class="bars2">${Object.entries(D.sc).map(([k,v],i)=>`<div><span>${k}</span><i style="width:${v/mx*100}%;animation-delay:${i*.08}s"></i><span>${v}</span></div>`).join('')}</div><p>${favLine}</p></div>`,
   `<div class="ws w4"><p class="k">這一年你舉起了</p><div><span class="huge" style="font-size:clamp(56px,17vw,96px)">${D.vol>=10000?fmt(Math.round(D.vol/100)/10):fmt(Math.round(D.vol))}</span><span class="u">${D.vol>=10000?'噸':'kg'}</span></div><p>${esc(volFun(D.vol))}。</p></div>`,
-  `<div class="ws w5"><p class="k">進步最多的動作</p><h2>PR 進步排行</h2>${D.prog.length?`<ol>${D.prog.map(o=>`<li><b>${esc(o.n)}</b>　${fmt(Math.round(o.a))} → ${fmt(Math.round(o.b))} kg　+${Math.round(o.p)}%</li>`).join('')}</ol><p style="font-size:13px;opacity:.75">以估算 1RM 計算</p>`:'<p>今年還沒有刷新紀錄，明年一起衝！</p>'}</div>`,
-  `<div class="ws w6"><p class="k">肌肉人的一年</p><div class="avs"><figure class="sm"><img id="wav1" alt=""><figcaption>年初 ${Math.round(D.A.avg*100)}%</figcaption></figure><figure><img id="wav2" alt=""><figcaption>現在 ${Math.round(D.B.avg*100)}%</figcaption></figure></div><p>${D.B.avg>D.A.avg+.03?`肌肉量 +${Math.round((D.B.avg-D.A.avg)*100)}%，整個人升級了！`:D.B.avg<D.A.avg-.03?'肌肉量比年初少了一點，明年把它練回來。':'肌肉量穩穩維持住。'}目前等級 <b>Lv.${D.lv}</b>。</p></div>`,
-  `<div class="ws w7"><p class="k">${Y} 成績單</p><h2>${D.n} 次訓練・${fmt(Math.round(D.min/60))} 小時<br>解鎖 ${D.ach} 個成就</h2><p>謝謝這一年的自己。明年也一起變強吧！</p><button class="btn" id="wshare" style="margin-top:18px;background:#fff;color:#111;border:0">做成 IG 限動圖</button></div>`];
+  `<div class="ws w5"><p class="k">進步最多的動作</p><h2>PR 進步排行</h2>${D.prog.length?`<ol>${D.prog.map(o=>`<li><b>${esc(o.n)}</b>　${fmt(Math.round(o.a))} → ${fmt(Math.round(o.b))} kg　+${Math.round(o.p)}%</li>`).join('')}</ol><p style="font-size:13px;opacity:.75">以估算 1RM 計算</p>`:'<p>今年沒有刷新紀錄。明年見。</p>'}</div>`,
+  `<div class="ws w6"><p class="k">肌肉人的一年</p><div class="avs"><figure class="sm"><img id="wav1" alt=""><figcaption>年初 ${Math.round(D.A.avg*100)}%</figcaption></figure><figure><img id="wav2" alt=""><figcaption>現在 ${Math.round(D.B.avg*100)}%</figcaption></figure></div><p>${D.B.avg>D.A.avg+.03?`肌肉量 +${Math.round((D.B.avg-D.A.avg)*100)}%，肉眼看得出來。`:D.B.avg<D.A.avg-.03?'肌肉量比年初少了一點，明年把它練回來。':'肌肉量穩穩維持住。'}目前等級 <b>Lv.${D.lv}</b>。</p></div>`,
+  `<div class="ws w7"><p class="k">${Y} 成績單</p><h2>${D.n} 次訓練・${fmt(Math.round(D.min/60))} 小時<br>解鎖 ${D.ach} 個成就</h2><p>一年就這樣練過去了。明年見。</p><button class="btn" id="wshare" style="margin-top:18px;background:#fff;color:#111;border:0">做成 IG 限動圖</button></div>`];
  $('#wsl').innerHTML=sl.join('');$('#wtop').innerHTML=sl.map((_,i)=>`<span class="${i?'':'on'}"></span>`).join('');
  $('#wrap').hidden=false;$('#wsl').scrollLeft=0;$('#wprev').style.visibility='hidden';$('#wnext').textContent='下一張';
  load3D().then(mod=>{if(!mod)return;try{const dr=M=>M.ds!==null&&M.ds>3?Math.min(1,(M.ds-3)/4):0,g=gearEq();
@@ -1813,7 +1759,6 @@ $('#wprev').onclick=()=>wstep(-1);$('#wnext').onclick=()=>{const s=$('#wsl'),i=M
 $('#wsl').addEventListener('scroll',()=>{const s=$('#wsl'),i=Math.round(s.scrollLeft/s.clientWidth);document.querySelectorAll('#wtop span').forEach((e,k)=>e.classList.toggle('on',k<=i));$('#wprev').style.visibility=i?'visible':'hidden';$('#wnext').textContent=i>=s.children.length-1?'完成':'下一張'},{passive:true});
 addEventListener('keydown',e=>{if($('#wrap').hidden)return;if(e.key==='ArrowRight')wstep(1);if(e.key==='ArrowLeft')wstep(-1);if(e.key==='Escape')$('#wrap').hidden=true});
 /* ---------- 新風格預覽 ---------- */
-if(document.documentElement.dataset.look){$('#lookbar').hidden=false;$('#lookx').onclick=()=>{try{sessionStorage.removeItem('gym-look')}catch(e){}const q=new URLSearchParams(location.search);q.delete('look');location.href=location.pathname+(q.toString()?'?'+q:'')}}
 /* ---------- 試玩模式操作 ---------- */
 document.querySelectorAll('[data-demo]').forEach(b=>b.onclick=()=>{try{sessionStorage.setItem('gym-demo',b.dataset.demo)}catch(e){}location.href=location.pathname+'?demo='+b.dataset.demo});
 if(DEMO){
