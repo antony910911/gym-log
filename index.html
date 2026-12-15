@@ -16,7 +16,7 @@
 <script>try{sessionStorage.removeItem('gym-look')}catch(e){}</script>
 <script>try{var st=localStorage.getItem('gym-style');if(st==='neon'){document.documentElement.dataset.style='neon';document.querySelector('meta[name=theme-color]')&&document.querySelector('meta[name=theme-color]').setAttribute('content','#05060f')}}catch(e){}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Orbitron:wght@600;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 有力、俐落，像健身房裡的一本訓練筆記
    IDEA: 槓片與粉筆板：大數字、紅色槓片色、每次訓練是一格
@@ -41,7 +41,7 @@ html{overflow-anchor:none}
 .mute{color:var(--mute)}
 /* 霓虹風格 */
 :root[data-style=neon]{color-scheme:dark;--bg:#05060f;--card:#0b1026;--ink:#e8f3ff;--mute:#7d89b8;--line:#1c2a5c;--acc:#00e5ff;--acc2:#ff2bd6;--h0:#121a3a;--glow:0 0 14px rgba(0,229,255,.55)}
-[data-style=neon] .num{font-family:Orbitron,"Noto Sans TC",sans-serif;letter-spacing:.02em}
+/* 霓虹的數字字型跟經典一樣（Orbitron 太寬，長數字會跑出框），只保留發光配色 */
 [data-style=neon] h2{text-shadow:0 0 12px rgba(0,229,255,.35)}
 [data-style=neon] .hero{background:radial-gradient(120% 80% at 100% 0,rgba(255,43,214,.22),transparent 60%),radial-gradient(90% 70% at 0 100%,rgba(0,229,255,.18),transparent 60%),linear-gradient(rgba(0,229,255,.06) 1px,transparent 1px) 0 0/100% 22px,#05060f;color:var(--ink);border-bottom:1px solid var(--line)}
 [data-style=neon] .big{color:#fff;font-size:clamp(48px,14vw,72px);text-shadow:0 0 18px var(--acc),0 0 42px rgba(0,229,255,.45)}
@@ -511,7 +511,7 @@ section.v.enter{animation:slidein .34s cubic-bezier(.2,.8,.2,1)}
 .ws h2{font-size:clamp(28px,8vw,40px);line-height:1.15;margin:0 0 14px;text-shadow:none}
 .ws .k{font-size:15px;opacity:.8;margin:0 0 6px}
 .ws .huge{font-size:clamp(72px,24vw,120px);font-weight:800;line-height:.95;font-family:Oswald,"Noto Sans TC",sans-serif}
-[data-style=neon] .ws .huge{font-family:Orbitron,"Noto Sans TC",sans-serif}
+
 .ws .u{font-size:22px;font-weight:700;margin-left:6px}
 .ws p{font-size:17px;line-height:1.6;margin:10px 0 0;opacity:.92}
 .ws ol{padding-left:1.4em;margin:6px 0;font-size:20px;line-height:1.7}
@@ -1024,7 +1024,7 @@ function renderSet(){
   :`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><span class="exa"><button class="lnk" data-edtpl="${i}">編輯</button><button class="lnk" data-deltpl="${i}">刪除</button></span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。到歷史裡按「存成模板」就會出現在這裡。</p>';
  // 動作名稱：先列「可能是同一個動作」讓你一鍵合併；其他的要搜尋才出現，清單不會變很長
  renderNames();
- $('#sinfo').textContent='（版本 v66）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v67）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1163,11 +1163,11 @@ async function drawReceiptStory(){
 }
 async function drawStory(){
  if(sth==='rc')return drawReceiptStory();
- try{await Promise.all(['700 200px Oswald','800 200px Orbitron','700 60px "Noto Sans TC"','500 40px "Noto Sans TC"'].map(f=>document.fonts.load(f)))}catch(e){}
+ try{await Promise.all(['700 200px Oswald','700 60px "Noto Sans TC"','500 40px "Noto Sans TC"'].map(f=>document.fonts.load(f)))}catch(e){}
  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
  const T=sth==='neon'?{bg:'#05060f',ink:'#e8f3ff',mu:'#7d89b8',ac:'#00e5ff',em:'#141c40',glow:true}:sth==='red'?{bg:'#e8402a',ink:'#ffffff',mu:'rgba(255,255,255,.8)',ac:'#161616',em:'rgba(0,0,0,.16)'}:{bg:'#161616',ink:'#f1efea',mu:'#9b9b9b',ac:'#e8402a',em:'#2b2b2b'};
  const{D,P,hit,wk,top,pe,y,m}=MS,L=90;
- const F=(w,s,n)=>`${w} ${s}px ${n?(T.glow?'Orbitron,':'Oswald,'):''}"Noto Sans TC",sans-serif`;
+ const F=(w,s,n)=>`${w} ${s}px ${n?'Oswald,':''}"Noto Sans TC",sans-serif`;
  const tx=(t,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,X,Y);return x.measureText(t).width};
  const rr=(X,Y,w,h,r)=>{x.beginPath();x.roundRect?x.roundRect(X,Y,w,h,r):x.rect(X,Y,w,h);x.fill()};
  x.fillStyle=T.bg;x.fillRect(0,0,1080,1920);
