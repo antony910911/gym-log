@@ -338,7 +338,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 <div class="modal" id="story" hidden>
  <div class="mbox" style="position:relative"><button class="mx" id="sx" aria-label="關閉">×</button>
   <img id="simg" alt="IG 限動預覽">
-  <div class="seg" id="sth"><button data-t="dark" class="on">黑底</button><button data-t="red">紅底</button><button data-t="neon">霓虹</button></div>
+  <div class="seg" id="sth"><button data-t="rc" class="on">收據</button><button data-t="dark">黑底</button><button data-t="red">紅底</button><button data-t="neon">霓虹</button></div>
   <button class="btn go" id="ssave">分享 / 儲存圖片</button>
   <p class="mute" id="stip">分享選單裡可以直接選 Instagram，或選「儲存影像」存進相簿。</p>
   <button class="lnk" id="sclose">關閉</button>
@@ -996,7 +996,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v54）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v55）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1088,8 +1088,61 @@ function summary(D,P,hit,wk,top,pe,cur){
  return out;
 }
 /* ---------- IG 限動 ---------- */
-let MS=null,sth='dark',scv=null;
+let MS=null,sth='rc',scv=null;
+// 收據風格的 IG 限動圖：深色底上一張斜放的收據，肌肉人站在收據上方
+async function drawReceiptStory(){
+ try{await Promise.all(['700 200px Oswald','700 60px "Noto Sans TC"','500 40px "Noto Sans TC"','900 60px "Noto Sans TC"'].map(f=>document.fonts.load(f)))}catch(e){}
+ const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
+ const{D,P,hit,wk,top,pe,y,m}=MS,last=new Date(y,m+1,0).getDate();
+ const PAPER='#f3efe6',INK='#1b1a17',MU='#7a746a',LN='#b9b2a5',AC='#e8402a';
+ const F=(w,sz,num)=>`${w} ${sz}px ${num?'Oswald,':''}"Noto Sans TC",sans-serif`;
+ const tx=(t,X,Y,f,col,al)=>{x.font=f;x.fillStyle=col;x.textAlign=al||'left';x.fillText(t,X,Y);return x.measureText(t).width};
+ x.fillStyle='#161616';x.fillRect(0,0,1080,1920);
+ // 背景大字
+ x.save();x.globalAlpha=.06;tx('練了沒？',540,1880,F(900,230),'#f1efea','center');x.restore();
+ // 收據紙
+ const avg=D.timed?Math.round(D.min/D.timed):0,tp=Object.entries(D.parts).sort((a,b)=>b[1]-a[1])[0];
+ const rows=[['訓練天數',D.days+' 天']];
+ if(D.min)rows.push(['總時間',fmt(Math.round(D.min/6)/10)+' 小時'],['平均每次',avg+' 分']);
+ rows.push(['達標週數',`${hit} / ${wk}`]);if(tp)rows.push(['最常練部位',tp[0]]);if(top[0])rows.push(['最常練動作',top[0][0]]);rows.push(['新紀錄',pe.length+' 項']);
+ const mv=volOf(D.ws);
+ // 收據高度跟著內容走，條碼一定在文字下面
+ const RH=288+rows.length*68+210+(MS.av?68:0)+(P.days?52:0)+226+60;
+ const RX=120,RW=840,Z=16,RY=Math.max(440,Math.min(640,1850-RH)),AH=Math.min(630,RY+10);
+ x.save();x.translate(540,RY+RH/2);x.rotate(-.025);x.translate(-540,-(RY+RH/2));
+ x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=50;x.shadowOffsetY=24;
+ x.fillStyle=PAPER;x.beginPath();x.moveTo(RX,RY);
+ for(let X=RX;X<RX+RW;X+=Z*2){x.lineTo(X+Z,RY-Z);x.lineTo(X+Z*2,RY)}
+ x.lineTo(RX+RW,RY+RH);for(let X=RX+RW;X>RX;X-=Z*2){x.lineTo(X-Z,RY+RH+Z);x.lineTo(X-Z*2,RY+RH)}x.closePath();x.fill();
+ x.shadowColor='transparent';
+ const L0=RX+60,R0=RX+RW-60;let Y=RY+120;
+ tx('練了沒？',540,Y,F(900,64),INK,'center');Y+=56;
+ tx(`健身收據 · ${y}.${pad(m+1)}`,540,Y,F(500,30),MU,'center');Y+=40;
+ const dash=yy=>{x.strokeStyle=LN;x.lineWidth=3;x.setLineDash([12,10]);x.beginPath();x.moveTo(L0,yy);x.lineTo(R0,yy);x.stroke();x.setLineDash([])};
+ dash(Y);Y+=72;
+ rows.forEach(([k,v])=>{const kw=tx(k,L0,Y,F(500,38),INK);x.font=F(700,40);const vw=x.measureText(v).width;tx(v,R0,Y,F(700,40),INK,'right');
+  x.fillStyle=LN;for(let d=L0+kw+16;d<R0-vw-16;d+=14)x.fillRect(d,Y-8,5,5);Y+=68});
+ Y+=4;dash(Y);Y+=88;
+ tx('總重量',L0,Y,F(900,44),INK);tx(fmt(Math.round(mv))+' kg',R0,Y+4,F(700,76,1),INK,'right');Y+=58;
+ if(mv>=100)tx(volFun(mv),R0,Y,F(500,30),MU,'right');Y+=60;
+ if(MS.av){const{A,B}=MS.av,d=Math.round(B.avg*100)-Math.round(A.avg*100);
+  tx('肌肉量',L0,Y,F(500,38),INK);tx(`${Math.round(A.avg*100)}% → ${Math.round(B.avg*100)}%`,R0,Y,F(700,40),d>=0?INK:AC,'right');Y+=68}
+ if(P.days){const df=D.days-P.days;tx(df>0?`比上個月多練 ${df} 天`:df<0?`比上個月少 ${-df} 天，下個月拉回來`:'和上個月一樣穩定',540,Y,F(500,32),MU,'center');Y+=52}
+ // 條碼：一條一天，粗的是有練
+ const bw=8,gap=6,tot=last*(bw+gap);let bx=540-tot/2;const by=Y+30;
+ for(let i=1;i<=last;i++){const on=D.dset.has(`${y}-${pad(m+1)}-${pad(i)}`);x.fillStyle=INK;x.globalAlpha=on?1:.18;x.fillRect(bx+(on?0:2),by,on?bw+2:4,110);bx+=bw+gap}
+ x.globalAlpha=1;tx('一條一天 · 粗的是有練',540,by+150,F(500,26),MU,'center');
+ tx('謝謝光臨，下個月見',540,by+196,F(700,30),INK,'center');
+ x.restore();
+ // 肌肉人站在收據上方
+ if(MS.av){const{B}=MS.av,up=B.avg>MS.av.A.avg+.04,mod=await load3D();let sb=null;
+  if(mod){try{sb=mod.snapshot(B.v,{pose:up?1:0,droop:B.ds!==null&&B.ds>3?Math.min(1,(B.ds-3)/4):0,style:'classic',w:600,h:900,gear:gearEq(),stick:stickOf(B)})}catch(e){}}
+  if(sb){const i=await new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=sb});if(i)x.drawImage(i,540-AH/3,RY-AH*.95,AH*2/3,AH)}}
+ tx(`${y} 年 ${m+1} 月`,90,120,F(500,36),'#9b9b9b');
+ return c;
+}
 async function drawStory(){
+ if(sth==='rc')return drawReceiptStory();
  try{await Promise.all(['700 200px Oswald','800 200px Orbitron','700 60px "Noto Sans TC"','500 40px "Noto Sans TC"'].map(f=>document.fonts.load(f)))}catch(e){}
  const c=document.createElement('canvas');c.width=1080;c.height=1920;const x=c.getContext('2d');
  const T=sth==='neon'?{bg:'#05060f',ink:'#e8f3ff',mu:'#7d89b8',ac:'#00e5ff',em:'#141c40',glow:true}:sth==='red'?{bg:'#e8402a',ink:'#ffffff',mu:'rgba(255,255,255,.8)',ac:'#161616',em:'rgba(0,0,0,.16)'}:{bg:'#161616',ink:'#f1efea',mu:'#9b9b9b',ac:'#e8402a',em:'#2b2b2b'};
@@ -1147,7 +1200,7 @@ async function drawStory(){
  return c;
 }
 async function openStory(){
- sth=neon()?'neon':(sth==='neon'?'dark':sth);document.querySelectorAll('#sth button').forEach(x=>x.classList.toggle('on',x.dataset.t===sth));
+ sth=neon()?'neon':(sth==='neon'?'rc':sth);document.querySelectorAll('#sth button').forEach(x=>x.classList.toggle('on',x.dataset.t===sth));
  if(!MS)renderMonth();
  $('#story').hidden=false;$('#simg').style.opacity=.4;
  await setStory();$('#simg').style.opacity=1;
