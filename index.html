@@ -36,7 +36,7 @@ main{max-width:600px;margin:0 auto;padding:env(safe-area-inset-top) 16px 24px;mi
 html,body{height:100%;overflow:hidden}
 html{background:var(--bg);min-height:calc(100% + env(safe-area-inset-top))}
 .app{position:fixed;inset:0;display:flex;flex-direction:column}
-#sc{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+#sc{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 html{overflow-anchor:none}
 .mute{color:var(--mute)}
 /* 霓虹風格 */
@@ -183,7 +183,8 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .woh b{font-size:17px}
 .wo ul{list-style:none;padding:0;margin:8px 0 4px}
 .wo li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid var(--line);font-size:15px}
-.wo li span:last-child{white-space:nowrap;color:var(--mute)}
+.wo li>span:first-child{flex:1 0 auto;max-width:58%}
+.wo li>span:last-child{color:var(--mute);text-align:right;min-width:0;flex:0 1 auto}
 .pr{background:var(--acc);color:#fff;font-size:12px;font-weight:700;border-radius:6px;padding:1px 6px;margin-left:6px}
 .acts{display:flex;gap:4px;justify-content:flex-end}
 .wnote{font-size:14px;color:var(--mute);margin:4px 0 0}
@@ -844,7 +845,7 @@ function lastFor(name){
 }
 const LB=0.45359237,r5=x=>Math.round(x*2)/2;
 const lbOf=s=>s.lb!==undefined&&s.lb!==''?+s.lb:r5((+s.w||0)/LB);
-const cTxt=s=>[s.w?fmt(s.w)+' 分':'',s.spd?fmt(s.spd)+' km/h':'',s.inc?'坡度 '+fmt(s.inc)+'%':'',s.r?fmt(s.r)+' km':''].filter(Boolean).join(' · ')||'—';
+const cTxt=s=>[s.w?fmt(s.w)+'\u00a0分':'',s.spd?fmt(s.spd)+'\u00a0km/h':'',s.inc?'坡度\u00a0'+fmt(s.inc)+'%':'',s.r?fmt(s.r)+'\u00a0km':''].filter(Boolean).join(' · ')||'—';
 const wTxt=(it,s)=>it.u==='lb'?`${fmt(lbOf(s))}磅`:`${fmt(s.w)}kg`;
 const setTxt=(it,s)=>it.k==='c'?cTxt(s):it.k==='t'?(+s.w>0?`${wTxt(it,s)} × `:'')+`${s.r} 秒`:!(+s.w>0)?`${s.r} 下`:`${wTxt(it,s)} × ${s.r}`;
 const eachF=it=>it&&it.each?2:1;
@@ -1023,7 +1024,7 @@ function renderSet(){
   :`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><span class="exa"><button class="lnk" data-edtpl="${i}">編輯</button><button class="lnk" data-deltpl="${i}">刪除</button></span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。到歷史裡按「存成模板」就會出現在這裡。</p>';
  // 動作名稱：先列「可能是同一個動作」讓你一鍵合併；其他的要搜尋才出現，清單不會變很長
  renderNames();
- $('#sinfo').textContent='（版本 v65）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v66）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
