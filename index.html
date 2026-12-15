@@ -548,6 +548,31 @@ body.timing #sc main,body.timing .hero{padding-top:calc(env(safe-area-inset-top)
 body.timing.demo .tpill{top:calc(56px + env(safe-area-inset-top))}
 body.timing.demo #sc main,body.timing.demo .hero{padding-top:calc(env(safe-area-inset-top) + 104px)}
 </style>
+
+<style>
+/* ===== 預覽 ?look=clean：去 AI 味（只在經典風格生效，霓虹不動） ===== */
+html[data-look=clean]:not([data-style=neon]) #store,html[data-look=clean]:not([data-style=neon]) .lockt small,html[data-look=clean]:not([data-style=neon]) #mkpi{display:none!important}
+html[data-look=clean]:not([data-style=neon]) #tplf[hidden]{display:none!important}
+/* 設定頁：不要一塊塊卡片，改成 iPhone 設定那種分段列表 */
+html[data-look=clean]:not([data-style=neon]) #v-set .card{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:18px 2px!important;margin:0!important}
+html[data-look=clean]:not([data-style=neon]) #v-set .card>h3{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute);margin:0 0 10px}
+html[data-look=clean]:not([data-style=neon]) #v-set .card>h3+p.mute:not(#sinfo){display:none}
+/* 按鈕：只有每頁最主要的那顆（白底「練完了」那種）保留貼紙陰影，其他回到平面 */
+html[data-look=clean]:not([data-style=neon]) .btn:not(.go):not(.has):not(.ghost),html[data-look=clean]:not([data-style=neon]) .btn.ghost,html[data-look=clean]:not([data-style=neon]) .chip,html[data-look=clean]:not([data-style=neon]) .wopts button:not(.lock),html[data-look=clean]:not([data-style=neon]) .mh button,html[data-look=clean]:not([data-style=neon]) .step button,html[data-look=clean]:not([data-style=neon]) .stylepick button,html[data-look=clean]:not([data-style=neon]) .stylepick button.on{box-shadow:none!important;border-width:1px!important;margin-right:0!important}
+html[data-look=clean]:not([data-style=neon]) .btn:not(.go):not(.has):not(.ghost){border-color:color-mix(in srgb,var(--ink) 35%,transparent)!important}
+html[data-look=clean]:not([data-style=neon]) .btn.ghost,html[data-look=clean]:not([data-style=neon]) .chip{border-color:var(--line)!important}
+html[data-look=clean]:not([data-style=neon]) .btn:not(.go):active,html[data-look=clean]:not([data-style=neon]) .chip:active{transform:scale(.97)!important}
+/* 肌肉量：不用六條紅色進度條，改成數字格，格子顏色深淺代表練得多不多 */
+html[data-look=clean]:not([data-style=neon]) .avparts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin-top:4px}
+html[data-look=clean]:not([data-style=neon]) .avparts .pg{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;padding:5px 8px;border-radius:8px;font-size:12px;color:var(--ink);background:color-mix(in srgb,var(--acc) var(--lv),var(--h0))}
+html[data-look=clean]:not([data-style=neon]) .avparts .pg b{font-size:15px;font-family:inherit}
+/* 部位分布：長條改中性灰，只留最高的那條是紅色 */
+html[data-look=clean]:not([data-style=neon]) .bars i:not(.z){background:color-mix(in srgb,var(--ink) 30%,transparent)}
+html[data-look=clean]:not([data-style=neon]) .bars div.top i{background:var(--acc)}
+/* 方格：左邊標星期幾 */
+html[data-look=clean]:not([data-style=neon]) .heat{grid-template-columns:1.1em repeat(18,minmax(0,1fr))}
+html[data-look=clean]:not([data-style=neon]) .heat b{font-size:9px;line-height:1;color:var(--mute);font-weight:400;display:grid;place-items:center}
+</style>
 <div class="lookbar" id="lookbar" hidden>新風格預覽<button id="lookx">切回原本</button></div>
 <div id="toast" role="status"></div>
 </div>
@@ -702,6 +727,7 @@ fitApp();addEventListener('resize',fitApp);addEventListener('orientationchange',
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(fitApp,100)});
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
+const CLEAN=()=>document.documentElement.dataset.look==='clean'&&document.documentElement.dataset.style!=='neon';
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
 const today=()=>ymd(new Date());
@@ -823,6 +849,7 @@ function renderTop(){
  for(let i=0;i<18*7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const k=ymd(d);
   if(k>t){h+='<i class="fu"></i>';continue}
   const v=vol[k];h+=`<i class="${v===undefined?'':v<8?'l1':v<16?'l2':'l3'}" title="${k}"></i>`}
+ if(CLEAN())h=['一','','三','','五','','日'].map(x=>`<b>${x}</b>`).join('')+h;
  $('#heat').innerHTML=h;
 }
 
@@ -836,6 +863,7 @@ function renderLog(){
  $('#ldate').value=draft.date;
  $('#items').innerHTML=draft.items.length?draft.items.map(itemHTML).join(''):'<p class="empty">先加一個動作</p>';
  $('#note').value=draft.note||'';
+ $('#tplf').hidden=CLEAN()&&!draft.items.length;
  $('#lmin').value=draft.min??'';
  $('#tbtn').textContent=draft.start?'停止計時':'開始計時';$('#tbtn').classList.toggle('run',!!draft.start);
  runTick();
@@ -921,7 +949,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v49）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v50）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -970,7 +998,7 @@ function renderMonth(){
  $('#mcal').innerHTML=c;
  // 部位
  const mx=Math.max(1,...Object.values(D.parts));
- $('#mbars').innerHTML=PARTS.filter(p=>p!=='其他'||D.parts[p]).map(p=>{const v=D.parts[p]||0;return`<div><span>${p}</span><i class="${v?'':'z'}" style="width:${v?v/mx*100:100}%"></i><span>${v?`${v} 組 · ${D.pdays[p].size} 天`:'沒練'}</span></div>`}).join('');
+ $('#mbars').innerHTML=PARTS.filter(p=>p!=='其他'||D.parts[p]).map(p=>{const v=D.parts[p]||0;return`<div class="${v&&v===mx?'top':''}"><span>${p}</span><i class="${v?'':'z'}" style="width:${v?v/mx*100:100}%"></i><span>${v?`${v} 組 · ${D.pdays[p].size} 天`:'沒練'}</span></div>`}).join('');
  // 動作
  const top=Object.entries(D.ex).sort((a,b)=>b[1]-a[1]).slice(0,3);
  $('#mtop').innerHTML=top.length?top.map(([n,v])=>`<li>${esc(n)} <span class="mute">${v} 次</span></li>`).join(''):'<li class="mute" style="list-style:none;margin-left:-1.2em">這個月還沒有紀錄</li>';
@@ -1334,7 +1362,7 @@ function renderAvatar(){
  else if(stickOf(M)>=.8){st.textContent=`${M.ds} 天。火柴人了。`;st.className='avst bad'}
  else if(stickOf(M)>0){st.textContent=`${M.ds} 天沒練，快變火柴人了`;st.className='avst bad'}
  else{st.textContent=`${M.ds} 天沒練，在沙發上爛掉了`;st.className='avst bad'}
- $('#avparts').innerHTML=AVP.map(p=>`<div><span>${p}</span><i><b style="width:${Math.round(M.v[p]*100)}%"></b></i></div>`).join('');
+ $('#avparts').innerHTML=CLEAN()?AVP.map(p=>{const v=Math.round(M.v[p]*100);return`<div class="pg" style="--lv:${Math.round(10+v*.7)}%"><span>${p}</span><b class="num">${v}</b></div>`}).join(''):AVP.map(p=>`<div><span>${p}</span><i><b style="width:${Math.round(M.v[p]*100)}%"></b></i></div>`).join('');
  $('#avcal').hidden=!!M.cal;
  {const r=roastText(M.v),el=$('#roast');el.hidden=!r;el.textContent=r}
  try{renderLevel()}catch(e){}
@@ -1397,7 +1425,7 @@ $('#avcal').onclick=()=>{go('set');setTimeout(()=>$('#bodyc').scrollIntoView({be
 /* ---------- 遊戲化：訓練量換算、經驗值、挑戰、成就 ---------- */
 const volOf=ws=>ws.reduce((a,w)=>a+(w.items||[]).reduce((b,it)=>it.k==='c'?b:b+it.sets.reduce((c,s)=>c+(+s.w||0)*(+s.r||0),0)*eachF(it),0),0);
 const FUN=[[150000,'頭藍鯨'],[12000,'台公車'],[5000,'頭大象'],[1300,'台小客車'],[250,'台鋼琴'],[110,'台機車'],[10,'隻柴犬'],[.7,'杯珍奶']];
-function volFun(kg){for(const[u,n]of FUN){const x=kg/u;if(x>=1)return`相當於 ${x>=10?Math.round(x):Math.round(x*10)/10} ${n}`}return'先從一杯珍奶開始'}
+function volFun(kg){if(CLEAN())return kg>=100?`等於 ${fmt(Math.round(kg/100))} 下 100 公斤深蹲`:'';for(const[u,n]of FUN){const x=kg/u;if(x>=1)return`相當於 ${x>=10?Math.round(x):Math.round(x*10)/10} ${n}`}return'先從一杯珍奶開始'}
 function prEvents(){const best={},ev=[];sorted().forEach(w=>(w.items||[]).forEach(it=>{if(it.k==='c'||!it.sets.length)return;const m=Math.max(...it.sets.map(s=>+s.w||0));if(best[it.n]!==undefined&&m>best[it.n])ev.push({w,n:it.n,m});if(best[it.n]===undefined||m>best[it.n])best[it.n]=m}));return ev}
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function weekWs(mon){const e=new Date(mon);e.setDate(e.getDate()+7);return W.filter(w=>{const d=pd(w.date);return d>=mon&&d<e})}
@@ -1477,7 +1505,7 @@ function renderGame(){
  // 換算
  const now=new Date(),mws=W.filter(w=>{const d=pd(w.date);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()});
  const mv=volOf(mws),av=volOf(W);
- $('#vm').textContent=fmt(Math.round(mv))+' kg';$('#vmt').textContent=volFun(mv);
+ $('#vm').textContent=fmt(Math.round(mv))+' kg';$('#vmt').textContent=CLEAN()?'':volFun(mv);{const h=$('#vm').closest('.gcard').querySelector('h3');h.textContent=CLEAN()?'總共舉了':'你舉起了…'}
  $('#va').textContent=av>=10000?fmt(Math.round(av/100)/10)+' 噸':fmt(Math.round(av))+' kg';$('#vat').textContent=volFun(av);
  // 成就
  const ctx=achCtx(),got=ACH.filter(a=>a.t(ctx));
