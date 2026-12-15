@@ -992,10 +992,11 @@ function renderProg(){
 const neon=()=>document.documentElement.dataset.style==='neon';
 const AC=()=>getComputedStyle(document.documentElement).getPropertyValue('--acc').trim()||'#e8402a';
 function drawChart(){
- const svg=$('#chart'),Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
- const name=$('#psel').value,s0=name?series(name):[],pu=name&&progKind(name)==='w'?unitOf(name):'kg',s=pu==='lb'?s0.map(x=>({...x,w:x.w/LB,e:x.e/LB,v:x.v/LB})):s0;
+ const svg=$('#chart'),name=$('#psel').value,s0=name?series(name):[],pu=name&&progKind(name)==='w'?unitOf(name):'kg',s=pu==='lb'?s0.map(x=>({...x,w:x.w/LB,e:x.e/LB,v:x.v/LB})):s0;
  $('#fig').classList.toggle('emp',s.length<2);
- if(s.length<2){svg.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="14">${s.length?'再練一次就能看到曲線':'記錄重訓後，這裡會畫出進步曲線'}</text>`;return}
+ // 先決定框框高度再量，文字才會在正中間
+ const Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
+ if(s.length<2){svg.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle" dominant-baseline="central" fill="currentColor" opacity=".55" font-size="14">${s.length?'再練一次就能看到曲線':'記錄重訓後，這裡會畫出進步曲線'}</text>`;return}
  const vals=s.map(x=>x[metric]),mn=Math.min(...vals),mx=Math.max(...vals),pad0=(mx-mn)*.15||mx*.1||1;
  const lo=Math.max(0,mn-pad0),hi=mx+pad0,L=44,R=16,T=18,B=28;
  const X=i=>L+(Wd-L-R)*i/(s.length-1),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
@@ -1022,7 +1023,7 @@ function renderSet(){
   :`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><span class="exa"><button class="lnk" data-edtpl="${i}">編輯</button><button class="lnk" data-deltpl="${i}">刪除</button></span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。到歷史裡按「存成模板」就會出現在這裡。</p>';
  // 動作名稱：先列「可能是同一個動作」讓你一鍵合併；其他的要搜尋才出現，清單不會變很長
  renderNames();
- $('#sinfo').textContent='（版本 v64）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v65）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
