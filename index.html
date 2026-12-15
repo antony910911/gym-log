@@ -163,7 +163,6 @@ textarea{width:100%;min-height:64px;resize:vertical}
 </style>
 <main>
 <section class="v on" id="v-log">
- <div id="banner"></div>
  <div class="editbar" id="editbar" hidden><span id="editt"></span><button class="lnk" id="editx">取消編輯</button></div>
  <div class="row" style="justify-content:space-between"><h2>今天練什麼？</h2><input type="date" id="ldate" aria-label="訓練日期"></div>
  <div class="row" id="tpls"></div>
@@ -190,7 +189,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .wnote{font-size:14px;color:var(--mute);margin:4px 0 0}
 </style>
 <section class="v" id="v-hist">
- <h2>訓練歷史</h2>
+ <div class="seg hseg" id="hseg"><button data-h="list" class="on">紀錄</button><button data-h="prog">進步曲線</button><button data-h="bw">體重</button></div>
  <div id="hist"></div>
 </section>
 
@@ -259,6 +258,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .mvq{margin:10px 0 0;font-size:15px;text-align:center;font-weight:700}
 </style>
 <section class="v" id="v-av">
+ <div id="banner"></div>
  <button class="banner bkrem" id="bkrem" hidden></button>
  <div class="avc">
   <div class="avfig" id="avfig" role="button" aria-label="點一下讓肌肉人秀肌肉"><svg id="avsvg" viewBox="0 0 200 300" aria-hidden="true"></svg><span class="avtap">點我秀肌肉</span><span class="zz" id="zz" hidden><i>z</i><i>z</i><i>Z</i></span></div>
@@ -330,15 +330,17 @@ textarea{width:100%;min-height:64px;resize:vertical}
 </div>
 
 <section class="v" id="v-prog">
- <h2>進步曲線</h2>
+ <div id="pcurve">
  <select id="psel" aria-label="選擇動作" style="width:100%"></select>
  <div class="seg" id="pmet"><button data-m="w" class="on">最大重量</button><button data-m="e">估算 1RM</button><button data-m="v">總訓練量</button></div>
  <div class="kpis" id="kpis"></div>
  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="進步折線圖"></svg></div>
- <h2 style="margin-top:28px">體重</h2>
+ </div>
+ <div id="pbw">
  <form class="bwf" id="bwf"><input id="bwin" inputmode="decimal" placeholder="今天的體重" aria-label="今天的體重"><span class="x">kg</span><button class="btn" type="submit">記錄</button></form>
  <div class="bwinfo" id="bwinfo"></div>
  <div class="fig" id="bwfig" hidden><svg id="bwchart" role="img" aria-label="體重折線圖"></svg></div>
+ </div>
 </section>
 
 <style>
@@ -353,6 +355,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .addr{display:grid;grid-template-columns:1fr auto;gap:8px}.addr .wub{width:auto;padding:0 14px}
 .set.wu .ck:not(.on){font-size:12px;border-style:dashed}.set.wu input{opacity:.7}
 #pmet[hidden]{display:none!important}
+.hseg{margin:0 0 14px}#hist[hidden],#pcurve[hidden],#pbw[hidden]{display:none!important}
 .ex .hint{font-size:13px;color:var(--ink);margin:2px 0 4px}.ex .hint::before{content:"↑ ";color:var(--acc);font-weight:700}
 .ex .prog2{font-size:12px;color:var(--mute);margin:2px 0}
 .set.c3{grid-template-columns:30px repeat(3,minmax(0,1fr)) 32px!important}
@@ -783,7 +786,7 @@ const ipart=it=>it.p||partOf(it.n);
 const MN=d=>`${d.getFullYear()} 年 ${d.getMonth()+1} 月`;
 let mcur=null,tick=null;
 
-let tplEdit=-1,renm=null;
+let tplEdit=-1,renm=null,hview='list';
 let W=[],S={goal:3,templates:[]},mode='loading',db=null,uid=null,tab='log',metric='w',pendingDel=null,pendingTpl=null;
 const newDraft=()=>({date:today(),items:[],note:''});
 let draft=LS.get('gym-draft',null)||newDraft();
@@ -797,7 +800,10 @@ function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clea
 /* ---------- 儲存 ---------- */
 function useLocal(msg){
  if(mode!=='loading')return;
- mode='local';W=LS.get('gym-w',[]);S={goal:3,templates:[],...LS.get('gym-s',{})};
+ mode='local';W=LS.get('gym-w',[]);
+ // 舊紀錄：棒式、靠牆蹲這類沒填重量的，當時存成次數，其實是秒數
+ {let ch=false;W.forEach(w=>(w.items||[]).forEach(it=>{if(it.k!=='c'&&it.k!=='t'&&TIMED.test(it.n)&&it.sets.every(x=>!(+x.w>0))){it.k='t';ch=true}}));if(ch&&!DEMO)LS.set('gym-w',W)}
+S={goal:3,templates:[],...LS.get('gym-s',{})};
  $('#store').textContent=msg;renderAll();
 }
 function putWorkout(w){
@@ -888,11 +894,6 @@ function renderLog(){
  $('#lmin').value=draft.min??'';
  $('#tbtn').textContent=draft.start?'停止計時':'開始計時';$('#tbtn').classList.toggle('run',!!draft.start);
  runTick();
- const t=new Date(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
- let bn='';
- if(t.getDate()>=last-2)bn=`<button class="banner" data-gom="0">本月快結束了，看看 ${t.getMonth()+1} 月總結 →</button>`;
- else if(t.getDate()<=5){const p=new Date(t.getFullYear(),t.getMonth()-1,1);bn=`<button class="banner" data-gom="-1">${p.getMonth()+1} 月總結出爐了 →</button>`}
- $('#banner').innerHTML=bn;
  const names=new Set(COMMON);W.forEach(w=>(w.items||[]).forEach(i=>names.add(i.n)));
  $('#exlist').innerHTML=[...names].map(n=>`<option value="${esc(n)}">`).join('');
 }
@@ -948,6 +949,18 @@ function series(name){
   it.sets.forEach(s=>{o.w=Math.max(o.w,s.w);o.e=Math.max(o.e,e1(s.w,s.r));o.v+=s.w*s.r*eachF(it)})}));
  return Object.entries(by).map(([d,o])=>({d,...o}));
 }
+function renderHistTab(){
+ document.querySelectorAll('#hseg button').forEach(b=>b.classList.toggle('on',b.dataset.h===hview));
+ $('#hist').hidden=hview!=='list';$('#v-prog').classList.toggle('on',hview!=='list');$('#pcurve').hidden=hview!=='prog';$('#pbw').hidden=hview!=='bw';
+ if(hview==='list')renderHist();else if(hview==='prog')renderProg();else renderBw();
+}
+function renderMBanner(){
+ const t=new Date(),last=new Date(t.getFullYear(),t.getMonth()+1,0).getDate();
+ let bn='';
+ if(t.getDate()>=last-2)bn=`<button class="banner" data-gom="0">本月快結束了，看看 ${t.getMonth()+1} 月總結 →</button>`;
+ else if(t.getDate()<=5){const p=new Date(t.getFullYear(),t.getMonth()-1,1);bn=`<button class="banner" data-gom="-1">${p.getMonth()+1} 月總結出爐了 →</button>`}
+ $('#banner').innerHTML=bn;
+}
 function renderBw(){
  const L=(S.bwlog||[]).slice().sort((a,b)=>a.d<b.d?-1:1),info=$('#bwinfo'),fig=$('#bwfig');if(!info)return;
  if(!L.length){info.textContent='每週量一次就好，同一天記兩次會用後面那次。';fig.hidden=true;return}
@@ -963,7 +976,7 @@ function renderBw(){
   `<text x="${P}" y="11" font-size="10" fill="var(--mute)">${fmt(Math.max(...ks))}</text><text x="${P}" y="${H-2}" font-size="10" fill="var(--mute)">${fmt(Math.min(...ks))}</text>`;
 }
 $('#bwf').onsubmit=e=>{e.preventDefault();const v=parseFloat($('#bwin').value);if(!(v>20&&v<400)){toast('體重填 kg，例如 72.5');return}
- const d=today();S.bwlog=(S.bwlog||[]).filter(x=>x.d!==d).concat({d,kg:Math.round(v*10)/10});$('#bwin').value='';putSettings();renderBw();toast('記下來了')};
+ const d=today();S.bwlog=(S.bwlog||[]).filter(x=>x.d!==d).concat({d,kg:Math.round(v*10)/10});if(S.body)S.body.w=Math.round(v*10)/10;$('#bwin').value='';putSettings();renderBw();toast('記下來了')};
 function renderProg(){
  const names=[...new Set(sorted().flatMap(w=>(w.items||[]).filter(i=>i.k!=='c').map(i=>i.n)))];
  const sel=$('#psel'),cur=sel.value;
@@ -1009,7 +1022,7 @@ function renderSet(){
   :`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><span class="exa"><button class="lnk" data-edtpl="${i}">編輯</button><button class="lnk" data-deltpl="${i}">刪除</button></span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。到歷史裡按「存成模板」就會出現在這裡。</p>';
  // 動作名稱：先列「可能是同一個動作」讓你一鍵合併；其他的要搜尋才出現，清單不會變很長
  renderNames();
- $('#sinfo').textContent='（版本 v63）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v64）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1226,7 +1239,7 @@ async function saveStory(){
  if(r==='saved')$('#stip').textContent='已下載。如果沒看到，請長按上面的圖片選「儲存影像」。';
 }
 
-function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHist();if(tab==='month')renderMonth();if(tab==='home'){renderProg();renderBw();try{renderBkRem()}catch(e){}renderAvatar();renderGame()}renderSet()}
+function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHistTab();if(tab==='month')renderMonth();if(tab==='home'){renderMBanner();try{renderBkRem()}catch(e){}renderAvatar();renderGame()}renderSet()}
 
 /* ---------- 事件 ---------- */
 const ORDER=['log','home','hist','month','set'];
@@ -1243,7 +1256,7 @@ function go(t){
  placeInd(moved);
  {const neonOn=document.documentElement.dataset.style==='neon',C=neonOn?{log:'#00e5ff',home:'#ff2bd6',hist:'#7c5cff',month:'#00e5ff',set:'#ff2bd6'}:null;document.documentElement.style.setProperty('--glow',C?C[t]:'#e8402a')}
  SC.style.setProperty('--dir',dir);
- document.querySelectorAll('section.v').forEach(s=>{const on=s.id==='v-'+t||(t==='home'&&(s.id==='v-prog'||s.id==='v-av'||s.id==='v-game'));s.classList.toggle('on',on);s.classList.remove('enter');if(on&&moved){void s.offsetWidth;s.classList.add('enter')}});
+ document.querySelectorAll('section.v').forEach(s=>{const on=s.id==='v-'+t||(t==='home'&&(s.id==='v-av'||s.id==='v-game'))||(t==='hist'&&s.id==='v-prog'&&hview!=='list');s.classList.toggle('on',on);s.classList.remove('enter');if(on&&moved){void s.offsetWidth;s.classList.add('enter')}});
  const hero=$('.hero');hero.classList.remove('enter');if(t==='home'&&moved){void hero.offsetWidth;hero.classList.add('enter')}
  hero.hidden=t!=='home';document.querySelector('.app').classList.toggle('home',t==='home');
  pendingDel=null;SC.scrollTop=0;
@@ -1350,6 +1363,7 @@ $('#tbtn').onclick=()=>{
  keepDraft();renderLog();
  if(draft.start)lockStart();else lockStop();
 };
+$('#hseg').onclick=e=>{const b=e.target.closest('[data-h]');if(!b)return;hview=b.dataset.h;renderHistTab();SC.scrollTop=0};
 $('#banner').onclick=e=>{const b=e.target.closest('[data-gom]');if(!b)return;const t=new Date();mcur=new Date(t.getFullYear(),t.getMonth()+Number(b.dataset.gom),1);document.querySelector('nav [data-tab=month]').click()};
 $('#mprev').onclick=()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()-1,1);renderMonth()};
 $('#mnext').onclick=()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()+1,1);renderMonth()};
@@ -1555,7 +1569,7 @@ let bsex='m';
 function bodyFill(){
  const B=S.body||{};bsex=B.sex==='f'?'f':'m';
  document.querySelectorAll('#bsex button').forEach(x=>x.classList.toggle('on',x.dataset.v===bsex));
- $('#bh').value=B.h||'';$('#bw').value=B.w||'';$('#bbf').value=B.bf||'';$('#bexp').value=B.exp??'';
+ const lw=(S.bwlog||[]).slice().sort((a,b)=>a.d<b.d?-1:1).pop();$('#bh').value=B.h||'';$('#bw').value=lw?lw.kg:(B.w||'');$('#bbf').value=B.bf||'';$('#bexp').value=B.exp??'';
  bodyResult();
 }
 function bodyResult(){
