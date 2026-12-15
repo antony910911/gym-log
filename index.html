@@ -123,6 +123,7 @@ html{overflow-anchor:none}
 section.v{display:none;padding:20px 0}section.v.on{display:block}
 h2{font-size:22px;line-height:1.2;margin:4px 0 14px}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#tpls{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;scroll-padding:0 16px}#tpls::-webkit-scrollbar{display:none}#tpls .chip{flex:none}#tpls[hidden]{display:none!important}
 input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 textarea{width:100%;min-height:64px;resize:vertical}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px}
@@ -856,7 +857,10 @@ function renderLog(){
  // 部位是有氧但還是重量欄位、而且還沒填的，自動換成有氧欄位
  draft.items.forEach(it=>{if(it.p==='有氧'&&it.k!=='c'&&it.sets.every(x=>!x.w&&!x.r)){it.k='c';delete it.each;it.sets=it.sets.map(()=>({w:'',r:'',spd:'',inc:''}))}});
  {const ed=!!draft.editId;$('#editbar').hidden=!ed;if(ed){const d=pd(draft.date);$('#editt').textContent=`正在編輯 ${d.getMonth()+1}/${d.getDate()} 的紀錄`}$('#save').textContent=ed?'儲存修改':'練完了'}
- $('#tpls').innerHTML=S.templates.length?S.templates.map((x,i)=>`<button class="chip" data-tpl="${i}">${esc(x.name)}</button>`).join(''):'';
+ // 模板：只排一排左右滑、最近用的排前面；開始記了就收起來
+ const tl=S.templates.map((x,i)=>[x,i]).sort((a,b)=>(b[0].used||0)-(a[0].used||0));
+ $('#tpls').innerHTML=tl.map(([x,i])=>`<button class="chip" data-tpl="${i}">${esc(x.name)}</button>`).join('');
+ $('#tpls').hidden=!S.templates.length||draft.items.length>0;$('#tpls').scrollLeft=0;
  $('#ldate').value=draft.date;
  $('#items').innerHTML=draft.items.length?draft.items.map(itemHTML).join(''):'<p class="empty">先加一個動作</p>';
  $('#note').value=draft.note||'';
@@ -971,7 +975,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v60）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v61）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1226,7 +1230,7 @@ $('#items').addEventListener('click',e=>{const t=e.target.closest('button');if(!
  keepDraft();renderLog();
 });
 $('#tpls').addEventListener('click',e=>{const t=e.target.closest('[data-tpl]');if(!t)return;
- const tp=S.templates[+t.dataset.tpl];tp.items.forEach(x=>{if(!draft.items.some(i=>i.n===x.n))addExercise(x.n)});toast('已帶入「'+tp.name+'」');
+ const tp=S.templates[+t.dataset.tpl];tp.used=Date.now();putSettings();tp.items.forEach(x=>{if(!draft.items.some(i=>i.n===x.n))addExercise(x.n)});toast('已帶入「'+tp.name+'」');
 });
 $('#addf').onsubmit=e=>{e.preventDefault();addExercise($('#exname').value);$('#exname').value=''};
 $('#ldate').onchange=e=>{draft.date=e.target.value||today();draft.dateManual=draft.date!==today();keepDraft()};
