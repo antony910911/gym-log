@@ -198,6 +198,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 .kpi .num{font-size:26px;line-height:1.1;font-weight:700;white-space:nowrap}
 .kpi div:last-child{font-size:13px;color:var(--mute)}
+.fig.emp{min-height:90px!important;height:90px}.fig.emp svg{height:90px!important}
 .fig{position:relative;min-height:240px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:10px}
@@ -588,7 +589,7 @@ html:not([data-style=neon]) .avc .avfig{width:min(64%,250px);margin:0 auto}
 html:not([data-style=neon]) #v-av{padding-top:8px}
 html:not([data-style=neon]) .seg{border:1px solid var(--line)!important;box-shadow:none!important;border-radius:12px}
 html:not([data-style=neon]) .kpi,html:not([data-style=neon]) .fig{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
-html:not([data-style=neon]) .kpi{padding:10px 2px!important}
+html:not([data-style=neon]) .kpi{padding:10px 2px!important;text-align:center}
 /* 往下滑時內容不要跑到時間、電量那一排底下 */
 .app::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:5;pointer-events:none}
 [data-style=neon] .app::before{background:#05060f}
@@ -947,6 +948,7 @@ const AC=()=>getComputedStyle(document.documentElement).getPropertyValue('--acc'
 function drawChart(){
  const svg=$('#chart'),Wd=svg.clientWidth,H=svg.clientHeight;if(!Wd)return;
  const name=$('#psel').value,s0=name?series(name):[],pu=name?unitOf(name):'kg',s=pu==='lb'?s0.map(x=>({...x,w:x.w/LB,e:x.e/LB,v:x.v/LB})):s0;
+ $('#fig').classList.toggle('emp',s.length<2);
  if(s.length<2){svg.innerHTML=`<text x="${Wd/2}" y="${H/2}" text-anchor="middle" fill="currentColor" opacity=".55" font-size="14">${s.length?'再練一次就能看到曲線':'記錄重訓後，這裡會畫出進步曲線'}</text>`;return}
  const vals=s.map(x=>x[metric]),mn=Math.min(...vals),mx=Math.max(...vals),pad0=(mx-mn)*.15||mx*.1||1;
  const lo=Math.max(0,mn-pad0),hi=mx+pad0,L=44,R=16,T=18,B=28;
@@ -968,7 +970,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v58）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v59）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
