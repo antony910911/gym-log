@@ -573,6 +573,45 @@ html[data-look=clean]:not([data-style=neon]) .bars div.top i{background:var(--ac
 html[data-look=clean]:not([data-style=neon]) .heat{grid-template-columns:1.1em repeat(18,minmax(0,1fr))}
 html[data-look=clean]:not([data-style=neon]) .heat b{font-size:9px;line-height:1;color:var(--mute);font-weight:400;display:grid;place-items:center}
 </style>
+
+<style>
+/* ===== clean 預覽第二輪：動版面結構 ===== */
+/* 卡片 → 分隔線分段（記錄頁的動作框保留） */
+html[data-look=clean]:not([data-style=neon]) .card,html[data-look=clean]:not([data-style=neon]) .gcard,html[data-look=clean]:not([data-style=neon]) .wo{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:18px 2px 14px!important;margin:0!important}
+html[data-look=clean]:not([data-style=neon]) .card h3,html[data-look=clean]:not([data-style=neon]) .gcard h3{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute)}
+html[data-look=clean]:not([data-style=neon]) .gcard h3 span{font-size:13px}
+html[data-look=clean]:not([data-style=neon]) .volrow>div{background:none;padding:0}
+/* 歷史：像訓練筆記本，日期放大 */
+html[data-look=clean]:not([data-style=neon]) .woh b{font-size:24px;letter-spacing:-.01em}
+html[data-look=clean]:not([data-style=neon]) .wo li{border-top:0;padding:4px 0}
+/* 總覽：數字收成一行，讓肌肉人當主角 */
+html[data-look=clean]:not([data-style=neon]) .hero .stats{display:flex;gap:22px;align-items:baseline;margin:6px 0 10px}
+html[data-look=clean]:not([data-style=neon]) .hero .stats>div{display:flex;align-items:baseline;gap:6px}
+html[data-look=clean]:not([data-style=neon]) .hero .big,html[data-look=clean]:not([data-style=neon]) .hero .wk{font-size:34px!important;line-height:1}
+html[data-look=clean]:not([data-style=neon]) .hero .big small{font-size:15px}
+html[data-look=clean]:not([data-style=neon]) .hero .lab{font-size:14px;margin:0}
+html[data-look=clean]:not([data-style=neon]) .avc{background:none!important;border:0!important;box-shadow:none!important;grid-template-columns:1fr;padding:0 0 10px;gap:26px}
+html[data-look=clean]:not([data-style=neon]) .avc .avfig{width:min(68%,270px);margin:-70px auto 0}
+html[data-look=clean]:not([data-style=neon]) #v-av{padding-top:0}
+html[data-look=clean]:not([data-style=neon]) .avpct{font-size:56px}
+html[data-look=clean]:not([data-style=neon]) .avparts{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px}
+/* 月報：收據 */
+html[data-look=clean]:not([data-style=neon]) #msum.rc{background:#f3efe6!important;color:#1b1a17!important;border:0;border-radius:4px 4px 0 0;padding:20px 18px 26px;line-height:1.5;font-variant-numeric:tabular-nums;position:relative;margin:12px 0 22px;
+ -webkit-mask:radial-gradient(circle 7px at 7px 100%,transparent 6.5px,#000 7px) bottom/14px 100% repeat-x;mask:radial-gradient(circle 7px at 7px 100%,transparent 6.5px,#000 7px) bottom/14px 100% repeat-x}
+html[data-look=clean]:not([data-style=neon]) .rc .rh{text-align:center;font-weight:900;font-size:20px;letter-spacing:.08em}
+html[data-look=clean]:not([data-style=neon]) .rc .rs{text-align:center;font-size:12px;color:#77726a;margin:2px 0 12px}
+html[data-look=clean]:not([data-style=neon]) .rc .rl{display:flex;gap:6px;font-size:15px;margin:5px 0}
+html[data-look=clean]:not([data-style=neon]) .rc .rl i{flex:1;border-bottom:2px dotted #b9b2a5;transform:translateY(-5px)}
+html[data-look=clean]:not([data-style=neon]) .rc .rl b{color:#1b1a17!important;font-weight:700}
+html[data-look=clean]:not([data-style=neon]) .rc hr{border:0;border-top:2px dashed #b9b2a5;margin:12px 0}
+html[data-look=clean]:not([data-style=neon]) .rc .rt{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;font-size:17px}
+html[data-look=clean]:not([data-style=neon]) .rc .rt b{font-size:26px;color:#1b1a17!important}
+html[data-look=clean]:not([data-style=neon]) .rc .rn{font-size:14px;margin:10px 0 0;text-align:center}
+html[data-look=clean]:not([data-style=neon]) .rc .bc{display:flex;align-items:stretch;justify-content:center;gap:2px;height:46px;margin:16px 0 4px}
+html[data-look=clean]:not([data-style=neon]) .rc .bc i{width:3px;background:#1b1a17;opacity:.18}
+html[data-look=clean]:not([data-style=neon]) .rc .bc i.on{opacity:1;width:6px}
+html[data-look=clean]:not([data-style=neon]) .rc .bcl{text-align:center;font-size:11px;color:#77726a;letter-spacing:.2em}
+</style>
 <div class="lookbar" id="lookbar" hidden>新風格預覽<button id="lookx">切回原本</button></div>
 <div id="toast" role="status"></div>
 </div>
@@ -949,7 +988,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v50）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v51）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1012,6 +1051,18 @@ function renderMonth(){
  // 總結文字
  $('#wrapb').textContent=`看 ${wrapYear()} 年度回顧 →`;
  MS={D,P,hit,wk,top,pe,y,m};MS.av=renderMonthAvatar(y,m);
+ $('#msum').classList.toggle('rc',CLEAN());
+ if(CLEAN()){const mv=volOf(D.ws),avg=D.timed?Math.round(D.min/D.timed):0,tp=Object.entries(D.parts).sort((a,b)=>b[1]-a[1])[0];
+  const L=(k,v)=>`<div class="rl"><span>${k}</span><i></i><b>${v}</b></div>`;
+  let bc='';for(let i=1;i<=last;i++)bc+=`<i class="${D.dset.has(`${y}-${pad(m+1)}-${pad(i)}`)?'on':''}"></i>`;
+  const cmp=!P.days?'':D.days>P.days?`比上個月多練 ${D.days-P.days} 天。`:D.days<P.days?`比上個月少 ${P.days-D.days} 天，下個月拉回來。`:'和上個月一樣穩定。';
+  $('#msum').innerHTML=D.days?`<div class="rh">練了沒？</div><div class="rs">${y} 年 ${m+1} 月${cur?'（到今天）':''}</div>`+
+   L('訓練天數',D.days+' 天')+(D.min?L('總時間',fmt(Math.round(D.min/6)/10)+' 小時')+L('平均每次',avg+' 分'):'')+L('達標週數',`${hit} / ${wk}`)+
+   (tp?L('最常練部位',esc(tp[0])):'')+(top[0]?L('最常練動作',esc(top[0][0])):'')+L('新紀錄',pe.length+' 項')+
+   `<hr><div class="rt"><span>總重量</span><b>${esc(fmt(Math.round(mv)))} kg</b></div>`+(mv>=100?`<div class="rn" style="margin-top:4px;color:#77726a">${esc(volFun(mv))}</div>`:'')+
+   (cmp?`<div class="rn">${cmp}</div>`:'')+`<div class="bc">${bc}</div><div class="bcl">一條一天 · 粗的是有練</div>`
+   :`<div class="rh">練了沒？</div><div class="rs">${y} 年 ${m+1} 月</div><div class="rn">${cur?'這個月還沒開始練，今天就是好日子。':'這個月沒有訓練紀錄。'}</div>`;
+ }else
  {const sm=summary(D,P,hit,wk,top,pe,cur),mv=volOf(D.ws);if(mv>0)sm.push(`總共舉起 <b>${esc(fmt(Math.round(mv)))} kg</b>，${esc(volFun(mv))}。`);$('#msum').innerHTML=sm.map(s=>`<p>${s}</p>`).join('')}
 }
 function summary(D,P,hit,wk,top,pe,cur){
