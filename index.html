@@ -63,8 +63,6 @@ html{overflow-anchor:none}
 [data-style=neon] .sum{background:var(--card);border:1px solid var(--line);box-shadow:0 0 24px rgba(255,43,214,.12)}
 [data-style=neon] .sum b{color:var(--acc2)}
 [data-style=neon] .seg button.on{background:var(--acc);color:#05060f}
-[data-style=neon] .mcal span.on,[data-style=neon] .bars i{box-shadow:0 0 8px rgba(0,229,255,.6)}
-[data-style=neon] .mcal span.on{color:#05060f}
 [data-style=neon] nav{border-color:rgba(0,229,255,.35);box-shadow:0 0 24px rgba(0,229,255,.18),0 6px 24px rgba(0,0,0,.5)}
 [data-style=neon] nav button.on{color:var(--acc);text-shadow:0 0 10px var(--acc)}
 [data-style=neon] .nind{background:rgba(0,229,255,.14);box-shadow:0 0 16px rgba(0,229,255,.35),inset 0 0 0 1px rgba(0,229,255,.4)}
@@ -169,7 +167,6 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <div class="row" style="justify-content:space-between"><h2>今天練什麼？</h2><input type="date" id="ldate" aria-label="訓練日期"></div>
  <div class="row" id="tpls"></div>
  <div class="timer"><span>練了</span><input id="lmin" inputmode="numeric" placeholder="0" aria-label="訓練分鐘數"><span>分鐘</span><button class="btn" id="tbtn" type="button">開始計時</button></div>
- <label class="tg lockt"><input type="checkbox" id="lockshow"> 鎖定畫面顯示計時 <small class="mute">（用「正在播放」的方式顯示，可能會暫停你正在聽的音樂）</small></label>
  <div id="items"></div>
  <form class="addx" id="addf">
   <input id="exname" list="exlist" placeholder="加動作" aria-label="動作名稱" autocomplete="off">
@@ -214,15 +211,6 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .mnote{font-size:14px;color:var(--mute);margin:0 0 12px}
 .sum{background:#161616;color:#f1efea;border-radius:16px;padding:18px;margin:12px 0;line-height:1.7}
 .sum p{margin:0 0 6px}.sum b{color:#ff8a73}
-.mcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:10px 0}
-.mcal span{aspect-ratio:1;display:grid;place-items:center;border-radius:8px;font-size:13px;background:var(--h0);color:var(--mute)}
-.mcal span.on{background:var(--acc);color:#fff;font-weight:700}.mcal span.e{background:none}
-.mcal .wd{background:none;aspect-ratio:auto;font-size:12px}
-.bars div{display:grid;grid-template-columns:3.5em minmax(0,1fr) 5.5em;gap:8px;align-items:center;margin:7px 0;font-size:14px}
-.bars i{display:block;height:14px;border-radius:4px;background:var(--acc);min-width:2px}
-.bars i.z{background:var(--h0)}
-.bars span:last-child{text-align:right;white-space:nowrap;color:var(--mute)}
-.tops{margin:0;padding-left:1.2em}.tops li{margin:3px 0}
 </style>
 <section class="v" id="v-month">
  <button class="banner" id="wrapb" style="margin-bottom:14px"></button>
@@ -315,7 +303,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 </style>
 <section class="v" id="v-game">
  <div class="gcard" id="chc"><h3>本週挑戰 <span id="chdays"></span></h3><div class="chq" id="chq"></div><div class="chbar"><i id="chb" style="width:0"></i></div><div class="chmeta"><span id="chp"></span><span id="chr">完成 +100 XP</span></div></div>
- <div class="gcard"><h3>你舉起了…</h3><div class="volrow"><div><div class="volsub">本月</div><div class="volbig num" id="vm"></div><div class="volsub" id="vmt"></div></div><div><div class="volsub">累積</div><div class="volbig num" id="va"></div><div class="volsub" id="vat"></div></div></div></div>
+ <div class="gcard"><h3>總共舉了</h3><div class="volrow"><div><div class="volsub">本月</div><div class="volbig num" id="vm"></div><div class="volsub" id="vmt"></div></div><div><div class="volsub">累積</div><div class="volbig num" id="va"></div><div class="volsub" id="vat"></div></div></div></div>
  <div class="gcard"><h3>成就 <span id="achn"></span></h3><div class="achg" id="achg"></div><div class="achd" id="achd"></div></div>
 </section>
 
@@ -344,7 +332,6 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <div class="seg" id="pmet"><button data-m="w" class="on">最大重量</button><button data-m="e">估算 1RM</button><button data-m="v">總訓練量</button></div>
  <div class="kpis" id="kpis"></div>
  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="進步折線圖"></svg></div>
- <p class="mute" style="font-size:13px">估算 1RM 用 Epley 公式：重量 ×（1 + 次數 ÷ 30）。</p>
 </section>
 
 <style>
@@ -417,13 +404,14 @@ textarea{width:100%;min-height:64px;resize:vertical}
   <div class="gf"><label for="bexp">訓練經歷</label><select id="bexp"><option value="">選一個</option><option value="0">沒練過</option><option value="1">半年內</option><option value="2">半年到兩年</option><option value="3">兩年以上</option></select></div>
   <button class="btn" id="bsave" style="width:100%;margin-top:8px">儲存並校正肌肉人</button>
   <div id="bres" class="bres"></div></div>
- <div class="card"><h3>試玩模式</h3><p class="mute" style="margin:0 0 10px;font-size:14px">用假資料玩，不會存</p>
-  <div class="row"><button class="btn" data-demo="pro">認真練三個月</button><button class="btn ghost" data-demo="lazy">偷懶兩週</button><button class="btn ghost" data-demo="gone">消失兩個月</button><button class="btn ghost" data-demo="new">新手第一週</button><button class="btn ghost" data-demo="skipleg">從不練腿</button></div></div>
  <div class="card"><h3>外觀風格</h3>
   <div class="stylepick" id="stylepick">
    <button data-s="classic"><div class="sw" style="background:#161616"><i style="height:40%;background:#6b2a20"></i><i style="height:70%;background:#b0361f"></i><i style="height:100%;background:#e8402a"></i></div><b>經典槓片紅</b></button>
    <button data-s="neon"><div class="sw" style="background:#05060f"><i style="height:40%;background:#0a4a63"></i><i style="height:70%;background:#00e5ff;box-shadow:0 0 8px #00e5ff"></i><i style="height:100%;background:#ff2bd6;box-shadow:0 0 8px #ff2bd6"></i></div><b>科幻霓虹</b></button>
-  </div><label class="tg" style="margin-top:12px"><input type="checkbox" id="sndon"> 秀肌肉時播放音效</label>
+  </div></div>
+ <div class="card"><h3>計時與音效</h3>
+  <label class="tg lockt"><input type="checkbox" id="lockshow"> 鎖定畫面顯示計時 <small class="mute">（用「正在播放」的方式顯示，可能會暫停你正在聽的音樂）</small></label>
+  <label class="tg"><input type="checkbox" id="sndon"> 秀肌肉時播放音效</label>
   <label class="tg"><input type="checkbox" id="sndsil"> iPhone 開靜音時也要播放</label>
   <p class="mute" style="margin:0 0 8px;font-size:13px">打開後靜音也聽得到，但會讓正在播的音樂停掉。關著的話音效會跟音樂一起播，靜音時沒有音效。</p>
   <button class="btn ghost" id="sndtest" style="width:100%">測試音效</button></div>
@@ -437,11 +425,9 @@ textarea{width:100%;min-height:64px;resize:vertical}
   <label class="tg"><input type="checkbox" id="gbon"> 開啟自動備份</label>
   <div class="row" style="margin-top:10px"><button class="btn" id="gbsave">儲存設定</button><button class="btn ghost" id="gbnow">立即備份</button></div>
   <p class="mute" id="gbst" style="margin:10px 0 0;font-size:14px"></p></div>
- <div class="card"><h3>備份</h3><p class="mute" style="margin:0 0 10px;font-size:14px" id="sinfo"></p>
-  <div class="row"><button class="btn" id="bak">匯出備份檔</button><button class="btn ghost" id="copy">複製文字</button></div></div>
- <div class="card"><h3>匯入紀錄</h3><p class="mute" style="margin:0 0 10px;font-size:14px">貼上備份文字，或選備份檔</p>
-  <textarea id="imp" placeholder="把複製的紀錄貼在這裡" aria-label="貼上紀錄"></textarea>
-  <div class="row" style="margin-top:8px"><button class="btn" id="impgo">匯入貼上的紀錄</button><label class="btn ghost" style="display:inline-flex;align-items:center">選備份檔<input type="file" id="impf" accept=".json,application/json" hidden></label></div></div>
+ <div class="card"><h3>備份與還原</h3><p class="mute" style="margin:0 0 10px;font-size:14px" id="sinfo"></p>
+  <div class="row"><button class="btn" id="bak">匯出備份檔</button><label class="btn ghost" style="display:inline-flex;align-items:center">從備份檔還原<input type="file" id="impf" accept=".json,application/json" hidden></label></div></div>
+ <details class="card demod"><summary>給朋友看的試玩</summary><p class="mute" style="margin:8px 0 10px;font-size:14px">用假資料玩，不會存</p><div class="row"><button class="btn" data-demo="pro">認真練三個月</button><button class="btn ghost" data-demo="lazy">偷懶兩週</button><button class="btn ghost" data-demo="gone">消失兩個月</button><button class="btn ghost" data-demo="new">新手第一週</button><button class="btn ghost" data-demo="skipleg">從不練腿</button></div></details>
 </section>
 </main>
 
@@ -543,9 +529,11 @@ body.timing.demo #sc main,body.timing.demo .hero{padding-top:calc(env(safe-area-
 </style>
 
 <style>
+.demod summary{cursor:pointer;font-weight:700;list-style:none;color:var(--mute);font-size:14px}.demod summary::-webkit-details-marker{display:none}.demod summary::after{content:' ›'}.demod[open] summary::after{content:' ⌄'}
 /* ===== 經典風格：去 AI 味（霓虹不動） ===== */
-html:not([data-style=neon]) #store,html:not([data-style=neon]) .lockt small,html:not([data-style=neon]) #mkpi{display:none!important}
-html:not([data-style=neon]) #tplf[hidden]{display:none!important}
+html:not([data-style=neon]) #store,html:not([data-style=neon]) #mkpi,html:not([data-style=neon]) .dots{display:none!important}
+html:not([data-style=neon]) .volrow{grid-template-columns:1fr}html:not([data-style=neon]) .volrow>div:first-child{display:none}
+html:not([data-style=neon]) .heat i.td{box-shadow:inset 0 0 0 2px var(--ink)}
 /* 設定頁：不要一塊塊卡片，改成 iPhone 設定那種分段列表 */
 html:not([data-style=neon]) #v-set .card{background:none!important;border:0!important;border-bottom:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important;padding:18px 2px!important;margin:0!important}
 html:not([data-style=neon]) #v-set .card>h3{font-size:13px;font-weight:700;letter-spacing:.04em;color:var(--mute);margin:0 0 10px}
@@ -560,8 +548,6 @@ html:not([data-style=neon]) .avparts{display:grid;grid-template-columns:repeat(2
 html:not([data-style=neon]) .avparts .pg{display:flex;justify-content:space-between;align-items:baseline;white-space:nowrap;padding:5px 8px;border-radius:8px;font-size:12px;color:var(--ink);background:color-mix(in srgb,var(--acc) var(--lv),var(--h0))}
 html:not([data-style=neon]) .avparts .pg b{font-size:15px;font-family:inherit}
 /* 部位分布：長條改中性灰，只留最高的那條是紅色 */
-html:not([data-style=neon]) .bars i:not(.z){background:color-mix(in srgb,var(--ink) 30%,transparent)}
-html:not([data-style=neon]) .bars div.top i{background:var(--acc)}
 /* 方格：左邊標星期幾 */
 html:not([data-style=neon]) .heat{grid-template-columns:1.1em repeat(18,minmax(0,1fr))}
 html:not([data-style=neon]) .heat b{font-size:9px;line-height:1;color:var(--mute);font-weight:400;display:grid;place-items:center}
@@ -589,7 +575,6 @@ html:not([data-style=neon]) #v-av{padding-top:8px}
 html:not([data-style=neon]) .seg{border:1px solid var(--line)!important;box-shadow:none!important;border-radius:12px}
 html:not([data-style=neon]) .kpi,html:not([data-style=neon]) .fig{background:none!important;border:0!important;border-top:1px solid var(--line)!important;border-radius:0!important;box-shadow:none!important}
 html:not([data-style=neon]) .kpi{padding:10px 2px!important}
-html:not([data-style=neon]) .bars i.z{visibility:hidden}
 /* 往下滑時內容不要跑到時間、電量那一排底下 */
 .app::before{content:"";position:absolute;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--bg);z-index:5;pointer-events:none}
 [data-style=neon] .app::before{background:#05060f}
@@ -843,9 +828,10 @@ function renderTop(){
  let h='';
  for(let i=0;i<18*7;i++){const d=new Date(start);d.setDate(d.getDate()+i);const k=ymd(d);
   if(k>t){h+='<i class="fu"></i>';continue}
-  const v=vol[k];h+=`<i class="${v===undefined?'':v<8?'l1':v<16?'l2':'l3'}" title="${k}"></i>`}
+  const v=vol[k];h+=`<i class="${v===undefined?'':v<8?'l1':v<16?'l2':'l3'}${k===t?' td':''}" title="${k}"></i>`}
  if(CLEAN())h=['一','','三','','五','','日'].map(x=>`<b>${x}</b>`).join('')+h;
  $('#heat').innerHTML=h;
+ {const lg=document.querySelector('.legend span');if(lg)lg.textContent=CLEAN()?'最近 18 週 · 框起來的是今天':'最近 18 週'}
 }
 
 /* ---------- 記錄 ---------- */
@@ -943,7 +929,7 @@ function renderSet(){
  if(typeof bodyFill==='function'&&document.activeElement&&!document.activeElement.closest('#bodyc'))try{bodyFill()}catch(e){}
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><button class="lnk" data-deltpl="${i}">刪除</button></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。</p>';
- $('#sinfo').textContent='（版本 v56）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v57）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -986,16 +972,8 @@ function renderMonth(){
  let hit=0,wk=0;for(let d=monday(new Date(y,m,1));d<=new Date(y,m,last);d.setDate(d.getDate()+7)){const th=new Date(d);th.setDate(th.getDate()+3);if(th.getMonth()!==m)continue;if(cur&&d>t)break;wk++;if(weekCount(d)>=S.goal)hit++}
  const hrs=D.min/60;
  $('#mkpi').innerHTML=[[D.days+' 天','訓練天數 · '+ds],[(hrs>=10?Math.round(hrs):fmt(hrs))+' 小時','總訓練時間'],[`${hit} / ${wk}`,'達標週數']].map(([a,b])=>`<div class="kpi"><div class="num">${a}</div><div>${b}</div></div>`).join('');
- // 日曆
- const off=(new Date(y,m,1).getDay()+6)%7,ts=ymd(t);let c=WD.map(d=>`<span class="wd">${d}</span>`).join('')+'<span class="e"></span>'.repeat(off);
- for(let i=1;i<=last;i++){const k=`${y}-${pad(m+1)}-${pad(i)}`;c+=`<span class="${D.dset.has(k)?'on':''}" ${k===ts?'style="box-shadow:inset 0 0 0 2px var(--ink)"':''}>${i}</span>`}
- if($('#mcal'))$('#mcal').innerHTML=c;
- // 部位
- const mx=Math.max(1,...Object.values(D.parts));
- if($('#mbars'))$('#mbars').innerHTML=PARTS.filter(p=>p!=='其他'||D.parts[p]).map(p=>{const v=D.parts[p]||0;return`<div class="${v&&v===mx?'top':''}"><span>${p}</span><i class="${v?'':'z'}" style="width:${v?v/mx*100:100}%"></i><span>${v?`${v} 組 · ${D.pdays[p].size} 天`:'沒練'}</span></div>`}).join('');
  // 動作
  const top=Object.entries(D.ex).sort((a,b)=>b[1]-a[1]).slice(0,3);
- if($('#mtop'))$('#mtop').innerHTML=top.length?top.map(([n,v])=>`<li>${esc(n)} <span class="mute">${v} 次</span></li>`).join(''):'<li class="mute" style="list-style:none;margin-left:-1.2em">這個月還沒有紀錄</li>';
  // PR
  const before={},prs={};
  sorted().forEach(w=>{const d=pd(w.date),inM=d.getFullYear()===y&&d.getMonth()===m;(w.items||[]).forEach(it=>{if(it.k==='c')return;const mxw=Math.max(...it.sets.map(s=>s.w));
@@ -1167,7 +1145,6 @@ async function saveStory(){
  const r=await shareOrSave(sblob,`練了沒-月報-${MS.y}-${pad(MS.m+1)}.png`,'練了沒？月報');
  if(r==='saved')$('#stip').textContent='已下載。如果沒看到，請長按上面的圖片選「儲存影像」。';
 }
-function summaryText(){return`【${$('#mtitle').textContent} 健身總結】\n`+[...document.querySelectorAll('#msum p')].map(p=>p.textContent).join('\n')}
 
 function renderAll(){renderTop();if(tab==='log')renderLog();if(tab==='hist')renderHist();if(tab==='month')renderMonth();if(tab==='home'){renderProg();renderAvatar();renderGame()}renderSet()}
 
@@ -1223,10 +1200,6 @@ $('#save').onclick=()=>{
  const wc=weekCount(monday(new Date()));
  go('home');
  toast(wc>=S.goal?`這週達標　轉蛋 +1`:`這週 ${wc}/${S.goal}，轉蛋 +1`);
-};
-if($('#tplf'))$('#tplf').onsubmit=e=>{e.preventDefault();const n=$('#tplname').value.trim();
- if(!draft.items.length){toast('先加入動作，才能存成模板');return}if(!n){toast('幫模板取個名字');return}
- S.templates=S.templates.filter(t=>t.name!==n).concat({name:n,items:draft.items.map(i=>({n:i.n}))});$('#tplname').value='';putSettings();toast('已存成模板「'+n+'」');
 };
 $('#hist').addEventListener('submit',e=>{const f=e.target.closest('[data-tplw]');if(!f)return;e.preventDefault();const n=f.querySelector('input').value.trim(),w=W.find(x=>x.id===f.dataset.tplw);if(!n||!w)return;
  S.templates=S.templates.filter(t=>t.name!==n).concat({name:n,items:[...new Set(w.items.map(i=>i.n))].map(n=>({n}))});pendingTpl=null;putSettings();toast('已存成模板「'+n+'」')});
@@ -1295,7 +1268,6 @@ $('#tbtn').onclick=()=>{
 $('#banner').onclick=e=>{const b=e.target.closest('[data-gom]');if(!b)return;const t=new Date();mcur=new Date(t.getFullYear(),t.getMonth()+Number(b.dataset.gom),1);document.querySelector('nav [data-tab=month]').click()};
 $('#mprev').onclick=()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()-1,1);renderMonth()};
 $('#mnext').onclick=()=>{mcur=new Date(mcur.getFullYear(),mcur.getMonth()+1,1);renderMonth()};
-if($('#mcopy'))$('#mcopy').onclick=async()=>{try{await navigator.clipboard.writeText(summaryText());toast('已複製，可以貼給朋友或存起來')}catch(e){toast('這個環境不允許複製')}};
 $('#mstory').onclick=openStory;
 $('#ssave').onclick=saveStory;
 $('#sclose').onclick=()=>{$('#story').hidden=true};
@@ -1314,16 +1286,14 @@ function importData(txt){
  ws.forEach(w=>{if(w&&w.id&&w.date&&Array.isArray(w.items)&&!ids.has(w.id)){W.push(w);ids.add(w.id);n++}});
  LS.set('gym-w',W);
  if(o.settings){const t=o.settings.templates||[];S.goal=o.settings.goal||S.goal;if(o.settings.body&&!S.body)S.body=o.settings.body;t.forEach(x=>{if(!S.templates.some(y=>y.name===x.name))S.templates.push(x)});LS.set('gym-s',S)}
- $('#imp').value='';renderAll();queueBackup();toast(`匯入了 ${n} 次訓練`);
+ renderAll();queueBackup();toast(`匯入了 ${n} 次訓練`);
 }
-$('#impgo').onclick=()=>importData($('#imp').value);
 $('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(importData);e.target.value=''};
 $('#pmet').onclick=e=>{const b=e.target.closest('button');if(!b)return;metric=b.dataset.m;document.querySelectorAll('#pmet button').forEach(x=>x.classList.toggle('on',x===b));drawChart()};
 $('#unitseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.unit=b.dataset.v;putSettings();toast('預設單位：'+(S.unit==='lb'?'磅':'公斤'))};
 $('#gm').onclick=()=>{if(S.goal>1){S.goal--;putSettings()}};
 $('#gp').onclick=()=>{if(S.goal<7){S.goal++;putSettings()}};
 $('#tlist').addEventListener('click',e=>{const t=e.target.closest('[data-deltpl]');if(!t)return;S.templates.splice(+t.dataset.deltpl,1);putSettings()});
-$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(JSON.stringify({workouts:W,settings:S},null,1));toast('已複製，可以貼到記事本備份')}catch(e){toast('這個環境不允許複製')}};
 /* ---------- 肌肉人 ---------- */
 const AVP=['胸','背','腿','肩','手臂','核心'];
 /* 起始肌肉量校正：FFMI 決定全身起點，主要動作的力量微調各部位 */
@@ -1378,8 +1348,6 @@ function muscleModel(asOf){
  return{v,avg:avgOf(),ds:lastA?Math.round((end-lastA)/864e5):null,cal};
 }
 const stickOf=M=>M&&M.ds!==null&&M.ds>21?Math.min(1,(M.ds-21)/24):0;
-const AVLV=[[0,'沙發馬鈴薯'],[.25,'健身新手'],[.4,'健身房常客'],[.55,'肌肉漸顯'],[.7,'肌肉發達'],[.85,'健美選手']];
-const avLevel=(a,M)=>stickOf(M)>=.8?'火柴人':stickOf(M)>.3?'快變火柴人了':AVLV.filter(x=>a>=x[0]).pop()[1];
 function avatarSVG(v,pose,droop){
  const c=100,sh=v['肩'],ch=v['胸'],bk=v['背'],ar=v['手臂'],lg=v['腿'],co=v['核心'];
  const sY=72+droop*5,Ws=20+22*bk+9*sh,Ww=18+4*bk,hY=160,Wh=21+6*lg;
@@ -1483,8 +1451,7 @@ $('#bsave').onclick=()=>{
 $('#avcal').onclick=()=>{go('set');setTimeout(()=>$('#bodyc').scrollIntoView({behavior:'smooth',block:'start'}),60)};
 /* ---------- 遊戲化：訓練量換算、經驗值、挑戰、成就 ---------- */
 const volOf=ws=>ws.reduce((a,w)=>a+(w.items||[]).reduce((b,it)=>it.k==='c'?b:b+it.sets.reduce((c,s)=>c+(+s.w||0)*(+s.r||0),0)*eachF(it),0),0);
-const FUN=[[150000,'頭藍鯨'],[12000,'台公車'],[5000,'頭大象'],[1300,'台小客車'],[250,'台鋼琴'],[110,'台機車'],[10,'隻柴犬'],[.7,'杯珍奶']];
-function volFun(kg){if(CLEAN())return kg>=100?`等於 ${fmt(Math.round(kg/100))} 下 100 公斤深蹲`:'';for(const[u,n]of FUN){const x=kg/u;if(x>=1)return`相當於 ${x>=10?Math.round(x):Math.round(x*10)/10} ${n}`}return'先從一杯珍奶開始'}
+function volFun(kg){return kg>=100?`等於 ${fmt(Math.round(kg/100))} 下 100 公斤深蹲`:''}
 function prEvents(){const best={},ev=[];sorted().forEach(w=>(w.items||[]).forEach(it=>{if(it.k==='c'||!it.sets.length)return;const m=Math.max(...it.sets.map(s=>+s.w||0));if(best[it.n]!==undefined&&m>best[it.n])ev.push({w,n:it.n,m});if(best[it.n]===undefined||m>best[it.n])best[it.n]=m}));return ev}
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function weekWs(mon){const e=new Date(mon);e.setDate(e.getDate()+7);return W.filter(w=>{const d=pd(w.date);return d>=mon&&d<e})}
@@ -1563,7 +1530,7 @@ function renderGame(){
  // 換算
  const now=new Date(),mws=W.filter(w=>{const d=pd(w.date);return d.getFullYear()===now.getFullYear()&&d.getMonth()===now.getMonth()});
  const mv=volOf(mws),av=volOf(W);
- $('#vm').textContent=fmt(Math.round(mv))+' kg';$('#vmt').textContent=CLEAN()?'':volFun(mv);{const h=$('#vm').closest('.gcard').querySelector('h3');h.textContent=CLEAN()?'總共舉了':'你舉起了…'}
+ $('#vm').textContent=fmt(Math.round(mv))+' kg';$('#vmt').textContent=CLEAN()?'':volFun(mv);
  $('#va').textContent=av>=10000?fmt(Math.round(av/100)/10)+' 噸':fmt(Math.round(av))+' kg';$('#vat').textContent=volFun(av);
  // 成就
  const ctx=achCtx(),got=ACH.filter(a=>a.t(ctx));
