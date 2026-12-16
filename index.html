@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#161616">
+<meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -122,6 +122,7 @@ html{overflow-anchor:none}
 <style>
 section.v{display:none;padding:20px 0}section.v.on{display:block}
 h2{font-size:22px;line-height:1.2;margin:4px 0 14px}
+h1,h2,h3{text-wrap:balance}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 #tpls{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;scroll-padding:0 16px}#tpls::-webkit-scrollbar{display:none}#tpls .chip{flex:none}#tpls[hidden]{display:none!important}
 input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
@@ -169,7 +170,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <div class="timer"><span>練了</span><input id="lmin" inputmode="numeric" placeholder="0" aria-label="訓練分鐘數"><span>分鐘</span><button class="btn" id="tbtn" type="button">開始計時</button></div>
  <div id="items"></div>
  <form class="addx" id="addf">
-  <input id="exname" list="exlist" placeholder="加動作" aria-label="動作名稱" autocomplete="off">
+  <input id="exname" list="exlist" placeholder="加動作…" aria-label="動作名稱" autocomplete="off">
   <button class="btn" type="submit">加入</button>
  </form>
  <datalist id="exlist"></datalist>
@@ -178,7 +179,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 </section>
 
 <style>
-.wo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.wo{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;content-visibility:auto;contain-intrinsic-size:auto 260px}
 .woh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .woh b{font-size:17px}
 .wo ul{list-style:none;padding:0;margin:8px 0 4px}
@@ -317,12 +318,12 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .mx{position:absolute;right:8px;top:8px;width:40px;height:40px;border-radius:50%;border:0;background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink);font-size:22px;line-height:1;z-index:2}
 .modal{z-index:60!important}
 .mbox{background:var(--bg);border-radius:18px;padding:16px;width:min(100%,380px);max-height:100%;overflow:auto;text-align:center}
-#simg{display:block;margin:0 auto;max-width:100%;max-height:56vh;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+#simg{display:block;margin:0 auto;max-width:100%;max-height:56vh;width:auto;height:auto;aspect-ratio:9/16;border-radius:10px;box-shadow:0 8px 30px rgba(0,0,0,.35)}
 #stip{font-size:13px;margin:8px 0 0}
 </style>
 <div class="modal" id="story" hidden>
  <div class="mbox" style="position:relative"><button class="mx" id="sx" aria-label="關閉">×</button>
-  <img id="simg" alt="IG 限動預覽">
+  <img id="simg" alt="IG 限動預覽" width="1080" height="1920">
   <div class="seg" id="sth"><button data-t="rc" class="on">收據</button><button data-t="dark">黑底</button><button data-t="red">紅底</button><button data-t="neon">霓虹</button></div>
   <button class="btn go" id="ssave">分享 / 儲存圖片</button>
   <p class="mute" id="stip">分享選單裡可以直接選 Instagram，或選「儲存影像」存進相簿。</p>
@@ -338,7 +339,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <div class="fig" id="fig"><svg id="chart" role="img" aria-label="進步折線圖"></svg></div>
  </div>
  <div id="pbw">
- <form class="bwf" id="bwf"><input id="bwin" inputmode="decimal" placeholder="今天的體重" aria-label="今天的體重"><span class="x">kg</span><button class="btn" type="submit">記錄</button></form>
+ <form class="bwf" id="bwf"><input id="bwin" inputmode="decimal" autocomplete="off" placeholder="例如 72.5" aria-label="今天的體重"><span class="x">kg</span><button class="btn" type="submit">記錄</button></form>
  <div class="bwinfo" id="bwinfo"></div>
  <div class="fig" id="bwfig" hidden><svg id="bwchart" role="img" aria-label="體重折線圖"></svg></div>
  </div>
@@ -350,6 +351,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .set.done input{opacity:.55}
 .nsum{font-size:14px;color:var(--mute);margin:0 0 8px}.nsg{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}.nsg .btn{min-height:36px;padding:0 14px}
 #nq{width:100%;margin:8px 0 2px}#nq[hidden]{display:none}.nall{display:block;margin:8px 0 0;padding:0}
+.lnk.danger{color:#e5484d;font-weight:700}
 .ted{border:1px solid var(--line);border-radius:12px;padding:10px;margin:6px 0}.tedn{width:100%;font-weight:700;margin-bottom:6px}.tedr{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-top:1px solid var(--line)}
 .tadd{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;align-items:center;margin:8px 0}.tedb{display:flex;justify-content:space-between;align-items:center;margin-top:6px}
 .exa{display:flex;gap:2px;align-items:center}.exa .mv{min-width:34px;font-size:17px}
@@ -388,7 +390,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
 .gm{width:200px;height:220px;margin:4px auto 0;display:block}
 .gm.shake{animation:gshake .8s ease-in-out}
 @keyframes gshake{10%,30%,50%,70%{transform:rotate(-4deg)}20%,40%,60%,80%{transform:rotate(4deg)}}
-.gcap{opacity:0;transform:translateY(-20px) scale(.6);transition:all .5s cubic-bezier(.34,1.56,.64,1)}
+.gcap{opacity:0;transform:translateY(-20px) scale(.6);transition:opacity .5s,transform .5s cubic-bezier(.34,1.56,.64,1)}
 .gcap.on{opacity:1;transform:none}
 .gres{min-height:96px;margin-top:8px}
 .gres p b{display:inline;font-size:inherit;line-height:inherit;color:var(--ink)}
@@ -426,7 +428,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
   <div class="step"><button id="gm" aria-label="減少">−</button><span class="num" id="goal">3</span><span>次 / 週</span><button id="gp" aria-label="增加">＋</button></div></div>
  <div class="card"><h3>我的模板</h3><div id="tlist"></div></div>
  <div class="card"><h3>動作名稱</h3><div id="nsum" class="nsum"></div><div id="nsug"></div>
-  <input id="nq" type="search" placeholder="搜尋動作來改名" aria-label="搜尋動作" autocomplete="off"><div id="nlist"></div></div>
+  <input id="nq" type="search" placeholder="搜尋動作…" aria-label="搜尋動作" autocomplete="off"><div id="nlist"></div></div>
  <div class="card" id="bodyc"><h3>身體資料（校正肌肉量）</h3>
   <p class="mute" style="margin:0 0 8px;font-size:14px">填體脂最準，沒有就選經歷</p>
   <div class="seg" id="bsex" style="margin:0 0 6px"><button data-v="m" class="on">男</button><button data-v="f">女</button></div>
@@ -520,7 +522,7 @@ section.v.enter{animation:slidein .34s cubic-bezier(.2,.8,.2,1)}
 .ws .bars2 i{display:block;height:16px;border-radius:8px;background:rgba(255,255,255,.9);transform-origin:left;animation:grow 1s cubic-bezier(.2,.8,.2,1) both}
 @keyframes grow{from{transform:scaleX(0)}}
 .ws .avs{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:8px 0}
-.ws .avs figure{margin:0;text-align:center}.ws .avs img{display:block;height:min(34vh,260px)}.ws .avs figcaption{font-size:14px;opacity:.85}
+.ws .avs figure{margin:0;text-align:center}.ws .avs img{display:block;height:min(34vh,260px);width:auto;aspect-ratio:2/3}.ws .avs figcaption{font-size:14px;opacity:.85}
 .ws .sm img{height:min(24vh,180px);opacity:.75}
 .w0{background:radial-gradient(120% 80% at 80% 10%,#ff5c8a,transparent 60%),radial-gradient(100% 80% at 0 100%,#7c5cff,transparent 60%),#16101f}
 .w1{background:#e8402a}.w2{background:linear-gradient(160deg,#1d2b64,#0b0b0f)}.w3{background:#2fbf71;color:#05220f}.w4{background:linear-gradient(200deg,#ffb020,#e8402a)}
@@ -738,6 +740,10 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 // 經典風格用「去 AI 味」版面；霓虹維持原樣
+// 最上面時間那排的顏色跟頁面背景一樣（淺色、深色、霓虹都對）
+function syncThemeColor(){try{const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',getComputedStyle(document.body).backgroundColor)}catch(e){}}
+try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThemeColor)}catch(e){}
+setTimeout(syncThemeColor,0);
 const CLEAN=()=>document.documentElement.dataset.style!=='neon';
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
@@ -902,7 +908,7 @@ function itemHTML(it,i){
  const c=it.k==='c',tm=it.k==='t',L=lastFor(it.n),nwu=it.sets.filter(x=>x.wu).length;
  const prev=L?`上次 ${L.w.date.slice(5).replace('-','/')}：${L.it.sets.map(s=>setTxt(L.it,s)).join('、')}`:'第一次練這個動作';
  const ul=it.u==='lb'?'磅':'kg',nd=it.sets.filter(x=>x.d).length,hint=c?'':nextHint(it,L);
- const rows=c?`<div class="set c3 chd"><span></span><span>時間（分）</span><span>速度（km/h）</span><span>坡度（%）</span><span></span></div>`+it.sets.map((s,j)=>`<div class="set c3${s.d?' done':''}"><button class="sn num ck${s.d?' on':''}" data-ck="${i},${j}" aria-label="第 ${j+1} 段${s.d?'已完成':'，點一下打勾'}">${s.d?'✓':j+1}</button>${[['w','時間'],['spd','速度'],['inc','坡度']].map(([f,ph])=>`<input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="${f}" value="${esc(s[f]??'')}" placeholder="${ph}" aria-label="${ph}">`).join('')}<button class="del" data-dels="${i},${j}" aria-label="刪除第 ${j+1} 段">×</button></div>`).join(''):it.sets.map((s,j)=>`<div class="set${s.d?' done':''}${s.wu?' wu':''}"><button class="sn num ck${s.d?' on':''}" data-ck="${i},${j}" aria-label="${s.wu?'暖身組':`第 ${j+1-nwu} 組`}${s.d?'已完成':'，做完點一下打勾'}">${s.d?'✓':s.wu?'暖':j+1-nwu}</button><input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="w" value="${esc(s.w)}" placeholder="${tm?'負重':it.each?'單手重量':'重量'}" aria-label="重量"><span class="x">${ul}</span><input inputmode="decimal" data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${tm?'秒數':'次數'}" aria-label="${tm?'秒數':'次數'}"><span class="x">${tm?'秒':'次'}</span><button class="del" data-dels="${i},${j}" aria-label="刪除第 ${j+1} 組">×</button></div>`).join('');
+ const rows=c?`<div class="set c3 chd"><span></span><span>時間（分）</span><span>速度（km/h）</span><span>坡度（%）</span><span></span></div>`+it.sets.map((s,j)=>`<div class="set c3${s.d?' done':''}"><button class="sn num ck${s.d?' on':''}" data-ck="${i},${j}" aria-label="第 ${j+1} 段${s.d?'已完成':'，點一下打勾'}">${s.d?'✓':j+1}</button>${[['w','時間'],['spd','速度'],['inc','坡度']].map(([f,ph])=>`<input inputmode="decimal" autocomplete="off" data-i="${i}" data-j="${j}" data-f="${f}" value="${esc(s[f]??'')}" placeholder="${ph}" aria-label="${ph}">`).join('')}<button class="del" data-dels="${i},${j}" aria-label="刪除第 ${j+1} 段">×</button></div>`).join(''):it.sets.map((s,j)=>`<div class="set${s.d?' done':''}${s.wu?' wu':''}"><button class="sn num ck${s.d?' on':''}" data-ck="${i},${j}" aria-label="${s.wu?'暖身組':`第 ${j+1-nwu} 組`}${s.d?'已完成':'，做完點一下打勾'}">${s.d?'✓':s.wu?'暖':j+1-nwu}</button><input inputmode="decimal" autocomplete="off" data-i="${i}" data-j="${j}" data-f="w" value="${esc(s.w)}" placeholder="${tm?'負重':it.each?'單手重量':'重量'}" aria-label="重量"><span class="x">${ul}</span><input inputmode="decimal" autocomplete="off" data-i="${i}" data-j="${j}" data-f="r" value="${esc(s.r)}" placeholder="${tm?'秒數':'次數'}" aria-label="${tm?'秒數':'次數'}"><span class="x">${tm?'秒':'次'}</span><button class="del" data-dels="${i},${j}" aria-label="刪除第 ${j+1} 組">×</button></div>`).join('');
  const ps=PARTS.map(p=>`<option${p===ipart(it)?' selected':''}>${p}</option>`).join('');
  return`<div class="ex"><div class="exh"><span><b>${esc(it.n)}</b><select class="pp" data-pi="${i}" aria-label="訓練部位">${ps}</select></span><span class="exa">${i>0?`<button class="lnk mv" data-mv="${i},-1" aria-label="往上移">↑</button>`:''}${i<draft.items.length-1?`<button class="lnk mv" data-mv="${i},1" aria-label="往下移">↓</button>`:''}<button class="lnk" data-delx="${i}">移除</button></span></div>${c?'':`<div class="uopt"><button class="ut${it.u!=='lb'?' on':''}" data-u="${i}" data-v="kg">kg</button><button class="ut${it.u==='lb'?' on':''}" data-u="${i}" data-v="lb">磅</button><button class="ut eh${it.each?' on':''}" data-each="${i}">${it.each?'✓ ':''}單手</button><button class="ut${tm?' on':''}" data-tm="${i}">${tm?'✓ ':''}計秒數</button></div>`}<div class="prev">${esc(prev)}</div>${hint?`<div class="hint">${esc(hint)}</div>`:''}${nd?`<div class="prog2 num">${nd===it.sets.length?'這個動作做完了':`做完 ${nd} / ${it.sets.length} ${c?'段':'組'}`}</div>`:''}${rows}${c?`<button class="add" data-adds="${i}">＋ 加一段</button>`:`<div class="addr"><button class="add" data-adds="${i}">＋ 加一組</button><button class="add wub" data-addwu="${i}">＋ 暖身組</button></div>`}</div>`;
 }
@@ -1019,12 +1025,12 @@ function renderSet(){
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>i===tplEdit?`<div class="ted"><input class="tedn" data-tname="${i}" value="${esc(t.name)}" aria-label="模板名稱">
   ${t.items.map((x,k)=>`<div class="tedr"><span>${esc(x.n)}</span><span class="exa">${k>0?`<button class="lnk mv" data-tmv="${i},${k},-1" aria-label="往上移">↑</button>`:''}${k<t.items.length-1?`<button class="lnk mv" data-tmv="${i},${k},1" aria-label="往下移">↓</button>`:''}<button class="lnk" data-tdel="${i},${k}">移除</button></span></div>`).join('')}
-  <form class="tadd" data-tadd="${i}"><input list="exlist" placeholder="加一個動作" aria-label="加一個動作"><button class="btn" type="submit">加</button></form>
+  <form class="tadd" data-tadd="${i}"><input list="exlist" placeholder="加一個動作…" aria-label="加一個動作" autocomplete="off"><button class="btn" type="submit">加</button></form>
   <div class="tedb"><button class="lnk" data-deltpl="${i}">刪除這個模板</button><button class="btn" data-tdone="1">完成</button></div></div>`
   :`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><span class="exa"><button class="lnk" data-edtpl="${i}">編輯</button><button class="lnk" data-deltpl="${i}">刪除</button></span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。到歷史裡按「存成模板」就會出現在這裡。</p>';
  // 動作名稱：先列「可能是同一個動作」讓你一鍵合併；其他的要搜尋才出現，清單不會變很長
  renderNames();
- $('#sinfo').textContent='（版本 v67）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v68）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1400,7 +1406,8 @@ $('#unitseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.unit
 $('#gm').onclick=()=>{if(S.goal>1){S.goal--;putSettings()}};
 $('#gp').onclick=()=>{if(S.goal<7){S.goal++;putSettings()}};
 $('#tlist').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;const d=t.dataset;
- if(d.deltpl!==undefined){S.templates.splice(+d.deltpl,1);tplEdit=-1;putSettings();return}
+ if(d.deltpl!==undefined){if(t.dataset.arm!=='1'){t.dataset.arm='1';const o=t.textContent;t.textContent='再點一次刪除';t.classList.add('danger');setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent=o;t.classList.remove('danger')}},3000);return}
+  S.templates.splice(+d.deltpl,1);tplEdit=-1;putSettings();toast('模板已刪除');return}
  if(d.edtpl!==undefined){tplEdit=+d.edtpl;renderSet();return}
  if(d.tdone){tplEdit=-1;putSettings();toast('模板已更新');return}
  if(d.tmv){const[i,k,dd]=d.tmv.split(',').map(Number),it=S.templates[i].items,j=k+dd;[it[k],it[j]]=[it[j],it[k]];putSettings();return}
@@ -1422,7 +1429,7 @@ function renderNames(){const cnt={};W.forEach(w=>(w.items||[]).forEach(it=>{cnt[
  $('#nq').hidden=!ns.length;
  $('#nsug').innerHTML=dp.map(d=>`<div class="nsg"><div><b>${esc(d.from)}</b> <span class="mute">${cnt[d.from]} 次</span> → <b>${esc(d.to)}</b> <span class="mute">${cnt[d.to]} 次</span></div><div class="exa"><button class="lnk" data-nok="${esc(d.key)}">不是</button><button class="btn" data-mg="${esc(d.from)}" data-to="${esc(d.to)}">合併</button></div></div>`).join('');
  const list=q?ns.filter(([n])=>n.toLowerCase().includes(q.toLowerCase())):nshow?ns:[];
- $('#nlist').innerHTML=list.map(([n,c])=>n===renm?`<form class="tadd" data-ren="${esc(n)}"><input value="${esc(n)}" list="exlist" aria-label="新名字"><button class="btn" type="submit">改</button><button class="lnk" type="button" data-rencx="1">取消</button></form>`
+ $('#nlist').innerHTML=list.map(([n,c])=>n===renm?`<form class="tadd" data-ren="${esc(n)}"><input value="${esc(n)}" list="exlist" aria-label="新名字" autocomplete="off"><button class="btn" type="submit">改</button><button class="lnk" type="button" data-rencx="1">取消</button></form>`
   :`<div class="tl"><span>${esc(n)} <span class="mute" style="font-size:13px">${c} 次</span></span><button class="lnk" data-renm="${esc(n)}">改名</button></div>`).join('')
   +(q&&!list.length?'<p class="mute" style="margin:6px 0 0;font-size:14px">找不到這個動作。</p>':'')
   +(!q&&ns.length?`<button class="lnk nall" data-nall="1">${nshow?'收起':`看全部 ${ns.length} 個`}</button>`:'');
@@ -1433,11 +1440,13 @@ function renameEx(a,b){
  draft.items.forEach(it=>{if(it.n===a)it.n=b});keepDraft();putSettings();renderAll()}
 $('#nq').addEventListener('input',()=>{renm=null;renderNames()});
 $('#nsug').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;
+ if(t.dataset.mg&&t.dataset.arm!=='1'){t.dataset.arm='1';t.textContent='確定合併？';setTimeout(()=>{if(t.isConnected){t.dataset.arm='';t.textContent='合併'}},3000);return}
  if(t.dataset.mg){const a=t.dataset.mg,b=t.dataset.to;renameEx(a,b);toast(`已把「${a}」合併到「${b}」`)}
  if(t.dataset.nok){S.nodup=(S.nodup||[]).concat(t.dataset.nok);putSettings()}});
 $('#nlist').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;if(t.dataset.nall){nshow=!nshow;renderNames();return}if(t.dataset.renm!==undefined){renm=t.dataset.renm;renderNames();const i=$('#nlist input');if(i){i.focus();i.select()}}if(t.dataset.rencx){renm=null;renderNames()}});
 $('#nlist').addEventListener('submit',e=>{const f=e.target.closest('[data-ren]');if(!f)return;e.preventDefault();const a=f.dataset.ren,b=f.querySelector('input').value.trim();renm=null;
- if(!b||b===a){renderNames();return}const merge=W.some(w=>(w.items||[]).some(it=>it.n===b));renameEx(a,b);toast(merge?`已把「${a}」合併到「${b}」`:`已改名為「${b}」`)});
+ if(!b||b===a){renderNames();return}const merge=W.some(w=>(w.items||[]).some(it=>it.n===b));
+ if(merge&&!confirm(`把「${a}」合併到「${b}」？合併後沒辦法拆回來。`)){renderNames();return}renameEx(a,b);toast(merge?`已把「${a}」合併到「${b}」`:`已改名為「${b}」`)});
 /* ---------- 肌肉人 ---------- */
 const AVP=['胸','背','腿','肩','手臂','核心'];
 /* 起始肌肉量校正：FFMI 決定全身起點，主要動作的力量微調各部位 */
@@ -1832,13 +1841,13 @@ async function openWrap(){
  const favLine=D.timed?`你最常在<b>${esc(D.fav[0])}</b>練，是個「${esc({清晨:'早起怪物',上午:'上午效率派',中午:'午休偷練派',下午:'下午茶健身派',晚上:'下班衝刺派',深夜:'深夜鐵人'}[D.fav[0]])}」。`:'';
  const mx=Math.max(1,...Object.values(D.sc));
  const sl=[
-  `<div class="ws w0"><p class="k">練了沒？</p><h2>你的 ${Y}<br>年度回顧</h2><div class="avs"><figure><img id="wav0" alt=""></figure></div><p>往右滑，看看你這一年練了什麼。</p></div>`,
+  `<div class="ws w0"><p class="k">練了沒？</p><h2>你的 ${Y}<br>年度回顧</h2><div class="avs"><figure><img id="wav0" alt="" width="360" height="540"></figure></div><p>往右滑，看看你這一年練了什麼。</p></div>`,
   `<div class="ws w1"><p class="k">這一年你總共練了</p><div><span class="huge">${D.n}</span><span class="u">次</span></div><p>分布在 ${D.days} 天，累積 <b>${fmt(Math.round(D.min/60))}</b> 小時。</p><p>最長連續 <b>${D.bestRun}</b> 週達成每週目標。</p></div>`,
   `<div class="ws w2"><p class="k">你最愛的動作</p><h2>${esc(D.top[0]?D.top[0][0]:'—')}</h2><ol>${D.top.map(([n,c])=>`<li><b>${esc(n)}</b>　${c} 次</li>`).join('')}</ol>${D.topPart?`<p>練最多的部位是<b>${esc(D.topPart[0])}</b>，總共 ${fmt(Math.round(D.topPart[1]))} 組。</p>`:''}</div>`,
   `<div class="ws w3"><p class="k">你的健身時段</p><h2>${D.timed?esc(D.fav[0])+'型健身人':'時段不明'}</h2><div class="bars2">${Object.entries(D.sc).map(([k,v],i)=>`<div><span>${k}</span><i style="width:${v/mx*100}%;animation-delay:${i*.08}s"></i><span>${v}</span></div>`).join('')}</div><p>${favLine}</p></div>`,
   `<div class="ws w4"><p class="k">這一年你舉起了</p><div><span class="huge" style="font-size:clamp(56px,17vw,96px)">${D.vol>=10000?fmt(Math.round(D.vol/100)/10):fmt(Math.round(D.vol))}</span><span class="u">${D.vol>=10000?'噸':'kg'}</span></div><p>${esc(volFun(D.vol))}。</p></div>`,
   `<div class="ws w5"><p class="k">進步最多的動作</p><h2>PR 進步排行</h2>${D.prog.length?`<ol>${D.prog.map(o=>`<li><b>${esc(o.n)}</b>　${fmt(Math.round(o.a))} → ${fmt(Math.round(o.b))} kg　+${Math.round(o.p)}%</li>`).join('')}</ol><p style="font-size:13px;opacity:.75">以估算 1RM 計算</p>`:'<p>今年沒有刷新紀錄。明年見。</p>'}</div>`,
-  `<div class="ws w6"><p class="k">肌肉人的一年</p><div class="avs"><figure class="sm"><img id="wav1" alt=""><figcaption>年初 ${Math.round(D.A.avg*100)}%</figcaption></figure><figure><img id="wav2" alt=""><figcaption>現在 ${Math.round(D.B.avg*100)}%</figcaption></figure></div><p>${D.B.avg>D.A.avg+.03?`肌肉量 +${Math.round((D.B.avg-D.A.avg)*100)}%，肉眼看得出來。`:D.B.avg<D.A.avg-.03?'肌肉量比年初少了一點，明年把它練回來。':'肌肉量穩穩維持住。'}目前等級 <b>Lv.${D.lv}</b>。</p></div>`,
+  `<div class="ws w6"><p class="k">肌肉人的一年</p><div class="avs"><figure class="sm"><img id="wav1" alt="" width="300" height="450"><figcaption>年初 ${Math.round(D.A.avg*100)}%</figcaption></figure><figure><img id="wav2" alt=""><figcaption>現在 ${Math.round(D.B.avg*100)}%</figcaption></figure></div><p>${D.B.avg>D.A.avg+.03?`肌肉量 +${Math.round((D.B.avg-D.A.avg)*100)}%，肉眼看得出來。`:D.B.avg<D.A.avg-.03?'肌肉量比年初少了一點，明年把它練回來。':'肌肉量穩穩維持住。'}目前等級 <b>Lv.${D.lv}</b>。</p></div>`,
   `<div class="ws w7"><p class="k">${Y} 成績單</p><h2>${D.n} 次訓練・${fmt(Math.round(D.min/60))} 小時<br>解鎖 ${D.ach} 個成就</h2><p>一年就這樣練過去了。明年見。</p><button class="btn" id="wshare" style="margin-top:18px;background:#fff;color:#111;border:0">做成 IG 限動圖</button></div>`];
  $('#wsl').innerHTML=sl.join('');$('#wtop').innerHTML=sl.map((_,i)=>`<span class="${i?'':'on'}"></span>`).join('');
  $('#wrap').hidden=false;$('#wsl').scrollLeft=0;$('#wprev').style.visibility='hidden';$('#wnext').textContent='下一張';
@@ -1883,7 +1892,7 @@ if(DEMO){
 function setStyle(s){
  const r=document.documentElement;if(s==='neon')r.dataset.style='neon';else delete r.dataset.style;
  try{localStorage.setItem('gym-style',s)}catch(e){}
- const m=document.querySelector('meta[name=theme-color]');if(m)m.setAttribute('content',s==='neon'?'#05060f':'#161616');
+ syncThemeColor();
  document.querySelectorAll('#stylepick button').forEach(b=>b.classList.toggle('on',b.dataset.s===s));
  document.documentElement.style.setProperty('--glow',s==='neon'?'#00e5ff':'#e8402a');
  drawChart();
