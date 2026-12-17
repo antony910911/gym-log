@@ -264,10 +264,10 @@ class Body {
         if (o.long) { P(o.hair, hd, 0, -.4, -.26, .52, .8, .3); P(o.hair, hd, 0, .34, .3, .46, .16, .2); P(o.acc, hd, .34, .44, .1, .17, .11, .08); P(o.acc, hd, .34, .44, .1, .05, .05, .1); }
         else { const fr = P(o.hair, hd, .04, .36, .3, .42, .14, .22); fr.rotation.z = -.2; }
         // 手臂：三角肌、上臂、二頭肌、前臂、拳頭；靠肌肉人那隻會去牽手
-        const arm = sx => { const sh = grp(body); sh.position.set(sx * Wc * .98, 6.0, 0);
-          P(MU, sh, 0, -.1, 0, .42, .46, .4); P(SK, sh, 0, -.05, 0, .32, 1.5, .32, G_UA); P(MU, sh, 0, -.72, .15, .3, .52, .34);
+        const arm = sx => { P(MU, body, sx * Wc * .98, 5.9, 0, .42, .46, .4); const sh = grp(body); sh.position.set(sx * Wc * .98, 6.0, 0);
+          P(SK, sh, 0, -.05, 0, .32, 1.5, .32, G_UA); P(MU, sh, 0, -.72, .15, .3, .52, .34);
           const el = grp(sh); el.position.y = -1.55; P(SK, el, 0, 0, 0, .23, 1.36, .23, G_FA); P(SK, el, 0, -1.5, .01, .23, .26, .22);
-          sh.userData.len = 3.05; return sh; };
+          sh.userData.el = el; return sh; };
         const far = arm(-1); far.rotation.z = -.12; g.userData.far = far;
         const near = arm(1); g.userData.near = near;
         // 腿
@@ -473,13 +473,29 @@ class Body {
     // 手上拿的東西保持直立
     { const G = this.gear, pg = this.eq && G && G.pals && G.pals[this.eq.pal];
       if (pg && pg.visible) {
-        const ud = pg.userData, near = ud.near, len = near.userData.len, sway = Math.sin(t * 1.6) * .04;
-        ud.body.rotation.z = sway * .5; ud.head.rotation.z = Math.sin(t * 1.3) * .08 + .12; ud.far.rotation.z = -.12 + Math.sin(t * 1.6) * .05; ud.head.rotation.z = Math.sin(t * 1.3) * .06 + .08;
+        const ud = pg.userData, near = ud.near, nel = near.userData.el, A1 = 1.55, A2 = 1.5, sway = Math.sin(t * 1.6) * .04;
+        ud.body.rotation.z = sway * .5; ud.far.rotation.z = -.12 + Math.sin(t * 1.6) * .05; ud.far.userData.el.rotation.z = -.12; ud.head.rotation.z = Math.sin(t * 1.3) * .06 + .08;
         this.root.updateMatrixWorld(true);
         const hand = this.arms[0].ha.getWorldPosition(new THREE.Vector3()), loc = ud.body.worldToLocal(hand.clone()), d = loc.clone().sub(near.position), L = d.length();
-        const hold = L < len * 1.35 && d.y < -.6 && !(this.stick > .5) && !(this.eq && this.eq.hold);
-        if (hold) { near.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.clone().normalize()); near.scale.set(1, Math.min(1.3, L / len), 1); }
-        else { near.quaternion.setFromEuler(new THREE.Euler(0, 0, .15 + Math.sin(t * 5) * .5 * pose)); near.scale.set(1, 1, 1); }
+        const shw = this.arms[0].sh.getWorldPosition(new THREE.Vector3()), hang = hand.clone().sub(shw).normalize().y < -.82;
+        const hold = hang && L < (A1 + A2) * 1.12 && d.y < -.6 && !(this.stick > .5) && !(this.eq && this.eq.hold);
+        near.scale.set(1, 1, 1);
+        if (hold) {
+          // 兩節手臂：手肘自然往後下方彎，手剛好碰到肌肉人的手
+          const D = Math.max(.4, Math.min(L, A1 + A2 - .02)), u = d.clone().normalize();
+          const al = Math.acos(Math.max(-1, Math.min(1, (A1 * A1 + D * D - A2 * A2) / (2 * A1 * D))));
+          const pole = new THREE.Vector3(.2, -.4, -1), v = pole.sub(u.clone().multiplyScalar(pole.dot(u))).normalize();
+          const E = u.clone().multiplyScalar(A1 * Math.cos(al)).add(v.multiplyScalar(A1 * Math.sin(al)));
+          const DN = new THREE.Vector3(0, -1, 0);
+          near.quaternion.setFromUnitVectors(DN, E.clone().normalize());
+          const f = u.clone().multiplyScalar(D).sub(E).normalize().applyQuaternion(near.quaternion.clone().invert());
+          nel.quaternion.setFromUnitVectors(DN, f);
+        } else {
+          // 沒牽手：自然垂下；肌肉人擺姿勢時舉手揮一揮
+          const wv = Math.min(1, pose * 3);
+          near.quaternion.setFromEuler(new THREE.Euler(0, 0, .12 + wv * 2.25));
+          nel.quaternion.setFromEuler(new THREE.Euler(0, 0, -.12 + wv * (.55 + Math.sin(t * 8) * .45)));
+        }
         const ht = ud.heart; ht.visible = hold && !this.snap;
         if (ht.visible) { const mid = this.root.worldToLocal(hand.clone()); ht.position.set(mid.x - .1, mid.y + 1.1 + Math.sin(t * 2.5) * .12, mid.z + .3); ht.rotation.y = -this.root.rotation.y; const k = 1.1 + Math.sin(t * 5) * .12; ht.scale.setScalar(k); }
       } }
