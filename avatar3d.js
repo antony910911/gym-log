@@ -342,7 +342,8 @@ class Body {
     // 有另一半時整組往右挪一點，兩個人都放得進畫面
     { const on = !!(eq.pal && G.pals[eq.pal]); this.root.position.x = on ? .55 : 0; this.root.scale.setScalar(on ? .86 : 1); }
     ['drum', 'scale', 'potato', 'crab', 'cone'].forEach(k => { if (G[k]) G[k].visible = eq.hold === k && mood !== 'fresh' && mood !== 'lazy'; });
-    this.applySkin();
+    // 換回「原本」時要先把顏色重設成目前風格的預設值
+    if (this._style !== undefined) this.setStyle(this._style, this._weak); else this.applySkin();
     G.headband.visible = eq.head === 'headband'; G.crown.visible = eq.head === 'crown';
     G.glasses.visible = eq.face === 'glasses';
     G.gloves.forEach((x, i) => { x.visible = eq.hands === 'gloves'; this.arms[i].ha.visible = eq.hands !== 'gloves'; });
@@ -361,6 +362,7 @@ class Body {
   }
   setStick(k, style, weak) { const was = (this.stick || 0) > .5; this.stick = k; if ((k > .5) !== was) this.setStyle(style, weak); }
   setStyle(style, weak) {
+    this._style = style; this._weak = weak;
     const p = paletteFor(style), M = this.mat, gray = new THREE.Color(0x8a8a8a);
     const col = (hex) => { const c = new THREE.Color(hex); return weak ? c.lerp(gray, 0.5) : c; };
     for (const [k, hex] of [['skin', p.skin], ['mus', p.mus], ['short', p.short]]) {
