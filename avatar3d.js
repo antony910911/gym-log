@@ -233,6 +233,58 @@ class Body {
     // ===== 原創健身小怪獸（夥伴） =====
     const PM = (c, o = {}) => MS({ color: c, roughness: .55, ...o });
     const eyes = (parent, x, y, z, r = .07, gap = .14) => { for (const sx of [-1, 1]) { const w = mesh(SPH, WHITE, parent); w.position.set(x + sx * gap, y, z); w.scale.setScalar(r * 1.5); const b = mesh(SPH, BLK2, parent); b.position.set(x + sx * gap, y, z + r * .9); b.scale.setScalar(r * .8); } };
+    // 另一半：站在肌肉人左邊，手會去牽肌肉人的手
+    G.pals = {};
+    {
+      const SKIN2 = MS({ color: neon ? 0x2a6f9a : 0xf0c2a2, roughness: .6, emissive: neon ? 0x0a4a6a : 0, emissiveIntensity: neon ? .35 : 0 });
+      const HAIR = c => MS({ color: c, roughness: .7 }), CL = (c, e) => MS({ color: c, roughness: .6, emissive: neon ? (e || c) : 0, emissiveIntensity: neon ? .3 : 0 });
+      const DOT = MS({ color: 0x1a1a1a, roughness: .4 }), BLUSH = MS({ color: 0xf28b8b, roughness: .8, transparent: true, opacity: .7 });
+      // 另一半也是肌肉人：同一套肌肉結構，縮小一點，站在左邊
+      const make = (k, o) => {
+        const g = grp(this.root); g.visible = false; g.position.set(-3.05, .1, .1); g.rotation.y = .3; g.scale.setScalar(.62); G.pals[k] = g;
+        const body = grp(g); g.userData.body = body;
+        const SK = o.skin, MU = o.mus;
+        const P = (mat, par, x, y, z, sx, sy, sz, geo = SPH) => { const m = mesh(geo, mat, par); m.position.set(x, y, z); m.scale.set(sx, sy, sz); return m; };
+        const Wc = o.wc, Ww = .69, Wh = .77;
+        P(o.bot, body, 0, 3.75, 0, Wh, .55, .52);
+        P(SK, body, 0, 4.6, .02, Ww, .85, .55);
+        P(SK, body, 0, 5.55, 0, Wc, .95, .64);
+        P(SK, body, 0, 6.2, -.08, .68, .32, .34);
+        P(SK, body, 0, 6.45, -.02, .24, .55, .23);
+        for (const sx of [-1, 1]) { const pc = P(MU, body, sx * (.25 + .1 * Wc), 5.72, .22, .55 * Wc / 1.3, .37, .38); pc.rotation.z = -sx * .18;
+          if (o.bikini) { const bt = P(o.top, body, sx * (.25 + .1 * Wc), 5.68, .5, .3, .24, .14); bt.rotation.z = -sx * .18; } }
+        if (o.bikini) P(o.top, body, 0, 5.82, .5, .06, .05, .05);
+        for (let r = 0; r < 3; r++) for (const sx of [-1, 1]) P(MU, body, sx * .155, 5.0 - r * .29, .49, .14, .11, .085);
+        // 頭、臉、頭髮
+        const hd = grp(body); hd.position.set(0, 7.15, 0); g.userData.head = hd;
+        P(SK, hd, 0, 0, 0, .5, .57, .53);
+        for (const sx of [-1, 1]) { P(DOT, hd, sx * .18, .05, .48, .065, .075, .04); P(BLUSH, hd, sx * .29, -.12, .44, .09, .05, .02); }
+        const sm = mesh(new THREE.TorusGeometry(.08, .018, 6, 16, Math.PI), DOT, hd); sm.position.set(0, -.16, .5); sm.rotation.z = Math.PI;
+        P(o.hair, hd, 0, .14, -.04, .53, .5, .52);
+        if (o.long) { P(o.hair, hd, 0, -.4, -.26, .52, .8, .3); P(o.hair, hd, 0, .34, .3, .46, .16, .2); P(o.acc, hd, .34, .44, .1, .17, .11, .08); P(o.acc, hd, .34, .44, .1, .05, .05, .1); }
+        else { const fr = P(o.hair, hd, .04, .36, .3, .42, .14, .22); fr.rotation.z = -.2; }
+        // 手臂：三角肌、上臂、二頭肌、前臂、拳頭；靠肌肉人那隻會去牽手
+        const arm = sx => { const sh = grp(body); sh.position.set(sx * Wc * .98, 6.0, 0);
+          P(MU, sh, 0, -.1, 0, .42, .46, .4); P(SK, sh, 0, -.05, 0, .32, 1.5, .32, G_UA); P(MU, sh, 0, -.72, .15, .3, .52, .34);
+          const el = grp(sh); el.position.y = -1.55; P(SK, el, 0, 0, 0, .23, 1.36, .23, G_FA); P(SK, el, 0, -1.5, .01, .23, .26, .22);
+          sh.userData.len = 3.05; return sh; };
+        const far = arm(-1); far.rotation.z = -.12; g.userData.far = far;
+        const near = arm(1); g.userData.near = near;
+        // 腿
+        for (const sx of [-1, 1]) { const hp = grp(body); hp.position.set(sx * .37, 3.55, 0);
+          P(SK, hp, 0, .05, 0, .42, 1.95, .42, G_TH); P(MU, hp, 0, -.78, .08, .36, .78, .37);
+          if (o.shortsLeg) P(o.bot, hp, 0, -.2, 0, .47, .5, .47);
+          const kn = grp(hp); kn.position.y = -1.92;
+          P(SK, kn, 0, 0, -.02, .27, 1.62, .27, G_CA); P(MU, kn, 0, -.5, -.09, .27, .45, .31);
+          P(o.shoe, kn, 0, -1.72, .2, .34, .17, .46); P(o.shoe, kn, 0, -1.66, -.02, .3, .18, .28); }
+        // 愛心（牽到手時出現）
+        const hs = new THREE.Shape(); hs.moveTo(0, -.18); hs.bezierCurveTo(-.32, .06, -.14, .3, 0, .14); hs.bezierCurveTo(.14, .3, .32, .06, 0, -.18);
+        const heart = mesh(new THREE.ShapeGeometry(hs), MS({ color: 0xff4d6d, roughness: .4, emissive: 0xff4d6d, emissiveIntensity: .35, side: THREE.DoubleSide }), this.root); heart.visible = false; heart.scale.setScalar(1.3); g.userData.heart = heart;
+      };
+      const MUS2 = MS({ color: neon ? 0x2f86b8 : 0xe6ad8a, roughness: .55, emissive: neon ? 0x0a5a80 : 0, emissiveIntensity: neon ? .45 : 0 });
+      make('pgf', { wc: 1.15, bikini: true, long: true, skin: SKIN2, mus: MUS2, top: CL(0xe8657a, 0xff2bd6), bot: CL(0xe8657a, 0xff2bd6), shoe: CL(0xffffff), hair: HAIR(0x3b2416), acc: CL(0xffd23f) });
+      make('pbf', { wc: 1.31, skin: SKIN2, mus: MUS2, bot: CL(0x3d7fd9, 0x00e5ff), shortsLeg: true, shoe: CL(0xf2f2f2), hair: HAIR(0x1d1a18) });
+    }
     G.pets = {};
     const petG = () => { const g = grp(this.root); g.position.set(1.55, -.2, .9); g.scale.setScalar(1.45); g.visible = false; return g; };
     { const g = G.pets.pturtle = petG(), sk = PM(0x6bbf59);
@@ -286,6 +338,9 @@ class Body {
     G.dumbbell.visible = eq.hold === 'dumbbell' && mood !== 'fresh'; G.banana.visible = eq.hold === 'banana' && mood !== 'fresh';
     G.aura.visible = !!eq.aura && mood !== 'lazy'; G.auraGold.visible = eq.aura === 'auragold'; G.auraRain.visible = eq.aura === 'aurarain';
     G.pets && Object.entries(G.pets).forEach(([k, g]) => g.visible = eq.pet === k);
+    G.pals && Object.entries(G.pals).forEach(([k, g]) => { g.visible = eq.pal === k; if (g.userData.heart) g.userData.heart.visible = false; });
+    // 有另一半時整組往右挪一點，兩個人都放得進畫面
+    { const on = !!(eq.pal && G.pals[eq.pal]); this.root.position.x = on ? .55 : 0; this.root.scale.setScalar(on ? .86 : 1); }
     ['drum', 'scale', 'potato', 'crab', 'cone'].forEach(k => { if (G[k]) G[k].visible = eq.hold === k && mood !== 'fresh' && mood !== 'lazy'; });
     this.applySkin();
     G.headband.visible = eq.head === 'headband'; G.crown.visible = eq.head === 'crown';
@@ -414,6 +469,18 @@ class Body {
       this.head.scale.lerp(new THREE.Vector3(.5, .5, .5), k);
     }
     // 手上拿的東西保持直立
+    { const G = this.gear, pg = this.eq && G && G.pals && G.pals[this.eq.pal];
+      if (pg && pg.visible) {
+        const ud = pg.userData, near = ud.near, len = near.userData.len, sway = Math.sin(t * 1.6) * .04;
+        ud.body.rotation.z = sway * .5; ud.head.rotation.z = Math.sin(t * 1.3) * .08 + .12; ud.far.rotation.z = -.12 + Math.sin(t * 1.6) * .05; ud.head.rotation.z = Math.sin(t * 1.3) * .06 + .08;
+        this.root.updateMatrixWorld(true);
+        const hand = this.arms[0].ha.getWorldPosition(new THREE.Vector3()), loc = ud.body.worldToLocal(hand.clone()), d = loc.clone().sub(near.position), L = d.length();
+        const hold = L < len * 1.35 && d.y < -.6 && !(this.stick > .5) && !(this.eq && this.eq.hold);
+        if (hold) { near.quaternion.setFromUnitVectors(new THREE.Vector3(0, -1, 0), d.clone().normalize()); near.scale.set(1, Math.min(1.3, L / len), 1); }
+        else { near.quaternion.setFromEuler(new THREE.Euler(0, 0, .15 + Math.sin(t * 5) * .5 * pose)); near.scale.set(1, 1, 1); }
+        const ht = ud.heart; ht.visible = hold && !this.snap;
+        if (ht.visible) { const mid = this.root.worldToLocal(hand.clone()); ht.position.set(mid.x - .1, mid.y + 1.1 + Math.sin(t * 2.5) * .12, mid.z + .3); ht.rotation.y = -this.root.rotation.y; const k = 1.1 + Math.sin(t * 5) * .12; ht.scale.setScalar(k); }
+      } }
     if (this.held) { this.root.updateMatrixWorld(true); const rq = new THREE.Quaternion(), pq = new THREE.Quaternion();
       this.root.getWorldQuaternion(rq);
       const rqi = rq.clone().invert(), a = new THREE.Vector3(), b = new THREE.Vector3(), Rx = new THREE.Quaternion(), X = new THREE.Vector3(1, 0, 0);
