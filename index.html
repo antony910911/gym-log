@@ -124,7 +124,7 @@ section.v{display:none;padding:20px 0}section.v.on{display:block}
 h2{font-size:22px;line-height:1.2;margin:4px 0 14px}
 h1,h2,h3{text-wrap:balance}
 .row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-#tpls{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;scroll-padding:0 16px}#tpls::-webkit-scrollbar{display:none}#tpls .chip{flex:none}#tpls[hidden]{display:none!important}
+#tpls{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin-left:-16px;margin-right:-16px;padding:2px 16px 6px;scroll-padding:0 16px}#tpls::-webkit-scrollbar{display:none}#tpls .chip{flex:none;max-width:12em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#tpls[hidden]{display:none!important}
 input,select,textarea{font-size:16px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
 textarea{width:100%;min-height:64px;resize:vertical}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px}
@@ -170,7 +170,7 @@ textarea{width:100%;min-height:64px;resize:vertical}
  <div class="timer"><span>練了</span><input id="lmin" inputmode="numeric" placeholder="0" aria-label="訓練分鐘數"><span>分鐘</span><button class="btn" id="tbtn" type="button">開始計時</button></div>
  <div id="items"></div>
  <form class="addx" id="addf">
-  <input id="exname" list="exlist" placeholder="加動作…" aria-label="動作名稱" autocomplete="off">
+  <input id="exname" list="exlist" maxlength="40" placeholder="加動作…" aria-label="動作名稱" autocomplete="off">
   <button class="btn" type="submit">加入</button>
  </form>
  <datalist id="exlist"></datalist>
@@ -618,6 +618,7 @@ html:not([data-style=neon]) #msum.rc{background:#f3efe6!important;color:#1b1a17!
 html:not([data-style=neon]) .rc .rh{text-align:center;font-weight:900;font-size:20px;letter-spacing:.08em}
 html:not([data-style=neon]) .rc .rs{text-align:center;font-size:12px;color:#77726a;margin:2px 0 12px}
 html:not([data-style=neon]) .rc .rl{display:flex;gap:6px;font-size:15px;margin:5px 0}
+html:not([data-style=neon]) .rc .rl>span{flex:none;white-space:nowrap}html:not([data-style=neon]) .rc .rl>b{min-width:0;text-align:right;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:62%}
 html:not([data-style=neon]) .rc .rl i{flex:1;border-bottom:2px dotted #b9b2a5;transform:translateY(-5px)}
 html:not([data-style=neon]) .rc .rl b{color:#1b1a17!important;font-weight:700}
 html:not([data-style=neon]) .rc hr{border:0;border-top:2px dashed #b9b2a5;margin:12px 0}
@@ -746,14 +747,18 @@ try{matchMedia('(prefers-color-scheme: dark)').addEventListener('change',syncThe
 setTimeout(syncThemeColor,0);
 const CLEAN=()=>document.documentElement.dataset.style!=='neon';
 const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
-const pd=s=>{const[a,b,c]=String(s).split('-').map(Number);return new Date(a,b-1,c)};
+const PDC=new Map();const pd=s=>{let t=PDC.get(s);if(t===undefined){const[a,b,c]=String(s).split('-').map(Number);t=new Date(a,b-1,c).getTime();if(PDC.size>5000)PDC.clear();PDC.set(s,t)}return new Date(t)};
+// 重算很貴的東西（經驗值、每週挑戰、肌肉模型、PR）先存起來，紀錄或設定一改就整批作廢
+let VER=0;const MEMO=new Map();const bump=()=>{VER++;MEMO.clear()};
+const memo=(name,key,fn)=>{const k=name+'|'+VER+'|'+W.length+'|'+key;if(MEMO.has(k))return MEMO.get(k);const v=fn();if(MEMO.size>3000)MEMO.clear();MEMO.set(k,v);return v};
 const today=()=>ymd(new Date());
 const monday=d=>{const x=new Date(d);x.setHours(0,0,0,0);x.setDate(x.getDate()-(x.getDay()+6)%7);return x};
 const fmt=n=>{n=Math.round(n*10)/10;return n.toLocaleString('zh-TW')};
 /* 試玩模式：網址加 ?demo（或從設定進入），資料只放在記憶體，不會碰到真正的紀錄 */
 const DEMO=(()=>{try{const q=new URLSearchParams(location.search).get('demo');if(q!==null){sessionStorage.setItem('gym-demo',q||'pro');return q||'pro'}return sessionStorage.getItem('gym-demo')}catch(e){return null}})();
 const MEM={},memKey=k=>DEMO&&k.startsWith('gym-');
-const LS={get(k,f){if(memKey(k))return k in MEM?JSON.parse(JSON.stringify(MEM[k])):f;try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){if(memKey(k)){MEM[k]=JSON.parse(JSON.stringify(v));return}try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const LS={get(k,f){if(memKey(k))return k in MEM?JSON.parse(JSON.stringify(MEM[k])):f;try{const v=localStorage.getItem(k);return v?JSON.parse(v):f}catch(e){return f}},set(k,v){if(memKey(k)){MEM[k]=JSON.parse(JSON.stringify(v));return true}try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){if(/^gym-(w|s|draft)$/.test(k))storageFail();return false}}};
+function storageFail(){const t=Date.now();if(storageFail.t&&t-storageFail.t<4000)return;storageFail.t=t;setTimeout(()=>toast('存不進去：手機空間可能滿了。先到設定匯出備份，再清出一點空間'),0)}
 const DEMO_SC={pro:'認真練了三個月',lazy:'最近偷懶兩週',gone:'消失兩個月',new:'剛開始第一週',skipleg:'從來不練腿'};
 function demoData(sc){
  const out=[],t=new Date();t.setHours(0,0,0,0);
@@ -813,19 +818,19 @@ function useLocal(msg){
 S={goal:3,templates:[],...LS.get('gym-s',{})};
  $('#store').textContent=msg;renderAll();
 }
-function putWorkout(w){
- W=W.filter(x=>x.id!==w.id).concat(w);
+function putWorkout(w){bump();
+ const prev=W;W=W.filter(x=>x.id!==w.id).concat(w);
  if(mode==='db')db.collection(wPath()).doc(w.id).set(w).catch(()=>toast('雲端儲存失敗，請再試一次'));
- else LS.set('gym-w',W);
- renderAll();queueBackup();
+ else if(!LS.set('gym-w',W)){W=prev;bump();return false}
+ renderAll();queueBackup();return true;
 }
-function dropWorkout(id){
+function dropWorkout(id){bump();
  W=W.filter(x=>x.id!==id);
  if(mode==='db')db.collection(wPath()).doc(id).delete().catch(()=>toast('刪除失敗'));
  else LS.set('gym-w',W);
  renderAll();queueBackup();
 }
-function putSettings(){
+function putSettings(){bump();
  if(mode==='db')db.collection('data/users/'+uid).doc('settings').set(S).catch(()=>toast('設定儲存失敗'));
  else LS.set('gym-s',S);
  renderAll();queueBackup();
@@ -1025,12 +1030,12 @@ function renderSet(){
  $('#goal').textContent=S.goal;
  $('#tlist').innerHTML=S.templates.length?S.templates.map((t,i)=>i===tplEdit?`<div class="ted"><input class="tedn" data-tname="${i}" value="${esc(t.name)}" aria-label="模板名稱">
   ${t.items.map((x,k)=>`<div class="tedr"><span>${esc(x.n)}</span><span class="exa">${k>0?`<button class="lnk mv" data-tmv="${i},${k},-1" aria-label="往上移">↑</button>`:''}${k<t.items.length-1?`<button class="lnk mv" data-tmv="${i},${k},1" aria-label="往下移">↓</button>`:''}<button class="lnk" data-tdel="${i},${k}">移除</button></span></div>`).join('')}
-  <form class="tadd" data-tadd="${i}"><input list="exlist" placeholder="加一個動作…" aria-label="加一個動作" autocomplete="off"><button class="btn" type="submit">加</button></form>
+  <form class="tadd" data-tadd="${i}"><input list="exlist" maxlength="40" placeholder="加一個動作…" aria-label="加一個動作" autocomplete="off"><button class="btn" type="submit">加</button></form>
   <div class="tedb"><button class="lnk" data-deltpl="${i}">刪除這個模板</button><button class="btn" data-tdone="1">完成</button></div></div>`
   :`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><span class="exa"><button class="lnk" data-edtpl="${i}">編輯</button><button class="lnk" data-deltpl="${i}">刪除</button></span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。到歷史裡按「存成模板」就會出現在這裡。</p>';
  // 動作名稱：先列「可能是同一個動作」讓你一鍵合併；其他的要搜尋才出現，清單不會變很長
  renderNames();
- $('#sinfo').textContent='（版本 v68）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v69）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1301,7 +1306,12 @@ $('#save').onclick=()=>{
  const min=Number(draft.min)||(draft.start?Math.round((Date.now()-draft.start)/60000):0);
  const editing=draft.editId;
  const w={id:editing||'w'+Date.now().toString(36),date:draft.date||today(),items,min,parts:[...new Set(items.map(i=>i.p))],note:(draft.note||'').trim(),ts:editing?(draft.editTs||Date.now()):Date.now()};
- putWorkout(w);draft=newDraft();keepDraft();renderLog();try{lockStop()}catch(e){}
+ // 數字明顯打錯時先問一下
+ const odd=[];items.forEach(it=>[...it.sets,...(it.wu||[])].forEach(x=>{if(it.k==='c'){if(x.w>600)odd.push(`${it.n} ${fmt(x.w)} 分鐘`)}else if(it.k==='t'){if(x.r>3600)odd.push(`${it.n} ${fmt(x.r)} 秒`)}else{if(x.w>500)odd.push(`${it.n} ${fmt(it.u==='lb'?lbOf(x):x.w)}${it.u==='lb'?'磅':'kg'}`);if(x.r>300)odd.push(`${it.n} ${fmt(x.r)} 下`)}}));
+ if(min>600)odd.push(`練了 ${fmt(min)} 分鐘`);
+ if(odd.length&&!confirm(`這幾個數字有點大，確定沒打錯嗎？\n${[...new Set(odd)].slice(0,4).join('\n')}`))return;
+ if(putWorkout(w)===false)return;
+ draft=newDraft();keepDraft();renderLog();try{lockStop()}catch(e){}
  if(editing){go('hist');toast('紀錄已更新');return}
  const wc=weekCount(monday(new Date()));
  go('home');
@@ -1391,14 +1401,22 @@ function renderBkRem(){const el=$('#bkrem');if(!el)return;const lb=lastBak(),d=l
 $('#bkrem').onclick=()=>{go('set');setTimeout(()=>{const b=$('#bak');if(b)b.scrollIntoView({block:'center',behavior:'smooth'})},350)};
 $('#bak').onclick=async()=>{const b=new Blob([JSON.stringify({workouts:W,settings:S})],{type:'application/json'});const r=await shareOrSave(b,`練了沒-備份-${today()}.json`,'練了沒？備份');if(r!=='cancel'){toast('備份完成');if(!DEMO)try{localStorage.setItem('gym-lastbak',Date.now())}catch(e){}renderBkRem()}};
 function importData(txt){
- let o;try{o=JSON.parse(txt)}catch(e){toast('格式不對，請整段完整貼上');return}
+ let o;try{o=JSON.parse(txt)}catch(e){toast('這個檔案不是練了沒？的備份檔');return}
+ if(!o||typeof o!=='object'){toast('這個檔案不是練了沒？的備份檔');return}
  const ws=Array.isArray(o)?o:(o.workouts||[]);
  if(!ws.length&&!o.settings){toast('裡面沒有紀錄');return}
- const ids=new Set(W.map(w=>w.id));let n=0;
- ws.forEach(w=>{if(w&&w.id&&w.date&&Array.isArray(w.items)&&!ids.has(w.id)){W.push(w);ids.add(w.id);n++}});
+ const ids=new Set(W.map(w=>w.id));let n=0,bad=0;
+ const num=x=>{const v=Number(x);return isFinite(v)?v:0};
+ const cleanSets=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==='object').map(x=>{const o={w:num(x.w),r:num(x.r)};['lb','spd','inc'].forEach(k=>{if(x[k]!=null&&isFinite(Number(x[k])))o[k]=Number(x[k])});return o}):[];
+ ws.forEach(w=>{
+  if(!w||typeof w!=='object'||!w.id||ids.has(String(w.id)))return;
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(String(w.date))||!Array.isArray(w.items)){bad++;return}
+  const items=w.items.filter(it=>it&&typeof it==='object'&&typeof it.n==='string'&&it.n.trim()).map(it=>{const o={...it,n:it.n.trim().slice(0,60),sets:cleanSets(it.sets)};if(it.wu)o.wu=cleanSets(it.wu);if(!['w','c','t'].includes(o.k))o.k='w';return o}).filter(it=>it.sets.length||(it.wu&&it.wu.length));
+  if(!items.length){bad++;return}
+  W.push({...w,id:String(w.id),items,min:num(w.min),note:typeof w.note==='string'?w.note.slice(0,2000):''});ids.add(String(w.id));n++});bump();
  LS.set('gym-w',W);
  if(o.settings){const t=o.settings.templates||[];S.goal=o.settings.goal||S.goal;if(o.settings.body&&!S.body)S.body=o.settings.body;if(Array.isArray(o.settings.bwlog)){const m=new Map((S.bwlog||[]).map(x=>[x.d,x]));o.settings.bwlog.forEach(x=>{if(x&&x.d&&!m.has(x.d))m.set(x.d,x)});S.bwlog=[...m.values()]}t.forEach(x=>{if(!S.templates.some(y=>y.name===x.name))S.templates.push(x)});LS.set('gym-s',S)}
- renderAll();queueBackup();toast(`匯入了 ${n} 次訓練`);
+ renderAll();queueBackup();toast(`匯入了 ${n} 次訓練`+(bad?`，${bad} 筆格式不對已略過`:''));
 }
 $('#impf').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(importData);e.target.value=''};
 $('#pmet').onclick=e=>{const b=e.target.closest('button');if(!b)return;metric=b.dataset.m;document.querySelectorAll('#pmet button').forEach(x=>x.classList.toggle('on',x===b));drawChart()};
@@ -1429,13 +1447,13 @@ function renderNames(){const cnt={};W.forEach(w=>(w.items||[]).forEach(it=>{cnt[
  $('#nq').hidden=!ns.length;
  $('#nsug').innerHTML=dp.map(d=>`<div class="nsg"><div><b>${esc(d.from)}</b> <span class="mute">${cnt[d.from]} 次</span> → <b>${esc(d.to)}</b> <span class="mute">${cnt[d.to]} 次</span></div><div class="exa"><button class="lnk" data-nok="${esc(d.key)}">不是</button><button class="btn" data-mg="${esc(d.from)}" data-to="${esc(d.to)}">合併</button></div></div>`).join('');
  const list=q?ns.filter(([n])=>n.toLowerCase().includes(q.toLowerCase())):nshow?ns:[];
- $('#nlist').innerHTML=list.map(([n,c])=>n===renm?`<form class="tadd" data-ren="${esc(n)}"><input value="${esc(n)}" list="exlist" aria-label="新名字" autocomplete="off"><button class="btn" type="submit">改</button><button class="lnk" type="button" data-rencx="1">取消</button></form>`
+ $('#nlist').innerHTML=list.map(([n,c])=>n===renm?`<form class="tadd" data-ren="${esc(n)}"><input value="${esc(n)}" list="exlist" maxlength="40" aria-label="新名字" autocomplete="off"><button class="btn" type="submit">改</button><button class="lnk" type="button" data-rencx="1">取消</button></form>`
   :`<div class="tl"><span>${esc(n)} <span class="mute" style="font-size:13px">${c} 次</span></span><button class="lnk" data-renm="${esc(n)}">改名</button></div>`).join('')
   +(q&&!list.length?'<p class="mute" style="margin:6px 0 0;font-size:14px">找不到這個動作。</p>':'')
   +(!q&&ns.length?`<button class="lnk nall" data-nall="1">${nshow?'收起':`看全部 ${ns.length} 個`}</button>`:'');
 }
 function renameEx(a,b){
- W.forEach(w=>(w.items||[]).forEach(it=>{if(it.n===a)it.n=b}));LS.set('gym-w',W);queueBackup();
+ W.forEach(w=>(w.items||[]).forEach(it=>{if(it.n===a)it.n=b}));bump();LS.set('gym-w',W);queueBackup();
  S.templates.forEach(t=>{t.items.forEach(x=>{if(x.n===a)x.n=b});t.items=t.items.filter((x,i,ar)=>ar.findIndex(y=>y.n===x.n)===i)});
  draft.items.forEach(it=>{if(it.n===a)it.n=b});keepDraft();putSettings();renderAll()}
 $('#nq').addEventListener('input',()=>{renm=null;renderNames()});
@@ -1477,7 +1495,8 @@ function calib(){
  }
  return{v0,from,base,ffmi,how,lifts};
 }
-function muscleModel(asOf){
+function muscleModel(asOf){const _a=asOf?ymd(asOf instanceof Date?asOf:pd(asOf)):'now';return memo('mm',_a+'|'+ymd(new Date()),()=>muscleModel0(asOf))}
+function muscleModel0(asOf){
  const cal=calib(),v={};AVP.forEach(p=>v[p]=cal?cal.v0[p]:.12);
  const end=asOf?new Date(asOf):pd(today());end.setHours(0,0,0,0);
  const byDay={};
@@ -1605,10 +1624,12 @@ $('#avcal').onclick=()=>{go('set');setTimeout(()=>$('#bodyc').scrollIntoView({be
 /* ---------- 遊戲化：訓練量換算、經驗值、挑戰、成就 ---------- */
 const volOf=ws=>ws.reduce((a,w)=>a+(w.items||[]).reduce((b,it)=>it.k==='c'||it.k==='t'?b:b+it.sets.reduce((c,s)=>c+(+s.w||0)*(+s.r||0),0)*eachF(it),0),0);
 function volFun(kg){return kg>=100?`等於 ${fmt(Math.round(kg/100))} 下 100 公斤深蹲`:''}
-function prEvents(){const best={},ev=[];sorted().forEach(w=>(w.items||[]).forEach(it=>{if(it.k==='c'||!it.sets.length)return;const k=it.n+'|'+pmk(it),m=pmv(it);if(best[k]!==undefined&&m>best[k])ev.push({w,n:it.n,m});if(best[k]===undefined||m>best[k])best[k]=m}));return ev}
+function prEvents(){return memo('pr','',prEvents0)}
+function prEvents0(){const best={},ev=[];sorted().forEach(w=>(w.items||[]).forEach(it=>{if(it.k==='c'||!it.sets.length)return;const k=it.n+'|'+pmk(it),m=pmv(it);if(best[k]!==undefined&&m>best[k])ev.push({w,n:it.n,m});if(best[k]===undefined||m>best[k])best[k]=m}));return ev}
 function hashStr(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)}return h>>>0}
 function weekWs(mon){const e=new Date(mon);e.setDate(e.getDate()+7);return W.filter(w=>{const d=pd(w.date);return d>=mon&&d<e})}
-function challengeFor(mon){
+function challengeFor(mon){return memo('ch',ymd(mon)+'|'+(S.goal||3),()=>challengeFor0(mon))}
+function challengeFor0(mon){
  const key=ymd(mon),seed=hashStr(key),prev=new Date(mon);prev.setDate(prev.getDate()-7);
  const before=new Date(mon);before.setDate(before.getDate()-1);
  const M=muscleModel(before),weak=AVP.slice().sort((a,b)=>M.v[a]-M.v[b])[0];
@@ -1625,11 +1646,16 @@ function challengeFor(mon){
  if(pv>0)opts.push({q:'訓練量比上週多 5%',why:`上週 ${fmt(Math.round(pv))} kg`,cur:Math.round(volOf(ws)),tgt:Math.ceil(pv*1.05),u:'kg'});
  const c=opts[seed%opts.length];c.done=c.cur>=c.tgt;return c;
 }
-function xpInfo(){
+function xpInfo(){return memo('xp',ymd(new Date()),xpInfo0)}
+function xpInfo0(){
  let xp=0;const prs=prEvents().length;
  W.forEach(w=>{const n=(w.items||[]).reduce((a,it)=>a+it.sets.length,0);xp+=20+5*Math.min(n,40)});
  xp+=30*prs;
- if(W.length){const now=monday(new Date());for(let m=monday(pd(sorted()[0].date));m<now;m.setDate(m.getDate()+7)){if(challengeFor(new Date(m)).done)xp+=100}
+ if(W.length){const now=monday(new Date());
+  // 過去每週挑戰有沒有完成，算過就存在手機裡；資料沒變就不用每次重算
+  const sig=hashStr(JSON.stringify(W))+'|'+(S.goal||3)+'|'+JSON.stringify(S.body||{}),C=(()=>{try{const c=JSON.parse(localStorage.getItem('gym-chc')||'null');return c&&c.sig===sig?c:{sig,d:{}}}catch(e){return{sig,d:{}}}})();let ch=false;
+  for(let m=monday(pd(sorted()[0].date));m<now;m.setDate(m.getDate()+7)){const k=ymd(m);if(!(k in C.d)){C.d[k]=challengeFor(new Date(m)).done?1:0;ch=true}if(C.d[k])xp+=100}
+  if(ch&&!DEMO)try{localStorage.setItem('gym-chc',JSON.stringify(C))}catch(e){}
   if(challengeFor(now).done)xp+=100}
  let lv=1;while(50*lv*(lv+1)<=xp)lv++;
  const lo=50*(lv-1)*lv,hi=50*lv*(lv+1);
@@ -1885,7 +1911,7 @@ if(DEMO){
  document.body.classList.add('demo');$('#demobar').hidden=false;$('#store').textContent='試玩模式：資料不會儲存';
  $('#demosc').innerHTML=Object.entries(DEMO_SC).map(([k,n])=>`<option value="${k}"${k===DEMO?' selected':''}>${n}</option>`).join('');
  $('#demosc').onchange=e=>{try{sessionStorage.setItem('gym-demo',e.target.value)}catch(x){}location.href=location.pathname+'?demo='+e.target.value};
- $('#demoff').onclick=()=>{W.forEach(w=>{const d=pd(w.date);d.setDate(d.getDate()-3);w.date=ymd(d);if(w.ts)w.ts-=3*864e5});LS.set('gym-w',W);renderAll();toast('時間快轉了 3 天，看看肌肉人怎麼了');};
+ $('#demoff').onclick=()=>{W.forEach(w=>{const d=pd(w.date);d.setDate(d.getDate()-3);w.date=ymd(d);if(w.ts)w.ts-=3*864e5});bump();LS.set('gym-w',W);renderAll();toast('時間快轉了 3 天，看看肌肉人怎麼了');};
  $('#demox').onclick=()=>{try{sessionStorage.removeItem('gym-demo')}catch(e){}location.href=location.pathname};
 }
 /* ---------- 外觀風格 ---------- */
