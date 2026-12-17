@@ -1036,7 +1036,7 @@ function renderSet(){
   :`<div class="tl"><span>${esc(t.name)} <span class="mute" style="font-size:13px">${t.items.map(x=>esc(x.n)).join('、')}</span></span><span class="exa"><button class="lnk" data-edtpl="${i}">編輯</button><button class="lnk" data-deltpl="${i}">刪除</button></span></div>`).join(''):'<p class="mute" style="margin:0;font-size:14px">還沒有模板。到歷史裡按「存成模板」就會出現在這裡。</p>';
  // 動作名稱：先列「可能是同一個動作」讓你一鍵合併；其他的要搜尋才出現，清單不會變很長
  renderNames();
- $('#sinfo').textContent='（版本 v70）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
+ $('#sinfo').textContent='（版本 v71）只存在這支手機，記得定期備份。'+` 共 ${W.length} 次訓練。`;
 }
 /* ---------- 計時 ---------- */
 // 常駐計時膠囊：計時中不管在哪一頁都看得到
@@ -1755,6 +1755,7 @@ const ITEMS=[
  {id:'pgf',s:'pal',n:'女朋友',r:'SSR'},{id:'pbf',s:'pal',n:'男朋友',r:'SSR'},{id:'pturtle',s:'pet',n:'啞鈴龜',r:'R'},{id:'pslime',s:'pet',n:'高蛋白史萊姆',r:'R'},{id:'pchick',s:'pet',n:'熱血雞胸雞',r:'SR'},{id:'pfrog',s:'pet',n:'八塊腹肌蛙',r:'SR'},{id:'pdragon',s:'pet',n:'斜方肌龍',r:'SSR'},
  {id:'auragold',s:'aura',n:'黃金光環',r:'SSR'},{id:'aurarain',s:'aura',n:'彩虹光環',r:'SSR'},
  ...TITLES.map((n,i)=>({id:'t'+i,s:'title',n,r:i<10?'N':i<24?'N':'R'}))];
+const NONE={pal:'不帶',pet:'不帶',hold:'不拿',skin:'原本',shorts:'原本',body:'原本',aura:'不用',title:'不用'};
 const SLOTS=[['head','頭'],['face','臉'],['ears','耳朵'],['neck','脖子'],['hands','手'],['waist','腰'],['back','背'],['hold','手上拿'],['skin','膚色'],['shorts','短褲'],['body','體型'],['aura','特效'],['pal','另一半'],['pet','小怪獸夥伴'],['title','稱號']];
 const RW={N:55,R:28,SR:13,SSR:4},RCOL={N:'#7a7f8c',R:'#2f8fd8',SR:'#9b4bd8',SSR:'#e2a11b'};
 const COIN={N:1,R:3,SR:8,SSR:20},PRICE={N:10,R:30,SR:80,SSR:200},PITY=30;
@@ -1797,7 +1798,7 @@ $('#gspin').onclick=()=>{
 function applyGear(){if(AV3)AV3.setGear(gearEq());renderGacha();if(!$('#ward').hidden)renderWard()}
 function renderWard(){
  const G=game(),own=new Set(G.items);
- $('#wlist').innerHTML=SLOTS.map(([s,n])=>{const its=ITEMS.filter(x=>x.s===s);return`<div class="wslot"><h4>${n}</h4><div class="wopts"><button data-s="${s}" data-i="" class="${G.eq[s]?'':'on'}">不戴</button>${its.map(x=>own.has(x.id)?`<button data-s="${s}" data-i="${x.id}" class="${G.eq[s]===x.id?'on':''}">${esc(x.n)}</button>`:`<button class="lock" disabled>？？？</button>`).join('')}</div></div>`}).join('');
+ $('#wlist').innerHTML=SLOTS.map(([s,n])=>{const its=ITEMS.filter(x=>x.s===s);return`<div class="wslot"><h4>${n}</h4><div class="wopts"><button data-s="${s}" data-i="" class="${G.eq[s]?'':'on'}">${NONE[s]||'不戴'}</button>${its.map(x=>own.has(x.id)?`<button data-s="${s}" data-i="${x.id}" class="${G.eq[s]===x.id?'on':''}">${esc(x.n)}</button>`:`<button class="lock" disabled>？？？</button>`).join('')}</div></div>`}).join('');
 }
 $('#wardb').onclick=()=>{renderWard();$('#ward').hidden=false};
 $('#wclose').onclick=()=>{$('#ward').hidden=true};$('#ward').onclick=e=>{if(e.target.id==='ward')$('#ward').hidden=true};
